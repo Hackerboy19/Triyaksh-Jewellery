@@ -3,7 +3,7 @@ from h import *
 async def main():
     async with async_playwright() as p:
         b,ctx,pg,errs=await new(p,'mob')
-        await pg.goto(URL+'#product-emerald-cocktail-ring'); await pg.wait_for_timeout(3500)
+        await pg.goto(URL+'#product-emerald-radiance-solitaire-ring'); await pg.wait_for_timeout(3500)
         await pg.evaluate('scrollTo(0,900)'); await pg.wait_for_timeout(900); await pg.tap('#stkAdd'); await pg.wait_for_timeout(900)
         await pg.evaluate("location.hash='#checkout'"); await pg.wait_for_timeout(3000)
         await pg.screenshot(path=D+'mob_co1.png')

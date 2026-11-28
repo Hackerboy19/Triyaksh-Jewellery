@@ -1,15 +1,12 @@
 /* ================= v3 · data layer ================= */
-const BASE='https://triyaksh-luxury-concept-2026.neighborlycomet4.chatgpt.site/assets/';
-const SRC={nk:BASE+'hero.webp',rg:BASE+'emerald-ring.webp',gm:BASE+'rare-gems.webp',pd:BASE+'wedding.webp',er:BASE+'ruby-earrings.webp',rs:BASE+'tanzanite-pendant.webp'};
+/* Photography and brand copy: triyakshjewelry.com (Triyaksh's own Shopify store). Images are loaded from its CDN. */
+const BASE='https://triyakshjewelry.com/cdn/shop/files/';
+const SRC={"R01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R01_Emerald_Diamond_Ring.png?v=1792558450&width=1400", "P05": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P05_Gold_Sculptural_Pendant.png?v=1792558416&width=1400", "P04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P04_Gold_Diamond_Pendant.png?v=1792558386&width=1400", "P03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P03_Sapphire_Halo_Pendant.png?v=1792558355&width=1400", "P02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P02_Ruby_Flower_Diamond_Pendant.png?v=1792558327&width=1400", "P01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P01_Emerald_Cascade_Pendant.png?v=1792558213&width=1400", "N05": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N05_Emerald_Teardrop_Necklace.png?v=1792558181&width=1400", "N04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N04_Emerald_Diamond_Necklace.png?v=1792558152&width=1400", "N03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N03_Gold_Ginkgo_Necklace.png?v=1792558118&width=1400", "N02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N02_Violet_Gemstone_Necklace.png?v=1792558086&width=1400", "N01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N01_Ruby_Diamond_Necklace.png?v=1792558042&width=1400", "E05": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E05_Emerald_Chandelier_Earrings.png?v=1792558019&width=1400", "E04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E04_Ruby_Diamond_Drop_Earrings.png?v=1792557980&width=1400", "E03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E03_Tanzanite_Stud_Earrings.png?v=1792557942&width=1400", "E02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E02_Gold_Diamond_Ribbon_Earrings.png?v=1792557910&width=1400", "E01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E01_Emerald_Diamond_Drop_Earrings.png?v=1792557867&width=1400", "B01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/B01_Emerald_Tennis_Bracelet.png?v=1792557838&width=1400", "R04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R04_Gold_Diamond_Eye_Ring.png?v=1792557801&width=1400", "R03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R03_Pink_Gemstone_Ring.png?v=1792557728&width=1400", "R02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R02_Violet_Sapphire_Ring.png?v=1792557688&width=1400", "hbr": "https://triyakshjewelry.com/cdn/shop/files/b72636e8-e32c-426a-8542-51e256c2e640.png?v=1792570259&width=1920", "hbrm": "https://triyakshjewelry.com/cdn/shop/files/ab761afd-cd2a-45ad-882f-17834227127a.png?v=1792570259&width=1920", "hrp": "https://triyakshjewelry.com/cdn/shop/files/4e866077-2357-4365-b957-1166c5657111.png?v=1792570647&width=1920", "hrpm": "https://triyakshjewelry.com/cdn/shop/files/d84a0330-49c3-43b5-b90b-c1e3cf055786.png?v=1792570647&width=1920", "hvr": "https://triyakshjewelry.com/cdn/shop/files/9b9088af-b476-4a09-86ee-a39d44063f1d.png?v=1792570293&width=1920", "hvrm": "https://triyakshjewelry.com/cdn/shop/files/cf8ae618-462b-42b0-95ac-6b35431c431b.png?v=1792570293&width=1920", "ler": "https://triyakshjewelry.com/cdn/shop/files/7eaedb4b-1bb8-4d2c-8a0e-fab53da7fa16.png?v=1792570710&width=1920", "art1": "https://triyakshjewelry.com/cdn/shop/files/9bf8e04027b6d521a89bf7a5e3709fbc.jpg?v=1792656999&width=1920", "art2": "https://triyakshjewelry.com/cdn/shop/files/3b98748e84e12f861812ed6745de8450.jpg?v=1792657186&width=1920"};
 /* alt text describes only what is visible in each photograph */
-const ALT={nk:'Gold necklace set with seven oval green stones and small diamonds on a bronze bust',
-  rg:'Gold ring with an oval green stone and diamond-set shoulders on cream silk and pale stone',
-  gm:'Three loose gemstones in cream boxes: an emerald-cut green stone, a cushion-cut violet-blue stone and a pear-shaped red stone',
-  pd:'White-metal pendant with a cushion-cut violet-blue stone and a diamond-set frame on grey silk',
-  er:'Pair of gold drop earrings with pear-shaped red stones and diamonds resting on rough pale stone',
-  rs:'Necklace and earrings set with pear-shaped red stones and clusters of diamonds on burgundy velvet'};
+const ALT={"R01": "White-metal ring with a rectangular green centre stone and a band of small white stones, on grey satin", "P05": "Small gold pendant holding a pear-shaped grey-blue stone, on cream satin", "P04": "Gold openwork floral pendant with small white stones on a fine gold chain, on golden satin", "P03": "White-metal pendant with a rectangular blue stone framed by small white stones, on cream satin", "P02": "Gold diamond-shaped openwork pendant set with clusters of red stones, on golden satin", "P01": "Gold oval openwork pendant with a cascade of small green stones, on golden satin with dried flowers", "N05": "White-metal necklace with a pear-shaped green stone in a halo of small white stones", "N04": "White-metal chain with a small rectangular green stone pendant, on pale satin", "N03": "Gold necklace with a fan-shaped leaf pendant and a small drop, on golden satin", "N02": "White-metal chain with an oval violet-blue stone in a halo of small white stones", "N01": "Gold necklace with a front row of rectangular red stones and small white stones, on cream satin", "E05": "Pair of gold chandelier earrings set with clusters of green stones, on golden satin", "E04": "Pair of gold fan-shaped earrings set with red stones and small white stones, on golden satin", "E03": "Pair of white-metal stud earrings with square violet-blue stones, on cream satin", "E02": "Pair of round gold stud earrings with curved ribbons of small white stones, on golden satin", "E01": "Pair of gold drop earrings with pear-shaped green stones below small white stones, on golden satin", "B01": "White-metal bracelet of open oval links alternating with small green stones, laid on a dark green velvet box", "R04": "Gold ring with an eye-shaped frame of small white stones around a round centre, on cream satin", "R03": "Slim gold ring with three pink stones in round gold bezels, on golden satin", "R02": "White-metal ring with an oval violet-blue stone in a halo of small white stones and a split band, on lavender satin", "hbr": "White-metal link bracelet with green stones laid across a dark green velvet box", "hbrm": "White-metal link bracelet with green stones on a dark green velvet box, leaves at the top", "hrp": "Gold pendant set with clusters of red stones, on golden satin between dried flowers", "hrpm": "Gold pendant set with clusters of red stones on golden satin", "hvr": "White-metal ring with an oval violet-blue stone and a halo of small white stones on lavender satin, purple flowers to the left", "hvrm": "White-metal ring with an oval violet-blue stone on lavender satin", "ler": "Pair of gold fan-shaped earrings with red stones on golden satin, dried flowers at the edges", "art1": "Hands at a workbench holding a gold piece and a fine tool, with gold jewellery beside them", "art2": "Black-and-white photograph of a craftsman in glasses holding a piece close as he works on it"};
+const LOGO='https://triyakshjewelry.com/cdn/shop/files/IMG_3629-Photoroom.png?v=1792660820&width=600';
 const rsrc=s=>{s=s||'';if(s.startsWith('media:')){const m=(DB.media||[]).find(x=>x.id===s.slice(6));return m?m.src:''}return s};
-const im=(k,fx=50,fy=50,z=1,alt)=>({src:SRC[k],fx,fy,z,alt:alt||ALT[k]});
+const im=(k,fx=50,fy=50,z=1,alt,fit)=>{const o={src:SRC[k],fx,fy,z,alt:alt||ALT[k]};if(fit)o.fit=fit;return o};
 
 const METALS=['Yellow Gold','White Gold','Rose Gold','Platinum','Silver'];
 const PURITIES=['24K','22K','18K','14K','925'];
@@ -20,70 +17,140 @@ const ORDER_LBL={pending:'Received',confirmed:'Confirmed',crafting:'Being prepar
 
 function seedDB(){
   const TBC='To be confirmed';
-  return {v:3,
-  site:{name:'Triyaksh Fine Jewellery',tagline:'Fine jewellery, priced in the open.',whatsapp:'',phone:'',email:'',address:'',hours:'',gst:3,currency:'INR',
-    shipNote:'Delivery, insurance and returns terms are to be confirmed by Triyaksh.',imageNote:'Photography shown is illustrative concept imagery until Triyaksh’s own photographs are uploaded in Admin › Media.',
-    social:{instagram:'',pinterest:'',facebook:''}},
-  announce:{on:true,text:'Prototype storefront — catalogue, prices, rates and offers are sample data, all editable in Admin.',link:'#admin',cta:'Open admin'},
+  return {v:4,
+  site:{name:'Triyaksh Fine Jewellery',tagline:'Gold, Diamonds & Gemstones.',whatsapp:'919145921375',phone:'+91 91459 21375',email:'triyaksh.9@gmail.com',address:'2nd Floor, Orneza Complex, Chameli Wala Market, M.I. Road, Jaipur 302001, Rajasthan',hours:'',gst:3,currency:'INR',
+    shipNote:'Delivery, insurance and returns terms are to be confirmed by Triyaksh.',imageNote:'Photographs from triyakshjewelry.com.',logo:LOGO,
+    social:{instagram:'https://www.instagram.com/triyaksh_9/',pinterest:'',facebook:''}},
+  announce:{on:true,text:'Prototype storefront — prices on request; orders here are sample data.',link:'#admin',cta:'Open admin'},
   rates:{'24K':13800,'22K':12600,'18K':10350,'14K':8050,'925':172,Platinum:0,updated:'28 Nov 2026',note:'Indicative market rates — set your own in Admin › Pricing.'},
   nav:[
-    {id:'all',label:'All Jewellery',q:'',imgs:[{t:'New arrivals',q:'tag=new',img:im('pd',49,55,1.2)},{t:'Trending now',q:'tag=trending',img:im('er',50,60,1)}]},
-    {id:'gold',label:'Gold',q:'metal=Yellow Gold,White Gold,Rose Gold',imgs:[{t:'Yellow gold',q:'metal=Yellow Gold',img:im('nk',68,66,1.5)},{t:'White gold',q:'metal=White Gold',img:im('pd',49,55,1.2)}]},
-    {id:'diamond',label:'Diamond',q:'gem=Diamond',imgs:[{t:'Diamond necklaces',q:'gem=Diamond&cat=necklaces',img:im('rs',66,58,1.5)},{t:'Diamond earrings',q:'gem=Diamond&cat=earrings',img:im('er',50,60,1)}]},
-    {id:'earrings',label:'Earrings',q:'cat=earrings',imgs:[{t:'Drop earrings',q:'cat=earrings',img:im('er',34,70,1.4)},{t:'Bridal sets',q:'cat=earrings&occ=wedding',img:im('rs',89,70,2.6)}]},
-    {id:'rings',label:'Rings',q:'cat=rings',imgs:[{t:'Cocktail rings',q:'cat=rings',img:im('rg',52,42,1.6)},{t:'Emerald rings',q:'cat=rings&gem=Emerald',img:im('rg',56,38,2.2)}]},
-    {id:'necklaces',label:'Necklaces',q:'cat=necklaces',imgs:[{t:'Collar necklaces',q:'cat=necklaces',img:im('nk',66,60,1.3)},{t:'Necklace sets',q:'cat=necklaces&occ=wedding',img:im('rs',66,58,1.5)}]},
-    {id:'wedding',label:'Wedding',q:'occ=wedding',imgs:[{t:'Bridal sets',q:'occ=wedding&cat=necklaces',img:im('rs',65,55,1.3)},{t:'Wedding earrings',q:'occ=wedding&cat=earrings',img:im('er',50,60,1)}]},
-    {id:'gifting',label:'Gifting',q:'occ=gifting',imgs:[{t:'Pendants',q:'cat=pendants',img:im('pd',49,55,1.2)},{t:'Under ₹1.5 lakh',q:'occ=gifting&price=b2',img:im('rg',50,50,1)}]}],
+    {id:'all',label:'All Jewellery',q:'',imgs:[{t:'New arrivals',q:'tag=new',img:im('B01',50,50,1)},{t:'Trending now',q:'tag=trending',img:im('E05',28,50,1.6)}]},
+    {id:'earrings',label:'Earrings',q:'cat=earrings',imgs:[{t:'Drops & chandeliers',q:'cat=earrings&occ=wedding',img:im('E01',35,52,1.4)},{t:'Studs',q:'cat=earrings&occ=everyday',img:im('E03',50,52,1)}]},
+    {id:'rings',label:'Rings',q:'cat=rings',imgs:[{t:'Emerald rings',q:'cat=rings&gem=Emerald',img:im('R01',55,42,1)},{t:'Halo rings',q:'cat=rings&col=violet',img:im('R02',52,45,1)}]},
+    {id:'necklaces',label:'Necklaces',q:'cat=necklaces',imgs:[{t:'Statement necklaces',q:'cat=necklaces&occ=wedding',img:im('N01',50,56,1)},{t:'Pendant necklaces',q:'cat=necklaces&occ=everyday',img:im('N05',50,62,1)}]},
+    {id:'pendants',label:'Pendants',q:'cat=pendants',imgs:[{t:'Ruby & gold',q:'cat=pendants&col=ruby',img:im('P02',50,50,1)},{t:'Gold pendants',q:'cat=pendants&col=gold',img:im('P04',52,56,1)}]},
+    {id:'bracelets',label:'Bracelets',q:'cat=bracelets',imgs:[{t:'Link bracelets',q:'cat=bracelets',img:im('hbrm',50,60,1)},{t:'Emerald edit',q:'col=emerald',img:im('B01',50,50,1)}]},
+    {id:'wedding',label:'Wedding',q:'occ=wedding',imgs:[{t:'Bridal necklaces',q:'occ=wedding&cat=necklaces',img:im('N01',50,56,1)},{t:'Wedding earrings',q:'occ=wedding&cat=earrings',img:im('ler',50,50,1)}]},
+    {id:'gifting',label:'Gifting',q:'occ=gifting',imgs:[{t:'Pendants',q:'cat=pendants&occ=gifting',img:im('P05',50,50,1)},{t:'Everyday rings',q:'cat=rings&occ=everyday',img:im('R03',50,52,1)}]}],
   cats:[
-    {id:'necklaces',name:'Necklaces',blurb:'Collars, sets and statement pieces.',img:im('nk',66,60,1.2),visible:true},
-    {id:'earrings',name:'Earrings',blurb:'Drops and studs, singly or as part of a set.',img:im('er',34,70,1.3),visible:true},
-    {id:'rings',name:'Rings',blurb:'Cocktail and everyday rings.',img:im('rg',52,44,1.4),visible:true},
-    {id:'pendants',name:'Pendants',blurb:'Pendants on fine chains.',img:im('pd',49,55,1.2),visible:true},
-    {id:'gemstones',name:'Gemstones',blurb:'Loose stones, priced on request.',img:im('gm',50,50,1),visible:true}],
+    {id:'earrings',name:'Earrings',blurb:'Drops, chandeliers and studs.',img:im('ler',50,50,1),visible:true},
+    {id:'necklaces',name:'Necklaces',blurb:'Statement pieces and fine pendant chains.',img:im('N01',50,56,1),visible:true},
+    {id:'rings',name:'Rings',blurb:'Solitaires, halos and statement rings.',img:im('R01',55,42,1),visible:true},
+    {id:'pendants',name:'Pendants',blurb:'Pendants in gold and coloured stones.',img:im('P05',50,50,1),visible:true},
+    {id:'bracelets',name:'Bracelets',blurb:'Grace that goes wherever you go.',img:im('hbrm',50,60,1),visible:true}],
   occasions:[
-    {id:'wedding',name:'Wedding & bridal',blurb:'Sets and statement pieces for the wedding season.',img:im('rs',65,55,1.3),visible:true},
-    {id:'gifting',name:'Gifting',blurb:'Pieces chosen to be given.',img:im('pd',49,55,1.2),visible:true},
-    {id:'festive',name:'Festive',blurb:'For festivals and family evenings.',img:im('nk',66,60,1.2),visible:true},
-    {id:'everyday',name:'Everyday',blurb:'Lighter pieces for daily wear.',img:im('rg',52,44,1.4),visible:true},
-    {id:'anniversary',name:'Anniversary',blurb:'Marking the years.',img:im('er',50,60,1),visible:true}],
+    {id:'wedding',name:'Wedding & bridal',blurb:'Every celebration deserves to shine.',img:im('N01',50,56,1),visible:true},
+    {id:'gifting',name:'Gifting',blurb:'Pieces chosen to be given.',img:im('P04',52,56,1),visible:true},
+    {id:'festive',name:'Festive',blurb:'For festivals and family evenings.',img:im('P02',50,50,1),visible:true},
+    {id:'everyday',name:'Everyday',blurb:'Lighter pieces for daily wear.',img:im('E03',50,52,1),visible:true},
+    {id:'anniversary',name:'Anniversary',blurb:'Marking the years.',img:im('R02',52,45,1),visible:true}],
   bands:[{id:'b1',label:'Under ₹1 lakh',min:0,max:100000},{id:'b2',label:'₹1 – 2.5 lakh',min:100000,max:250000},{id:'b3',label:'₹2.5 – 5 lakh',min:250000,max:500000},{id:'b4',label:'Above ₹5 lakh',min:500000,max:null}],
   collections:[
-    {id:'emerald',name:'The Emerald Edit',blurb:'Green stones in warm gold — a necklace and a ring.',img:im('rg',52,40,1.1),wide:im('nk',66,58,1),visible:true},
-    {id:'ruby',name:'Ruby & Diamond',blurb:'Red stones and diamond clusters, as earrings and a bridal set.',img:im('er',34,70,1.3),wide:im('rs',65,52,1),visible:true},
-    {id:'tanzanite',name:'Violet-blue stones',blurb:'A diamond-framed pendant in white metal.',img:im('pd',49,55,1.2),wide:im('pd',50,52,1),visible:true},
-    {id:'gems',name:'Rare gemstones',blurb:'Loose emerald, violet-blue and red stones.',img:im('gm',50,50,1),wide:im('gm',50,50,1),visible:true}],
+    {id:'emerald',name:'The Emerald Edit',blurb:'Green stones in gold and white metal — rings, drops, pendants and a link bracelet.',img:im('E01',35,52,1.4),wide:im('hbrm',50,55,1),visible:true},
+    {id:'ruby',name:'Ruby Radiance',blurb:'Red stones in warm gold, for weddings and celebrations.',img:im('ler',50,50,1),wide:im('hrp',55,50,1),visible:true},
+    {id:'violet',name:'Violet & Blue',blurb:'Violet-blue and blue stones in halo settings.',img:im('R02',52,45,1),wide:im('hvr',50,50,1),visible:true},
+    {id:'gold',name:'Timeless Gold',blurb:'Sculptural gold — leaves, ribbons, flowers and pebbles.',img:im('E02',29,50,1.45),wide:im('N03',46,55,1),visible:true}],
   products:[
-    {id:'emerald-collar-necklace',sku:'TF-NK-001',name:'Emerald Collar Necklace',sub:'Gold collar with oval emeralds and diamond pavé',cat:'necklaces',col:'emerald',metal:'Yellow Gold',purity:'18K',gems:['Emerald','Diamond'],occ:['wedding','festive'],
-      gross:48,net:42,making:14,stone:320000,disc:0,fixed:0,stock:2,status:'live',tags:['trending','bridal'],sales:42,created:'2026-11-10',
-      desc:'A gold collar set with oval green stones and fine diamond pavé along the frame. Worn close to the collarbone, it needs little else.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Oval emeralds with diamond pavé',por:false,sample:true,
-      imgs:[im('nk',66,58,1),im('nk',68,70,2.6,'Detail of the central oval green stone and its diamond frame'),im('nk',88,44,2.4,'Detail of the right side of the necklace with an oval green stone'),im('nk',50,36,2.4,'Detail of the upper left stone and gold work')]},
-    {id:'emerald-cocktail-ring',sku:'TF-RG-001',name:'Emerald Cocktail Ring',sub:'Gold ring, oval emerald, diamond shoulders',cat:'rings',col:'emerald',metal:'Yellow Gold',purity:'18K',gems:['Emerald','Diamond'],occ:['gifting','anniversary','everyday'],
-      gross:6.1,net:5.2,making:16,stone:62000,disc:0,fixed:0,stock:5,status:'live',tags:['new','gift'],sales:38,created:'2026-11-22',
-      desc:'An open gold band that parts around a single oval green stone, with diamonds set along both shoulders.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Oval emerald, diamond-set shoulders',por:false,sample:true,
-      imgs:[im('rg',50,50,1),im('rg',56,38,2.2,'Detail of the oval green stone in its claws'),im('rg',38,34,2.4,'Detail of the diamond-set shoulder of the ring'),im('rg',54,72,1.8,'The gold band from the side, on pale stone')]},
-    {id:'ruby-drop-earrings',sku:'TF-ER-001',name:'Ruby Drop Earrings',sub:'Gold drops with pear-shaped red stones and diamonds',cat:'earrings',col:'ruby',metal:'Yellow Gold',purity:'18K',gems:['Ruby','Diamond'],occ:['wedding','gifting','anniversary'],
-      gross:8.6,net:7.4,making:14,stone:85000,disc:0,fixed:0,stock:4,status:'live',tags:['trending','gift','bridal'],sales:61,created:'2026-11-18',
-      desc:'Twisting gold lines carry a trail of diamonds down to a pear-shaped red stone, with a diamond-set leaf at the ear.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Pear-shaped red stones, diamond accents',por:false,sample:true,
-      imgs:[im('er',50,50,1),im('er',34,80,2.4,'Detail of the pear-shaped red stone on the left earring'),im('er',68,62,2.4,'Detail of the right earring and its diamond trail'),im('er',33,14,2.8,'Detail of the diamond-set leaf at the top of the earring')]},
-    {id:'tanzanite-diamond-pendant',sku:'TF-PD-001',name:'Tanzanite & Diamond Pendant',sub:'White gold pendant, cushion violet-blue stone',cat:'pendants',col:'tanzanite',metal:'White Gold',purity:'18K',gems:['Tanzanite','Diamond'],occ:['gifting','anniversary'],
-      gross:5.6,net:4.8,making:15,stone:110000,disc:0,fixed:0,stock:3,status:'live',tags:['new','gift'],sales:29,created:'2026-11-24',
-      desc:'A cushion-cut violet-blue stone held in claws inside a circular frame of diamonds, hanging from a fine chain.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Cushion violet-blue stone, diamond frame',por:false,sample:true,
-      imgs:[im('pd',49,55,1),im('pd',49,59,2.4,'Detail of the cushion-cut violet-blue stone in its claws'),im('pd',48,25,2.8,'Detail of the diamond-set bail and chain'),im('pd',36,62,2.4,'Detail of the diamond frame on the left of the pendant')]},
-    {id:'ruby-diamond-necklace-set',sku:'TF-NK-002',name:'Ruby & Diamond Necklace Set',sub:'Necklace and drop earrings, red stones and diamond clusters',cat:'necklaces',col:'ruby',metal:'Yellow Gold',purity:'18K',gems:['Ruby','Diamond'],occ:['wedding','festive'],
-      gross:62,net:55,making:12,stone:650000,disc:0,fixed:0,stock:1,status:'live',tags:['new','trending','bridal'],sales:55,created:'2026-11-26',
-      desc:'A floral diamond necklace with graduated pear-shaped red drops, shown with matching earrings on a stand.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Pear-shaped red stones, diamond clusters',por:false,sample:true,
-      imgs:[im('rs',65,52,1),im('rs',66,62,2.4,'Detail of the central red drop and floral diamond work'),im('rs',90,70,2.8,'Detail of the matching earrings on their stand'),im('rs',38,40,2.2,'Detail of the left side of the necklace')]},
-    {id:'rare-gemstone-trio',sku:'TF-GM-001',name:'Rare Gemstone Trio',sub:'Loose emerald-cut green, cushion violet-blue and pear red stones',cat:'gemstones',col:'gems',metal:'',purity:'',gems:['Emerald','Tanzanite','Ruby'],occ:[],
-      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:1,status:'live',tags:[],sales:12,created:'2026-11-01',
-      desc:'Three loose stones, each in its own box: an emerald-cut green, a cushion-cut violet-blue and a pear-shaped red. Weights, origin and certificates are shared on request.',
-      dims:TBC,care:'',cert:TBC,diamond:null,stoneNote:'Loose stones',por:true,sample:true,
-      imgs:[im('gm',50,50,1),im('gm',34,22,2.6,'The emerald-cut green stone in its box'),im('gm',71,50,2.6,'The cushion-cut violet-blue stone in its box'),im('gm',28,75,2.4,'The pear-shaped red stone in its box')]}],
+    {id:"emerald-radiance-solitaire-ring",sku:'TF-RG-001',name:"Emerald Radiance Solitaire Ring",sub:"Rectangular green stone on a white-metal band",cat:'rings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:20,created:'2026-11-27',
+      desc:"A single rectangular green stone held high on a slim white-metal band, with a line of small white stones running along the shoulders.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular emerald, stone-set band",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-radiance-solitaire-ring',
+      imgs:[im('R01',55,42,1),im('R01',55,42,1.9,"Close detail of the stone and setting"),im('R01',50,50,1,undefined,'contain')]},
+    {id:"violet-gemstone-halo-ring",sku:'TF-RG-002',name:"Violet Gemstone Halo Ring",sub:"Oval violet-blue stone in a halo, split band",cat:'rings',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["wedding", "anniversary"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:19,created:'2026-11-20',
+      desc:"An oval violet-blue centre stone ringed by a halo of small white stones, carried on a split, stone-set band.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Oval violet-blue stone, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-gemstone-halo-ring',
+      imgs:[im('R02',52,45,1),im('R02',52,45,1.9,"Close detail of the stone and setting"),im('R02',50,50,1,undefined,'contain')]},
+    {id:"pink-gemstone-trio-ring",sku:'TF-RG-003',name:"Pink Gemstone Trio Ring",sub:"Three pink stones in gold bezels",cat:'rings',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:18,created:'2026-11-24',
+      desc:"Three soft pink stones, each in its own round gold bezel, sit side by side on a slender gold band.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Three pink stones in gold bezels",por:true,sample:false,src:'https://triyakshjewelry.com/products/pink-gemstone-trio-ring',
+      imgs:[im('R03',50,52,1),im('R03',50,52,1.9,"Close detail of the stone and setting"),im('R03',50,50,1,undefined,'contain')]},
+    {id:"golden-eye-diamond-ring",sku:'TF-RG-004',name:"Golden Eye Diamond Ring",sub:"Eye-shaped gold frame with stone accents",cat:'rings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["festive", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:17,created:'2026-11-12',
+      desc:"A statement ring: an eye-shaped gold frame lined with small white stones around a round centre detail.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Eye-shaped frame, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-eye-diamond-ring',
+      imgs:[im('R04',50,50,1),im('R04',50,50,1.9,"Close detail of the stone and setting"),im('R04',50,50,1,undefined,'contain')]},
+    {id:"emerald-cascade-pendant-necklace",sku:'TF-NK-001',name:"Emerald Cascade Pendant Necklace",sub:"Gold openwork oval with cascading green stones",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["festive", "wedding"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending"],sales:16,created:'2026-11-26',
+      desc:"An oval gold openwork pendant with a cascade of small green stones falling through its centre, on a fine gold chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Cascading emeralds in gold openwork",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-cascade-pendant-necklace',
+      imgs:[im('P01',50,55,1),im('P01',50,55,1.9,"Close detail of the stone and setting"),im('P01',50,50,1,undefined,'contain')]},
+    {id:"emerald-teardrop-halo-necklace",sku:'TF-NK-002',name:"Emerald Teardrop Halo Necklace",sub:"Pear-shaped green stone in a halo",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:15,created:'2026-11-25',
+      desc:"A pear-shaped green stone framed by a halo of small white stones, hanging from a fine white-metal chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped emerald, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-teardrop-halo-necklace',
+      imgs:[im('N05',50,62,1),im('N05',50,62,1.9,"Close detail of the stone and setting"),im('N05',50,50,1,undefined,'contain')]},
+    {id:"emerald-solitaire-pendant-necklace",sku:'TF-NK-003',name:"Emerald Solitaire Pendant Necklace",sub:"Small rectangular green stone on a fine chain",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:14,created:'2026-11-15',
+      desc:"A minimal pendant: one small rectangular green stone on a fine white-metal chain, for every day.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular emerald solitaire",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-solitaire-pendant-necklace',
+      imgs:[im('N04',50,66,1),im('N04',50,66,1.9,"Close detail of the stone and setting"),im('N04',50,50,1,undefined,'contain')]},
+    {id:"golden-ginkgo-sculptural-necklace",sku:'TF-NK-004',name:"Golden Ginkgo Sculptural Necklace",sub:"Fan-shaped gold leaf with a small drop",cat:'necklaces',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:13,created:'2026-11-22',
+      desc:"A fan-shaped gold leaf, touched with small sparkling stones, with a slim drop hanging beneath it.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold leaf pendant, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-ginkgo-sculptural-necklace',
+      imgs:[im('N03',46,55,1),im('N03',46,55,1.9,"Close detail of the stone and setting"),im('N03',50,50,1,undefined,'contain')]},
+    {id:"violet-aura-pendant-necklace",sku:'TF-NK-005',name:"Violet Aura Pendant Necklace",sub:"Oval violet-blue stone in a floral halo",cat:'necklaces',col:'violet',metal:'',purity:'',gems:["Other", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:12,created:'2026-11-10',
+      desc:"An oval violet-blue stone inside a floral halo of small white stones, on a fine white-metal chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Oval violet-blue stone, floral halo",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-aura-pendant-necklace',
+      imgs:[im('N02',50,62,1),im('N02',50,62,1.9,"Close detail of the stone and setting"),im('N02',50,50,1,undefined,'contain')]},
+    {id:"ruby-radiance-necklace",sku:'TF-NK-006',name:"Ruby Radiance Necklace",sub:"Rectangular red stones on a gold chain",cat:'necklaces',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:11,created:'2026-11-23',
+      desc:"Rectangular red stones hang from flowing gold branches along the front of a warm gold chain — a piece for weddings and celebrations.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular rubies on gold branches",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-radiance-necklace',
+      imgs:[im('N01',50,56,1),im('N01',50,56,1.9,"Close detail of the stone and setting"),im('N01',50,50,1,undefined,'contain')]},
+    {id:"ruby-bloom-geometric-pendant",sku:'TF-PD-001',name:"Ruby Bloom Geometric Pendant",sub:"Gold diamond-shaped frame with red stone clusters",cat:'pendants',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["festive", "wedding"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:10,created:'2026-11-21',
+      desc:"An open, diamond-shaped gold frame set with clusters of red stones and small floral details.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Ruby clusters in a geometric frame",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-bloom-geometric-pendant',
+      imgs:[im('P02',50,50,1),im('P02',50,50,1.9,"Close detail of the stone and setting"),im('P02',50,50,1,undefined,'contain')]},
+    {id:"sapphire-blue-halo-pendant",sku:'TF-PD-002',name:"Sapphire Blue Halo Pendant",sub:"Rectangular blue stone in a halo",cat:'pendants',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:9,created:'2026-11-14',
+      desc:"A rectangular blue stone framed by a halo of small white stones, in a white-metal setting on a fine chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular blue stone, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/sapphire-blue-halo-pendant',
+      imgs:[im('P03',48,70,1),im('P03',48,70,1.9,"Close detail of the stone and setting"),im('P03',50,50,1,undefined,'contain')]},
+    {id:"golden-bloom-floral-pendant",sku:'TF-PD-003',name:"Golden Bloom Floral Pendant",sub:"Elongated gold openwork flower",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:8,created:'2026-11-11',
+      desc:"An elongated openwork flower in gold, with small sparkling accents, on a fine gold chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold openwork flower, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-bloom-floral-pendant',
+      imgs:[im('P04',52,56,1),im('P04',52,56,1.9,"Close detail of the stone and setting"),im('P04',50,50,1,undefined,'contain')]},
+    {id:"golden-pebble-pendant",sku:'TF-PD-004',name:"Golden Pebble Pendant",sub:"Pear-shaped stone in a small gold setting",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:7,created:'2026-11-19',
+      desc:"A small, softly shaped pendant: a pear-shaped stone held in a simple gold setting.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped stone in gold",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-pebble-pendant',
+      imgs:[im('P05',50,50,1),im('P05',50,50,1.9,"Close detail of the stone and setting"),im('P05',50,50,1,undefined,'contain')]},
+    {id:"emerald-garden-chandelier-earrings",sku:'TF-ER-001',name:"Emerald Garden Chandelier Earrings",sub:"Gold chandeliers with green stone clusters",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:6,created:'2026-11-26',
+      desc:"Gold floral chandeliers set with clusters of green stones and teardrop details, made for an occasion.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Emerald clusters in gold chandeliers",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-garden-chandelier-earrings',
+      imgs:[im('E05',28,50,1.6),im('E05',50,50,1,undefined,'contain'),im('E05',33,52,1.9,"Close detail of the stone and setting")]},
+    {id:"ruby-radiance-statement-earrings",sku:'TF-ER-002',name:"Ruby Radiance Statement Earrings",sub:"Gold fans set with red stones",cat:'earrings',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["bridal"],sales:5,created:'2026-11-18',
+      desc:"A teardrop stud opens into a gold fan of red stones and small white stones.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Ruby fans in gold openwork",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-radiance-statement-earrings',
+      imgs:[im('E04',33,50,1.7),im('E04',50,50,1,undefined,'contain'),im('E04',37,50,1.9,"Close detail of the stone and setting")]},
+    {id:"violet-radiance-stud-earrings",sku:'TF-ER-003',name:"Violet Radiance Stud Earrings",sub:"Square violet-blue studs",cat:'earrings',col:'violet',metal:'',purity:'',gems:["Tanzanite"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:4,created:'2026-11-17',
+      desc:"Cushion-cut violet-blue stones in clean white-metal settings — studs for every day.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Cushion-cut violet-blue studs",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-radiance-stud-earrings',
+      imgs:[im('E03',50,52,1),im('E03',50,52,1.9,"Close detail of the stone and setting"),im('E03',50,50,1,undefined,'contain')]},
+    {id:"golden-ribbon-stud-earrings",sku:'TF-ER-004',name:"Golden Ribbon Stud Earrings",sub:"Round gold studs with ribbons of stones",cat:'earrings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending"],sales:3,created:'2026-11-13',
+      desc:"Rounded gold studs wrapped in curved ribbons of small white stones.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold ribbons with stone rows",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-ribbon-stud-earrings',
+      imgs:[im('E02',29,50,1.45),im('E02',50,50,1,undefined,'contain'),im('E02',30,50,1.9,"Close detail of the stone and setting")]},
+    {id:"emerald-elegance-drop-earrings",sku:'TF-ER-005',name:"Emerald Elegance Drop Earrings",sub:"Gold drops with pear-shaped green stones",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "anniversary"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:2,created:'2026-11-27',
+      desc:"Elongated gold curves lead down to pear-shaped green stones, with small white stones at the top.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped emeralds in gold drops",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-elegance-drop-earrings',
+      imgs:[im('E01',35,52,1.4),im('E01',50,50,1,undefined,'contain'),im('E01',36,55,1.9,"Close detail of the stone and setting")]},
+    {id:"emerald-infinity-link-bracelet",sku:'TF-BR-001',name:"Emerald Infinity Link Bracelet",sub:"Open links alternating with green stones",cat:'bracelets',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["everyday", "anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:1,created:'2026-11-28',
+      desc:"Open, infinity-style links lined with small white stones alternate with green stones all the way round.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Emeralds between open links",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-infinity-link-bracelet',
+      imgs:[im('B01',50,50,1),im('B01',50,50,1,undefined,'contain'),im('B01',50,50,1.9,"Close detail of the stone and setting")]}],
   home:[
     {id:'hero',type:'hero',title:'Hero banners',visible:true},
     {id:'cats',type:'categories',title:'Shop by category',sub:'Five ways in',visible:true},
@@ -99,38 +166,35 @@ function seedDB(){
     {id:'story',type:'story',title:'Brand story',visible:true},
     {id:'gallery',type:'gallery',title:'Gallery',sub:'From the studio and the lookbook',visible:true}],
   banners:[
-    {id:'b1',eyebrow:'Emerald Edit · New',title:'Green, set in <em>gold.</em>',body:'Oval emeralds framed in diamond pavé on a gold collar.',cta:'Shop necklaces',link:'#shop?cat=necklaces',img:im('nk',66,56,1),layout:'full',theme:'dark',visible:true},
-    {id:'b2',eyebrow:'Wedding & bridal',title:'For the <em>wedding</em> season.',body:'Necklace and earring sets with red stones and diamond clusters.',cta:'Explore bridal',link:'#shop?occ=wedding',img:im('rs',63,50,1),layout:'full',theme:'dark',visible:true},
-    {id:'b3',eyebrow:'Rings',title:'A <em>quiet</em> centre stone.',body:'A sculpted gold ring around a single oval emerald, with diamond shoulders.',cta:'Shop rings',link:'#shop?cat=rings',img:im('rg',52,46,1),layout:'split',theme:'light',visible:true},
-    {id:'b4',eyebrow:'Gifting',title:'Drops that <em>catch</em> the light.',body:'Gold earrings with pear-shaped stones, chosen to be given.',cta:'Shop gifting',link:'#shop?occ=gifting',img:im('er',50,58,1),layout:'full',theme:'dark',visible:true}],
+    {id:'b1',eyebrow:'Elegance in every detail',title:'Grace that goes <em>wherever</em> you go.',body:'Delicate details and expressive design come together in bracelets for everyday moments and special occasions alike.',cta:'Explore bracelets',link:'#shop?cat=bracelets',img:im('hbrm',50,55,1),layout:'full',theme:'dark',visible:true},
+    {id:'b2',eyebrow:'Made to be remembered',title:'Every celebration deserves to <em>shine.</em>',body:'Necklaces and pendants with distinctive gemstones and refined artistry, from intimate gatherings to grand celebrations.',cta:'Explore necklaces',link:'#shop?cat=necklaces',img:im('hrp',55,50,1),layout:'split',theme:'light',visible:true},
+    {id:'b3',eyebrow:'Made for your moments',title:'A little brilliance. A lifetime of <em>memories.</em>',body:'Rings for heartfelt promises and unforgettable celebrations.',cta:'Explore rings',link:'#shop?cat=rings',img:im('hvr',58,50,1),layout:'full',theme:'dark',visible:true}],
   campaigns:[
-    {id:'c1',eyebrow:'Campaign',title:'The Emerald <em>Edit</em>',body:'A necklace and a ring, both built around green stones in warm gold.',cta:'Shop the edit',link:'#shop?col=emerald',img:im('nk',64,58,1),visible:true},
-    {id:'c2',eyebrow:'Campaign',title:'Ruby & <em>Diamond</em>',body:'Earrings and a bridal set — red stones, diamond clusters, gold lines.',cta:'Shop the edit',link:'#shop?col=ruby',img:im('rs',62,52,1),visible:true}],
+    {id:'c1',eyebrow:'Collection',title:'The Emerald <em>Edit</em>',body:'Green stones in gold and white metal — a solitaire ring, chandelier drops, a cascade pendant and an infinity-link bracelet.',cta:'Shop the edit',link:'#shop?col=emerald',img:im('hbrm',50,55,1),visible:true},
+    {id:'c2',eyebrow:'Collection',title:'Ruby <em>Radiance</em>',body:'Red stones set in warm gold — a necklace, statement earrings and a geometric pendant.',cta:'Shop the edit',link:'#shop?col=ruby',img:im('hrp',55,50,1),visible:true}],
   trust:[
-    {id:'t1',t:'Priced in the open',d:'Metal, making charges, stones and GST are itemised on every piece page.'},
-    {id:'t2',t:'Purity & stones, listed',d:'Gold purity, hallmark code and stone details sit beside every price.'},
-    {id:'t3',t:'See it in person',d:'Book a private viewing at a boutique and bring your questions.'},
-    {id:'t4',t:'Ask on WhatsApp',d:'Send any piece to the boutique and ask about it directly.'}],
-  gallery:[im('er',34,72,1.6),im('rg',54,40,1.8),im('rs',90,70,2.6),im('pd',49,58,1.6),im('gm',50,50,1.1),im('nk',66,66,2)].map((i,k)=>({id:'g'+k,img:i,cap:'Gallery '+(k+1)})),
+    {id:'t1',t:'Natural diamonds',d:'Natural diamonds, chosen for their fire and brilliance.'},
+    {id:'t2',t:'Natural gemstones',d:'Coloured stones hand-selected for their colour and character.'},
+    {id:'t3',t:'Mine-to-marvel traceability',d:'A transparent journey from source to finished piece.'},
+    {id:'t4',t:'Ask on WhatsApp',d:'Send any piece to Triyaksh on +91 91459 21375 and ask about it directly.'}],
+  gallery:[im('ler',50,50,1),im('art1',50,50,1),im('hvrm',50,50,1),im('P02',50,50,1.3),im('N05',50,62,1.2),im('E02',29,50,1.45)].map((i,k)=>({id:'g'+k,img:i,cap:'Gallery '+(k+1)})),
   cms:{
-    philosophy:'A piece of jewellery should be chosen the way it is made — slowly, in good light, with every detail explained and every price shown.',
-    story:{lede:'Draft copy — replace in Admin › Content with the house’s own history.',
-      chapters:[{id:'s1',label:'Chapter one',title:'Where it <em>begins</em>',body:'Placeholder: the founding story of Triyaksh, written by the house. Edit this text and its photograph in Admin › Content.',img:im('rg',52,44,1.2)},
-        {id:'s2',label:'Chapter two',title:'The people of the <em>house</em>',body:'Placeholder: who designs, sets and finishes the pieces. Edit in Admin › Content.',img:im('er',34,70,1.3)}],
-      open:im('nk',66,58,1),quote:'A jewel is a promise kept in gold.',cite:'Draft line — replace with a real quote'},
+    philosophy:'We believe fine jewellery should feel personal, purposeful and timeless — never confined to an occasion.',
+    story:{lede:'Rooted in meaning. Made for today.',
+      chapters:[{id:'s1',label:'The name',title:'Rooted in <em>meaning</em>',body:'Inspired by a name that speaks of vision, Triyaksh balances cultural depth with a contemporary point of view.',img:im('art1',50,50,1)},
+        {id:'s2',label:'The craft',title:'Where every detail tells a <em>story</em>',body:'Inspired by Indian jewellery traditions and shaped by a contemporary vision, every Triyaksh creation reflects thoughtful design, refined detailing and an appreciation for gold, diamonds and expressive coloured gemstones.',img:im('art2',50,40,1)}],
+      open:im('hbrm',50,55,1),quote:'Crafted to feel distinctive today and treasured for generations.',cite:'Triyaksh'},
     craft:{lede:'Four stages from stone to finished piece. The wording below is structural — the atelier supplies the real process.',
-      steps:[{t:'Selection',d:'Stones are chosen and matched to the design.',img:im('gm',34,22,2.2)},
-        {t:'Setting',d:'Each stone is set by hand into the gold.',img:im('rg',56,38,2.2)},
-        {t:'Finishing',d:'The metal is polished and the piece is inspected.',img:im('er',34,80,2)},
-        {t:'Documentation',d:'Purity and stone details are recorded with the piece.',img:im('pd',49,59,2.2)}]}},
+      steps:[{t:'Selection',d:'Stones are chosen for colour and character, and matched to the design.',img:im('R01',55,42,2)},
+        {t:'Setting',d:'Each stone is set by hand into the metal.',img:im('art1',50,45,1.3)},
+        {t:'Finishing',d:'The metal is polished and the piece is inspected.',img:im('art2',50,40,1.2)},
+        {t:'Documentation',d:'Metal and stone details are recorded with the piece.',img:im('E05',33,52,1.8)}]}},
   stores:[
-    {id:'s1',name:'Flagship boutique',city:'City to be supplied',addr:'Address to be supplied',phone:'',hours:'Hours to be supplied',pin:'',placeholder:true},
-    {id:'s2',name:'Second boutique',city:'City to be supplied',addr:'Address to be supplied',phone:'',hours:'Hours to be supplied',pin:'',placeholder:true},
-    {id:'s3',name:'Studio & atelier',city:'City to be supplied',addr:'Visits by appointment',phone:'',hours:'By appointment',pin:'',placeholder:true}],
+    {id:'s1',name:'Triyaksh, Jaipur',city:'Jaipur',addr:'2nd Floor, Orneza Complex, Chameli Wala Market, M.I. Road, Jaipur 302001, Rajasthan',phone:'+91 91459 21375',hours:'Hours to be confirmed — call or WhatsApp before visiting',pin:'302001',placeholder:false}],
   faqs:[
     {id:'f1',grp:'Pricing',q:'How is the price of a piece calculated?',a:'Metal value (net weight × the day’s rate for that purity) + making charges + stone value + GST. Every piece page has a price-breakdown panel that shows each line.'},
     {id:'f2',grp:'Pricing',q:'Why does the price change from day to day?',a:'Gold is priced per gram at the current rate. When the rate is updated in Admin, every gold piece reprices automatically.'},
-    {id:'f3',grp:'Pricing',q:'Why do some pieces say “price on request”?',a:'Loose gemstones and one-off pieces are quoted individually. Use the WhatsApp enquiry button on the piece page.'},
+    {id:'f3',grp:'Pricing',q:'Why do pieces say “price on request”?',a:'Triyaksh quotes each piece individually. Use the WhatsApp enquiry button on the piece page, or call +91 91459 21375. Once a piece’s metal, weight and stones are entered in Admin, its price is calculated and shown.'},
     {id:'f4',grp:'Orders',q:'How do I place an order?',a:'Add pieces to your bag, check out, and the boutique confirms availability and payment with you. This prototype does not take payment online.'},
     {id:'f5',grp:'Orders',q:'Can I see a piece in person first?',a:'Yes — book an appointment from any piece page or the Stores page.'},
     {id:'f6',grp:'Shipping',q:'Do you deliver to my PIN code?',a:'Enter your PIN code on any piece page to see whether it is serviceable and the estimated time. Rules are managed in Admin › Settings.'},
@@ -157,21 +221,23 @@ function seedDB(){
 function seedOrders(db){
   const mk=(n,cid,items,status,date,pay)=>{const o={id:'o'+n,no:'TF-'+n,date,cid,items,status,pay,ship:{name:(db.customers.find(c=>c.id===cid)||{}).name,addr:'Sample address',city:(db.customers.find(c=>c.id===cid)||{}).city,pin:'400001',phone:(db.customers.find(c=>c.id===cid)||{}).phone},offer:'',sample:true};
     const t=totals(items,db,'');o.sub=t.sub;o.gst=t.gst;o.disc=t.disc;o.total=t.total;return o};
-  db.orders=[mk(1001,'u1',[{pid:'ruby-drop-earrings',q:1}],'delivered','2026-11-02','Bank transfer'),mk(1002,'u2',[{pid:'emerald-cocktail-ring',q:1}],'dispatched','2026-11-15','Pay at boutique'),
-    mk(1003,'u3',[{pid:'tanzanite-diamond-pendant',q:1}],'crafting','2026-11-22','UPI after confirmation'),mk(1004,'u4',[{pid:'emerald-collar-necklace',q:1}],'pending','2026-11-27','Pay at boutique')].reverse();
-  db.enquiries=[{id:'e1',type:'whatsapp',name:'Visitor',contact:'',msg:'Enquiry about Rare Gemstone Trio',date:'2026-11-25',status:'new',pid:'rare-gemstone-trio'},{id:'e2',type:'contact',name:'Ananya R.',contact:'ananya@example.com',msg:'Can the ring be resized?',date:'2026-11-26',status:'new'}];
-  db.appointments=[{id:'a1',name:'Meera P.',phone:'+91 90000 00003',date:'2026-12-04',store:'s1',kind:'Private viewing',status:'requested',pid:'ruby-diamond-necklace-set'}];
+  db.orders=[mk(1001,'u1',[{pid:'emerald-radiance-solitaire-ring',q:1,price:145000}],'delivered','2026-11-02','Bank transfer'),mk(1002,'u2',[{pid:'golden-ribbon-stud-earrings',q:1,price:98000}],'dispatched','2026-11-15','Pay at boutique'),
+    mk(1003,'u3',[{pid:'sapphire-blue-halo-pendant',q:1,price:120000}],'crafting','2026-11-22','UPI after confirmation'),mk(1004,'u4',[{pid:'ruby-radiance-necklace',q:1,price:640000}],'pending','2026-11-27','Pay at boutique')].reverse();
+  db.enquiries=[{id:'e1',type:'whatsapp',name:'Visitor',contact:'',msg:'Enquiry about Emerald Garden Chandelier Earrings',date:'2026-11-25',status:'new',pid:'emerald-garden-chandelier-earrings'},{id:'e2',type:'contact',name:'Ananya R.',contact:'ananya@example.com',msg:'Can the ring be resized?',date:'2026-11-26',status:'new'}];
+  db.appointments=[{id:'a1',name:'Meera P.',phone:'+91 90000 00003',date:'2026-12-04',store:'s1',kind:'Private viewing',status:'requested',pid:'ruby-radiance-necklace'}];
 }
 
 /* ---------- persistence ---------- */
-const KEY='tfdb3',SKEY='tfs3';
+const KEY='tfdb4',SKEY='tfs3';
 let MEM=null;
-function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===3)return j}catch(e){}return null}
+function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===4)return j}catch(e){}return null}
 let DB=loadDB();if(!DB){DB=seedDB();seedOrders(DB)}
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast&&toast('Storage is full — remove some uploaded images');return false}}
-const S={bag:[],wish:[],user:null,offer:'',recent:[]};
+/* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
+try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
+const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
-S.bag=(S.bag||[]).filter(x=>DB.products.some(p=>p.id===x.id));S.wish=(S.wish||[]).filter(id=>DB.products.some(p=>p.id===id));
+S.bag=(S.bag||[]).filter(x=>DB.products.some(p=>p.id===x.id));S.wish=(S.wish||[]).filter(id=>DB.products.some(p=>p.id===id));S.cmp=(S.cmp||[]).filter(id=>DB.products.some(p=>p.id===id));
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 const uid=p=>p+Math.random().toString(36).slice(2,8);
 
@@ -188,7 +254,7 @@ function calc(p){
 const priceOf=p=>{const c=calc(p);return c?c.total:null};
 function offerAmt(code,sub){const o=DB.offers.find(x=>x.active&&x.code.toLowerCase()===String(code||'').trim().toLowerCase());if(!o)return{ok:false};if(sub<o.min)return{ok:false,min:o.min,o};
   let d=o.type==='pct'?sub*o.value/100:o.value;if(o.cap)d=Math.min(d,o.cap);return{ok:true,amt:Math.round(Math.min(d,sub)),o}}
-function totals(items,db,code){db=db||DB;let sub=0,por=0;items.forEach(i=>{const p=db.products.find(x=>x.id===i.pid||x.id===i.id);if(!p)return;const c=calc(p);if(c)sub+=c.total*(i.q||1);else por++});
+function totals(items,db,code){db=db||DB;let sub=0,por=0;items.forEach(i=>{const p=db.products.find(x=>x.id===i.pid||x.id===i.id);if(!p)return;const c=calc(p);if(i.price>0)sub+=i.price*(i.q||1);else if(c)sub+=c.total*(i.q||1);else por++});
   const of=code?offerAmt(code,sub):{ok:false};const disc=of.ok?of.amt:0;return{sub,disc,gst:0,total:sub-disc,por,offer:of}}
 const pById=id=>DB.products.find(p=>p.id===id);
 const catName=id=>(DB.cats.find(c=>c.id===id)||{}).name||id;

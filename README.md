@@ -15,7 +15,7 @@ open dist/index.html          # or double-click it
 ```
 
 It needs internet for three things only: GSAP (cdnjs), Google Fonts (Cormorant Garamond + Manrope) and
-the illustrative photography (see below). Without them it still works, with fallback fonts and empty
+Triyaksh's product photography, loaded from triyakshjewelry.com (see below). Without them it still works, with fallback fonts and empty
 image slots.
 
 Open `#admin` (there is an "Open admin" link in the announcement bar) for the dashboard.
@@ -31,15 +31,19 @@ Open `#admin` (there is an "Open admin" link in the announcement bar) for the da
 | Shop | Product grid, filters (category, price, metal, purity, gemstone, occasion), sort (popularity, newest, price), quick view, wishlist, mobile filter drawer |
 | Product page | Zoom gallery, description, gold purity and diamond info, live price breakdown, delivery estimate by PIN code, Add to bag, WhatsApp enquiry, similar and related pieces, sticky buy bar on mobile |
 | Customer care | Store locator and appointment booking, contact and WhatsApp, care guides, FAQs, shipping and returns |
+| Compare | Tick up to three pieces on any card or product page; a tray follows you and opens a side-by-side table (price, metal, purity, weights, stones, availability) that flags the lowest price |
+| Gold rates | Header popover with today's indicative rates (editable in Admin › Pricing) |
+| Share and SEO | Share a piece with the native share sheet (copy-link fallback); per-piece page title, description, Open Graph tags and `Product` JSON-LD. Sample pieces carry no price in JSON-LD |
+| Gifting | Optional gift note at checkout, shown on the confirmation and on the packing slip (the slip then hides amounts) |
 | Orders | Bag drawer with offer codes, checkout, order confirmation with progress tracker, account page |
 | Motion | Page veil transitions, card → product shared-element transition, image reveals, parallax, magnetic buttons, pinned horizontal lookbook, hero slider |
 
 **Admin** (`#admin`)
 
-Overview · Products (full CRUD) · Inventory · Pricing and gold rates (including bulk edits) ·
+Overview (with order-value-by-week, orders-by-status and sales-by-category charts, each with a screen-reader table) · Products (full CRUD) · Inventory · Pricing and gold rates (including bulk edits) ·
 Structure (categories, occasions, collections, price bands, navigation) · Homepage (section order and
 visibility, banners, campaigns, trust items, gallery) · Content (stores, FAQs, care guides, offers) ·
-Orders · Customers · Enquiries · Media library (upload, compression, focal-point picker) · Settings.
+Orders (printable packing slip) · Customers · Enquiries · Media library (upload, compression, focal-point picker) · Settings (backup and restore, plus CSV export of pieces, orders and customers).
 
 Every homepage section, banner, product, category, image, price, offer and collection is editable
 there, and edits show on the storefront immediately.
@@ -107,26 +111,31 @@ pip install -r requirements.txt && playwright install chromium   # or set CHROME
 python3 run_all.py
 ```
 
-Covered: every route, filters/sort/quick view, product page and PIN check, bag → checkout → order,
+Covered: compare tray and modal, share, SEO tags, gift checkout, admin charts, CSV export and packing slips, plus every route, filters/sort/quick view, product page and PIN check, bag → checkout → order,
 every admin view, admin CRUD with storefront propagation, orders and pricing, mobile menu / filter
 drawer / sticky buy bar, horizontal overflow at 390, 360 and 320 px, reduced-motion, lookbook pinned
 scroll and keyboard focus. Images are replaced with local gradient fixtures during tests.
 
 ## Honest limits
 
-* **Sample catalogue.** Six sample pieces. Names, weights, making charges, stone values and prices are
-  placeholders; diamond carat, clarity, colour and certification read "To be confirmed".
+* **Real catalogue, price on request.** The 20 pieces, photographs, banners, brand copy, Jaipur boutique
+  address, phone, email, WhatsApp and Instagram come from triyakshjewelry.com. As on that site, every piece is
+  *price on request*, so its button opens WhatsApp. To sell a piece online, enter its metal, purity, weights,
+  making and stone value (or a fixed price) in Admin › Pieces and switch off "price on request" — the
+  price breakdown, bag and checkout then work. Metal, purity, weights and stone details were not published
+  on the site and read "To be confirmed"; stock counts (3 each) are placeholders.
 * **Gold rates are indicative** only — set real ones in Admin › Pricing.
-* **Placeholders to replace.** Store addresses, phone, email, WhatsApp number, hours, delivery rules,
-  shipping, returns and care copy are all editable in the admin and clearly marked as such.
+* **Placeholders to replace.** Boutique hours, delivery rules, shipping, returns and care copy, and the
+  sample customers and orders in the admin, are editable there and clearly marked as such.
 * **Browser-only data.** Everything lives in `localStorage`: nothing syncs between devices or visitors,
   clearing site data resets it, and there is **no payment, no real order handling and no email**.
   Going live needs a backend (products, orders, auth) and a payment gateway.
-* **Images are hotlinked** from the concept site at
-  `https://triyaksh-luxury-concept-2026.neighborlycomet4.chatgpt.site/assets/` (the `BASE` constant in
-  `src/js/data.js`), which describes them as illustrative. Several of its file names do not match what
-  the photographs show, so the alt text was written from what is visible. Upload Triyaksh's own
-  photography in Admin › Media, or change `BASE`, before launch.
+* **Images are hotlinked** from Triyaksh's Shopify store (`cdn.shopify.com` and `triyakshjewelry.com/cdn`;
+  the `SRC` map in `src/js/data.js`). If a photo is replaced or removed there, it disappears here too — for
+  launch, upload the photos in Admin › Media or host them with the site. Alt text was written from what
+  each photograph shows.
+* **SEO is limited by hash routing.** Pages live at `#product-…`, so search engines see one document; the per-piece tags and JSON-LD help link previews and tools that run scripts, not full crawling. Real indexing needs server-side or path-based routes.
+* **The packing slip is not a tax invoice.** It lists items and, for non-gift orders, amounts, and says so; GST invoicing needs a proper billing system.
 * **Admin has no login.** It is a prototype dashboard; add real authentication with a real backend.
 * **Reference, not copy.** A large Indian jewellery retailer's site was used only as a *functional and
   UX* reference for what a premium jewellery shop offers (navigation depth, filters, product-page

@@ -16,7 +16,7 @@ async def main():
         await pg.screenshot(path=D+'search.png')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
         # pages
-        for h in ['shop','shop?cat=earrings','shop?occ=wedding&sort=asc','collections','story','craft','lookbook','stores','contact','help?tab=faq','help?tab=shipping','help?tab=care','checkout','account','product-ruby-drop-earrings','product-nope']:
+        for h in ['shop','shop?cat=earrings','shop?occ=wedding&sort=asc','collections','story','craft','lookbook','stores','contact','help?tab=faq','help?tab=shipping','help?tab=care','checkout','account','product-emerald-elegance-drop-earrings','product-nope']:
             await pg.evaluate(f"location.hash='#{h}'"); await pg.wait_for_timeout(2600)
             info=await pg.evaluate("(()=>{const s=[...document.querySelectorAll('[data-page]')].find(s=>!s.hidden);return {p:s&&s.dataset.page,h:s?Math.round(s.getBoundingClientRect().height):0,ovx:document.documentElement.scrollWidth-innerWidth,cards:document.querySelectorAll('[data-page]:not([hidden]) .card').length,t:document.title}})()")
             print(h,info)

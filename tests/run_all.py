@@ -18,6 +18,7 @@ CHECKS = [
     ('mobile_flows.py', []),
     ('mobile_checkout_admin.py', []),
     ('motion_a11y.py', []),
+    ('enhancements.py', []),
 ]
 bad = 0
 for script, args in CHECKS:

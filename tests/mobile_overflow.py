@@ -1,6 +1,6 @@
 import asyncio,sys
 from h import *
-PAGES=['home','shop','shop?cat=earrings','product-ruby-drop-earrings','collections','story','craft','lookbook','stores','contact','help?tab=faq','help?tab=shipping','help?tab=care','checkout','account','admin?v=overview','admin?v=products','admin?v=orders','admin?v=pricing','admin?v=homepage','admin?v=settings','system']
+PAGES=['home','shop','shop?cat=earrings','product-emerald-elegance-drop-earrings','collections','story','craft','lookbook','stores','contact','help?tab=faq','help?tab=shipping','help?tab=care','checkout','account','admin?v=overview','admin?v=products','admin?v=orders','admin?v=pricing','admin?v=homepage','admin?v=settings','system']
 async def main():
     async with async_playwright() as p:
         for w in [390,360,320]:

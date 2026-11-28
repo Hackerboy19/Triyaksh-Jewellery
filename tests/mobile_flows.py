@@ -19,7 +19,7 @@ async def main():
         await pg.tap('#fApply'); await pg.wait_for_timeout(1200)
         print('hash',await pg.evaluate("location.hash"),'cards',await pg.evaluate("document.querySelectorAll('#shGrid .card').length"))
         # PDP sticky buy
-        await pg.evaluate("location.hash='#product-emerald-cocktail-ring'"); await pg.wait_for_timeout(3000)
+        await pg.evaluate("location.hash='#product-emerald-radiance-solitaire-ring'"); await pg.wait_for_timeout(3000)
         await pg.evaluate("scrollTo(0,900)"); await pg.wait_for_timeout(900)
         print('sticky on:',await pg.evaluate("document.getElementById('stickyBuy')&&document.getElementById('stickyBuy').classList.contains('on')"))
         await pg.screenshot(path=D+'mob_pdp_scroll.png')

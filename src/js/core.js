@@ -62,7 +62,7 @@ function confirmBox(title,msg,okLabel,fn,danger){const b=$('#cfBox');b.innerHTML
 /* ---------- photo slots (cropped, lazy) ---------- */
 function loadPh(p){const s=p.dataset.src,t=p.querySelector('.ph-img');if(!s||!t||p.dataset.ld)return;p.dataset.ld=1;const im=new Image();im.onload=()=>{t.style.backgroundImage=`url("${s}")`;p.classList.add('loaded')};im.onerror=()=>{p.classList.add('failed')};im.src=s}
 const lazy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){loadPh(en.target);lazy.unobserve(en.target)}}),{rootMargin:'700px'});
-const phHtml=(i,cls='',attrs='')=>{i=i||{};const src=rsrc(i.src),has=!!src;return `<div class="ph${has?' has-img':''} ${cls}" ${has?`data-src="${esc(src)}" style="--fx:${+i.fx||50}%;--fy:${+i.fy||50}%;--z:${+i.z||1}" role="img" aria-label="${esc(i.alt||'')}"`:'data-cap="No image yet"'} ${attrs}></div>`};
+const phHtml=(i,cls='',attrs='')=>{i=i||{};const src=rsrc(i.src),has=!!src;return `<div class="ph${has?' has-img':''} ${cls}" ${has?`data-src="${esc(src)}" style="--fx:${+i.fx||50}%;--fy:${+i.fy||50}%;--z:${+i.z||1}"${i.fit==='contain'?' data-fit="contain"':''} role="img" aria-label="${esc(i.alt||'')}"`:'data-cap="No image yet"'} ${attrs}></div>`};
 function initSlots(root=document){$$('.ph',root).forEach(p=>{if(p.querySelector(':scope>.ph-in'))return;const s=document.createElement('span');s.className='ph-in';s.innerHTML='<i class="ph-img"></i>';p.prepend(s);if(p.dataset.src){if(p.hasAttribute('data-eager'))loadPh(p);else lazy.observe(p)}})}
 function splitWords(el){if(el.dataset.done)return;el.dataset.done=1;
   const wrapNode=n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(' ');return}const w=document.createElement('span');w.className='w';const i=document.createElement('span');i.textContent=t;w.append(i);f.append(w)});n.replaceWith(f)}
@@ -79,6 +79,7 @@ function card(p){const a=p.imgs[0],b=p.imgs[1]||a,tg=tagList(p);
   return `<article class="card${p.stock<=0?' oos':''}" data-pid="${p.id}"><div class="cm"><a class="cmedia" href="#product-${p.id}" data-pid="${p.id}" tabindex="-1" aria-hidden="true"><div class="card-media">${phHtml(a,'',`data-id="${p.id}"`)}${phHtml(b,'alt')}<span class="gb"></span><span class="glint"></span></div></a>
 ${tg.length?`<div class="tg">${tg.map(([c,t])=>`<i class="${c}">${esc(t)}</i>`).join('')}</div>`:''}
 <button class="fav" data-id="${p.id}" aria-pressed="${isWish(p.id)}" aria-label="Save ${esc(p.name)} to wishlist">${HEART}</button>
+<button class="cmpb" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}" aria-label="Compare ${esc(p.name)}">${CMPICO}</button>
 <button class="quick" type="button" data-quick="${p.id}" aria-label="Quick view ${esc(p.name)}"><span class="q1">Quick view</span><span class="q2">${TICK} Added</span></button></div>
 <a class="cinfo" href="#product-${p.id}" data-pid="${p.id}"><div class="card-meta"><span class="card-name">${esc(p.name)}</span><span class="card-price">${priceHtml(p)}</span></div><span class="card-cat">${esc(specLine(p))}</span>${p.stock>0&&p.stock<=2?`<span class="stk">Only ${p.stock} left</span>`:''}</a></article>`}
 
@@ -260,6 +261,11 @@ document.addEventListener('click',e=>{
   const fav=e.target.closest('.fav');if(fav){e.preventDefault();toggleWish(fav.dataset.id,fav);return}
   const wt=e.target.closest('[data-wish]');if(wt){toggleWish(wt.dataset.wish,wt);return}
   const qk=e.target.closest('[data-quick]');if(qk){e.preventDefault();openQuick(qk.dataset.quick);return}
+  const cb=e.target.closest('[data-cmp]');if(cb){e.preventDefault();toggleCmp(cb.dataset.cmp);return}
+  const cx=e.target.closest('[data-cmp-rm]');if(cx){e.preventDefault();removeCmp(cx.dataset.cmpRm);return}
+  if(e.target.closest('[data-cmp-open]')){openCompare();return}
+  if(e.target.closest('[data-cmp-clear]')){S.cmp=[];save();syncCmp();return}
+  const sh=e.target.closest('[data-share]');if(sh){shareProduct(sh.dataset.share);return}
   const wa=e.target.closest('[data-wa]');if(wa){const p=pById(wa.dataset.wa);logEnquiry('whatsapp',{msg:'WhatsApp enquiry about '+(p?p.name:''),pid:wa.dataset.wa});if(!String(DB.site.whatsapp).replace(/\D/g,''))toast('No WhatsApp number is set yet — add it in Admin › Settings. Enquiry saved.')}
   const ap=e.target.closest('[data-appt]');if(ap){e.preventDefault();openAppt(ap.dataset.appt||'');return}
   const cm=e.target.closest('a.cmedia,a.cinfo');if(cm&&G&&!e.metaKey&&!e.ctrlKey){const c=cm.closest('.card'),m=c&&$('.card-media',c);if(m)pendingShared=m}

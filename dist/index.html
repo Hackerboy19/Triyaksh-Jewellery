@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Triyaksh Fine Jewellery: gold and gemstone jewellery with the price shown in full, metal, making and stones itemised.">
+<meta name="theme-color" content="#F7F5F0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Triyaksh Fine Jewellery">
+<meta property="og:title" content="Triyaksh Fine Jewellery">
+<meta property="og:description" content="Gold and gemstone jewellery with the price shown in full, metal, making and stones itemised.">
 <title>Triyaksh Fine Jewellery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1227,6 +1233,124 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
   #edFoot>.btn{justify-self:stretch}
 }
 
+/* ---------- v3.1 additions ---------- */
+
+/* compare button on cards */
+.cmpb{position:absolute;top:54px;right:10px;width:44px;height:44px;display:grid;place-items:center;z-index:2;opacity:0;transition:opacity .5s}
+.card:hover .cmpb,.cmpb:focus-visible,.cmpb[aria-pressed=true]{opacity:1}
+.cmpb svg{width:18px;height:18px}
+.cmpb[aria-pressed=true]{color:var(--champ)}
+.cmpb[aria-pressed=true] path{stroke-width:1.9}
+@media(hover:none){.cmpb{opacity:1}}
+
+/* compare tray */
+.cmp-tray{position:fixed;left:50%;bottom:20px;z-index:47;width:min(760px,calc(100% - 32px));transform:translate(-50%,160%);opacity:0;visibility:hidden;transition:transform .7s var(--e-out),opacity .4s,visibility 0s .7s;background:var(--char);color:var(--ivory);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.cmp-tray.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .7s var(--e-out),opacity .4s}
+.ct-l{display:flex;gap:14px;min-width:0}
+.ct{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px}
+.ct-i{width:40px;flex:none;overflow:hidden;background:var(--sand)}
+.ct-i .ph{aspect-ratio:4/5}
+.ct span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.ct button{width:28px;height:28px;display:grid;place-items:center;opacity:.65;flex:none}
+.ct button:hover,.ct button:focus-visible{opacity:1}
+.ct-r{display:flex;align-items:center;gap:16px;flex:none}
+.ct-n{font-size:12px;opacity:.75}
+.ct-go{background:var(--ivory);color:var(--char);min-height:40px;padding:0 20px;font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:opacity .3s}
+.ct-go:disabled{opacity:.35;cursor:not-allowed}
+.ct-c{font-size:12px;opacity:.75;text-decoration:underline;text-underline-offset:4px}
+.ct-c:hover{opacity:1}
+.is-admin .cmp-tray{display:none!important}
+@media(max-width:820px){
+  .cmp-tray{bottom:12px;gap:10px;padding:8px 10px}
+  .ct span,.ct-n{display:none}
+  .ct button{position:absolute;margin:-34px 0 0 22px;width:20px;height:20px;background:var(--ivory);color:var(--char);border-radius:50%}
+  .ct{position:relative}
+  body:has(.sticky-buy) .cmp-tray{bottom:84px}
+}
+
+/* compare table */
+@media(max-width:560px){.cmp{min-width:calc(78px + var(--n,3)*148px)}.cmp thead td{width:78px}.cmp th,.cmp td{padding:14px 8px}.cmp-n{font-size:18px}}
+.cmp-h{font:300 clamp(30px,4vw,44px)/1.05 var(--serif);margin:6px 0 22px}
+.cmp-w{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.cmp{width:100%;border-collapse:collapse;min-width:calc(112px + var(--n,3)*168px);table-layout:fixed}
+.cmp thead td{width:112px}
+.cmp th,.cmp td{padding:16px 12px;vertical-align:top;font-size:14px;text-align:left;font-weight:400}
+.cmp tbody th,.cmp tbody td,.cmp tfoot td{border-top:1px solid var(--line)}
+.cmp tbody th{font:600 10.5px/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding-left:0}
+.cmp-p{display:block}
+.cmp-i{overflow:hidden;background:var(--sand);margin-bottom:12px}
+.cmp-i .ph{aspect-ratio:4/5}
+.cmp-n{font:400 21px/1.15 var(--serif)}
+.cmp-x{margin-top:8px;font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+.cmp-x:hover{color:var(--char)}
+.cmp td s{color:var(--mute);margin-right:6px}
+.cmp-low{margin-left:8px;font:600 9.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--char);padding:3px 6px;font-style:normal;white-space:nowrap}
+
+/* gold-rate popover */
+.ratepop{position:fixed;z-index:60;width:292px;background:var(--ivory);border:1px solid var(--line);padding:20px 22px;box-shadow:0 22px 56px -24px rgba(41,39,37,.4)}
+.ratepop dl{margin:12px 0 14px}
+.ratepop dl div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ratepop dt{color:var(--char)}
+.ratepop dd{margin:0;font:400 22px/1 var(--serif)}
+.ratepop dd small{font:500 11px var(--sans);color:var(--mute)}
+.rp-n{font-size:12px;line-height:1.55;color:var(--mute);margin:0}
+
+/* checkout gifting */
+#coGiftW{margin-top:6px}
+
+/* admin charts */
+.a-charts{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:8px 0 40px}
+@media(min-width:1180px){.a-charts{grid-template-columns:1.7fr 1fr 1fr}}
+.a-card{border:1px solid var(--line);padding:22px 22px 20px;background:var(--ivory);min-width:0}
+.a-card .a-h{margin:0 0 4px}
+.a-card .sub{font-size:12px;color:var(--mute);margin:0 0 20px}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-items:end;height:178px}
+.wk .c{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;height:100%}
+.wk .c .v{font:500 10px/1 var(--sans);color:var(--char);margin-bottom:6px;white-space:nowrap;min-height:10px}
+.wk .c i{display:block;width:100%;max-width:36px;background:var(--char);min-height:2px;transform-origin:bottom;animation:barUp .9s var(--e-out) both;animation-delay:calc(var(--i,0)*60ms)}
+.wk .c b{font:500 10px/1.25 var(--sans);color:var(--mute);margin-top:8px;text-align:center;min-height:25px}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ahb{display:grid;gap:14px}
+.ahb .ar{display:grid;grid-template-columns:minmax(80px,112px) 1fr 46px;align-items:center;gap:10px;font-size:13px}
+.ahb .at{height:10px;background:var(--sand)}
+.ahb .at i{display:block;height:100%;background:var(--char);animation:barRight .9s var(--e-out) both;transform-origin:left}
+@keyframes barRight{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ahb .an{text-align:right;font-weight:500;white-space:nowrap}
+.a-card .empty{font-size:14px;color:var(--mute);margin:0}
+@media(prefers-reduced-motion:reduce){.wk .c i,.ahb .at i{animation:none}.cmp-tray,.cmp-tray.on{transition:none}}
+
+/* printable packing slip */
+#printArea{display:none}
+@media print{
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing{background:#fff!important;overflow:visible!important}
+  body.printing #printArea{display:block!important;color:#111;font:13px/1.5 var(--sans)}
+  .slip{max-width:720px;margin:0 auto;padding:32px 8px}
+  .slip header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #999;padding-bottom:18px;margin-bottom:22px}
+  .sl-mark{font:300 24px/1 var(--serif);letter-spacing:.28em}
+  .sl-mark small{display:block;font:500 8px/1 var(--sans);letter-spacing:.3em;margin-top:6px}
+  .sl-t{text-align:right}
+  .sl-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:22px}
+  .slip h4{margin:0 0 6px;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#555}
+  .slip p{margin:0 0 6px}
+  .slip table{width:100%;border-collapse:collapse}
+  .slip th{text-align:left;font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#555;padding:8px 0;border-bottom:1px solid #999}
+  .slip td{padding:10px 0;border-bottom:1px solid #ddd;vertical-align:top}
+  .slip .q{width:60px;text-align:center}.slip .r{width:120px;text-align:right}
+  .slip small{color:#666}
+  .sl-tot{text-align:right;font-weight:600;margin-top:14px}
+  .sl-gift{margin-top:26px;padding:16px 18px;border:1px solid #999}
+  .slip footer{margin-top:40px;font-size:11px;color:#666;border-top:1px solid #ddd;padding-top:12px}
+}
+
+/* whole-photo slot (landscape product shots) */
+.ph[data-fit=contain] .ph-img{background-size:contain;background-repeat:no-repeat;background-position:center;transform:none}
+.ph[data-fit=contain]{background:#EFE7DA}
+
+/* Triyaksh brand burgundy (from triyakshjewelry.com) on the announcement bar */
+:root{--brand:#67172E}
+.ann{background:var(--brand)}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1254,6 +1378,7 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
     <div class="hdr-r">
       <button class="ib m-only" id="sBtn" type="button" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
       <a href="#stores" class="tx d-only"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg>Stores</a>
+      <button class="tx d-only" id="rateBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M7 7h10l3 5-3 5H7l-3-5 3-5z"/><path d="M9 12h6"/></svg>Gold rate</button>
       <button class="ib" id="uBtn" type="button" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg></button>
       <button class="ib" id="wBtn" type="button" aria-label="Saved pieces" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg><b class="bdg" id="wBdg">0</b></button>
       <button class="ib" id="bBtn" type="button" aria-label="Bag" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><b class="bdg" id="bBdg">0</b></button>
@@ -1510,6 +1635,8 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 </aside>
 
 <div class="modal" id="mQuick" role="dialog" aria-modal="true" aria-label="Quick view" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box wide" id="qvBox"></div></div>
+<div class="modal" id="mCompare" role="dialog" aria-modal="true" aria-labelledby="cmpT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box wide" id="cmpBox"></div></div>
+<div id="printArea" aria-hidden="true"></div>
 <div class="modal" id="mAppt" role="dialog" aria-modal="true" aria-labelledby="apT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box" id="apBox"></div></div>
 <div class="modal" id="mAuth" role="dialog" aria-modal="true" aria-labelledby="auT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box" id="auBox"></div></div>
 <div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="cfT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box" id="cfBox" style="width:min(460px,100%)"></div></div>
@@ -1526,17 +1653,14 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 <script>
 {
 /* ================= v3 · data layer ================= */
-const BASE='https://triyaksh-luxury-concept-2026.neighborlycomet4.chatgpt.site/assets/';
-const SRC={nk:BASE+'hero.webp',rg:BASE+'emerald-ring.webp',gm:BASE+'rare-gems.webp',pd:BASE+'wedding.webp',er:BASE+'ruby-earrings.webp',rs:BASE+'tanzanite-pendant.webp'};
+/* Photography and brand copy: triyakshjewelry.com (Triyaksh's own Shopify store). Images are loaded from its CDN. */
+const BASE='https://triyakshjewelry.com/cdn/shop/files/';
+const SRC={"R01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R01_Emerald_Diamond_Ring.png?v=1792558450&width=1400", "P05": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P05_Gold_Sculptural_Pendant.png?v=1792558416&width=1400", "P04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P04_Gold_Diamond_Pendant.png?v=1792558386&width=1400", "P03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P03_Sapphire_Halo_Pendant.png?v=1792558355&width=1400", "P02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P02_Ruby_Flower_Diamond_Pendant.png?v=1792558327&width=1400", "P01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/P01_Emerald_Cascade_Pendant.png?v=1792558213&width=1400", "N05": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N05_Emerald_Teardrop_Necklace.png?v=1792558181&width=1400", "N04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N04_Emerald_Diamond_Necklace.png?v=1792558152&width=1400", "N03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N03_Gold_Ginkgo_Necklace.png?v=1792558118&width=1400", "N02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N02_Violet_Gemstone_Necklace.png?v=1792558086&width=1400", "N01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/N01_Ruby_Diamond_Necklace.png?v=1792558042&width=1400", "E05": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E05_Emerald_Chandelier_Earrings.png?v=1792558019&width=1400", "E04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E04_Ruby_Diamond_Drop_Earrings.png?v=1792557980&width=1400", "E03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E03_Tanzanite_Stud_Earrings.png?v=1792557942&width=1400", "E02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E02_Gold_Diamond_Ribbon_Earrings.png?v=1792557910&width=1400", "E01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/E01_Emerald_Diamond_Drop_Earrings.png?v=1792557867&width=1400", "B01": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/B01_Emerald_Tennis_Bracelet.png?v=1792557838&width=1400", "R04": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R04_Gold_Diamond_Eye_Ring.png?v=1792557801&width=1400", "R03": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R03_Pink_Gemstone_Ring.png?v=1792557728&width=1400", "R02": "https://cdn.shopify.com/s/files/1/0765/1541/0103/files/R02_Violet_Sapphire_Ring.png?v=1792557688&width=1400", "hbr": "https://triyakshjewelry.com/cdn/shop/files/b72636e8-e32c-426a-8542-51e256c2e640.png?v=1792570259&width=1920", "hbrm": "https://triyakshjewelry.com/cdn/shop/files/ab761afd-cd2a-45ad-882f-17834227127a.png?v=1792570259&width=1920", "hrp": "https://triyakshjewelry.com/cdn/shop/files/4e866077-2357-4365-b957-1166c5657111.png?v=1792570647&width=1920", "hrpm": "https://triyakshjewelry.com/cdn/shop/files/d84a0330-49c3-43b5-b90b-c1e3cf055786.png?v=1792570647&width=1920", "hvr": "https://triyakshjewelry.com/cdn/shop/files/9b9088af-b476-4a09-86ee-a39d44063f1d.png?v=1792570293&width=1920", "hvrm": "https://triyakshjewelry.com/cdn/shop/files/cf8ae618-462b-42b0-95ac-6b35431c431b.png?v=1792570293&width=1920", "ler": "https://triyakshjewelry.com/cdn/shop/files/7eaedb4b-1bb8-4d2c-8a0e-fab53da7fa16.png?v=1792570710&width=1920", "art1": "https://triyakshjewelry.com/cdn/shop/files/9bf8e04027b6d521a89bf7a5e3709fbc.jpg?v=1792656999&width=1920", "art2": "https://triyakshjewelry.com/cdn/shop/files/3b98748e84e12f861812ed6745de8450.jpg?v=1792657186&width=1920"};
 /* alt text describes only what is visible in each photograph */
-const ALT={nk:'Gold necklace set with seven oval green stones and small diamonds on a bronze bust',
-  rg:'Gold ring with an oval green stone and diamond-set shoulders on cream silk and pale stone',
-  gm:'Three loose gemstones in cream boxes: an emerald-cut green stone, a cushion-cut violet-blue stone and a pear-shaped red stone',
-  pd:'White-metal pendant with a cushion-cut violet-blue stone and a diamond-set frame on grey silk',
-  er:'Pair of gold drop earrings with pear-shaped red stones and diamonds resting on rough pale stone',
-  rs:'Necklace and earrings set with pear-shaped red stones and clusters of diamonds on burgundy velvet'};
+const ALT={"R01": "White-metal ring with a rectangular green centre stone and a band of small white stones, on grey satin", "P05": "Small gold pendant holding a pear-shaped grey-blue stone, on cream satin", "P04": "Gold openwork floral pendant with small white stones on a fine gold chain, on golden satin", "P03": "White-metal pendant with a rectangular blue stone framed by small white stones, on cream satin", "P02": "Gold diamond-shaped openwork pendant set with clusters of red stones, on golden satin", "P01": "Gold oval openwork pendant with a cascade of small green stones, on golden satin with dried flowers", "N05": "White-metal necklace with a pear-shaped green stone in a halo of small white stones", "N04": "White-metal chain with a small rectangular green stone pendant, on pale satin", "N03": "Gold necklace with a fan-shaped leaf pendant and a small drop, on golden satin", "N02": "White-metal chain with an oval violet-blue stone in a halo of small white stones", "N01": "Gold necklace with a front row of rectangular red stones and small white stones, on cream satin", "E05": "Pair of gold chandelier earrings set with clusters of green stones, on golden satin", "E04": "Pair of gold fan-shaped earrings set with red stones and small white stones, on golden satin", "E03": "Pair of white-metal stud earrings with square violet-blue stones, on cream satin", "E02": "Pair of round gold stud earrings with curved ribbons of small white stones, on golden satin", "E01": "Pair of gold drop earrings with pear-shaped green stones below small white stones, on golden satin", "B01": "White-metal bracelet of open oval links alternating with small green stones, laid on a dark green velvet box", "R04": "Gold ring with an eye-shaped frame of small white stones around a round centre, on cream satin", "R03": "Slim gold ring with three pink stones in round gold bezels, on golden satin", "R02": "White-metal ring with an oval violet-blue stone in a halo of small white stones and a split band, on lavender satin", "hbr": "White-metal link bracelet with green stones laid across a dark green velvet box", "hbrm": "White-metal link bracelet with green stones on a dark green velvet box, leaves at the top", "hrp": "Gold pendant set with clusters of red stones, on golden satin between dried flowers", "hrpm": "Gold pendant set with clusters of red stones on golden satin", "hvr": "White-metal ring with an oval violet-blue stone and a halo of small white stones on lavender satin, purple flowers to the left", "hvrm": "White-metal ring with an oval violet-blue stone on lavender satin", "ler": "Pair of gold fan-shaped earrings with red stones on golden satin, dried flowers at the edges", "art1": "Hands at a workbench holding a gold piece and a fine tool, with gold jewellery beside them", "art2": "Black-and-white photograph of a craftsman in glasses holding a piece close as he works on it"};
+const LOGO='https://triyakshjewelry.com/cdn/shop/files/IMG_3629-Photoroom.png?v=1792660820&width=600';
 const rsrc=s=>{s=s||'';if(s.startsWith('media:')){const m=(DB.media||[]).find(x=>x.id===s.slice(6));return m?m.src:''}return s};
-const im=(k,fx=50,fy=50,z=1,alt)=>({src:SRC[k],fx,fy,z,alt:alt||ALT[k]});
+const im=(k,fx=50,fy=50,z=1,alt,fit)=>{const o={src:SRC[k],fx,fy,z,alt:alt||ALT[k]};if(fit)o.fit=fit;return o};
 
 const METALS=['Yellow Gold','White Gold','Rose Gold','Platinum','Silver'];
 const PURITIES=['24K','22K','18K','14K','925'];
@@ -1547,70 +1671,140 @@ const ORDER_LBL={pending:'Received',confirmed:'Confirmed',crafting:'Being prepar
 
 function seedDB(){
   const TBC='To be confirmed';
-  return {v:3,
-  site:{name:'Triyaksh Fine Jewellery',tagline:'Fine jewellery, priced in the open.',whatsapp:'',phone:'',email:'',address:'',hours:'',gst:3,currency:'INR',
-    shipNote:'Delivery, insurance and returns terms are to be confirmed by Triyaksh.',imageNote:'Photography shown is illustrative concept imagery until Triyaksh’s own photographs are uploaded in Admin › Media.',
-    social:{instagram:'',pinterest:'',facebook:''}},
-  announce:{on:true,text:'Prototype storefront — catalogue, prices, rates and offers are sample data, all editable in Admin.',link:'#admin',cta:'Open admin'},
+  return {v:4,
+  site:{name:'Triyaksh Fine Jewellery',tagline:'Gold, Diamonds & Gemstones.',whatsapp:'919145921375',phone:'+91 91459 21375',email:'triyaksh.9@gmail.com',address:'2nd Floor, Orneza Complex, Chameli Wala Market, M.I. Road, Jaipur 302001, Rajasthan',hours:'',gst:3,currency:'INR',
+    shipNote:'Delivery, insurance and returns terms are to be confirmed by Triyaksh.',imageNote:'Photographs from triyakshjewelry.com.',logo:LOGO,
+    social:{instagram:'https://www.instagram.com/triyaksh_9/',pinterest:'',facebook:''}},
+  announce:{on:true,text:'Prototype storefront — prices on request; orders here are sample data.',link:'#admin',cta:'Open admin'},
   rates:{'24K':13800,'22K':12600,'18K':10350,'14K':8050,'925':172,Platinum:0,updated:'28 Nov 2026',note:'Indicative market rates — set your own in Admin › Pricing.'},
   nav:[
-    {id:'all',label:'All Jewellery',q:'',imgs:[{t:'New arrivals',q:'tag=new',img:im('pd',49,55,1.2)},{t:'Trending now',q:'tag=trending',img:im('er',50,60,1)}]},
-    {id:'gold',label:'Gold',q:'metal=Yellow Gold,White Gold,Rose Gold',imgs:[{t:'Yellow gold',q:'metal=Yellow Gold',img:im('nk',68,66,1.5)},{t:'White gold',q:'metal=White Gold',img:im('pd',49,55,1.2)}]},
-    {id:'diamond',label:'Diamond',q:'gem=Diamond',imgs:[{t:'Diamond necklaces',q:'gem=Diamond&cat=necklaces',img:im('rs',66,58,1.5)},{t:'Diamond earrings',q:'gem=Diamond&cat=earrings',img:im('er',50,60,1)}]},
-    {id:'earrings',label:'Earrings',q:'cat=earrings',imgs:[{t:'Drop earrings',q:'cat=earrings',img:im('er',34,70,1.4)},{t:'Bridal sets',q:'cat=earrings&occ=wedding',img:im('rs',89,70,2.6)}]},
-    {id:'rings',label:'Rings',q:'cat=rings',imgs:[{t:'Cocktail rings',q:'cat=rings',img:im('rg',52,42,1.6)},{t:'Emerald rings',q:'cat=rings&gem=Emerald',img:im('rg',56,38,2.2)}]},
-    {id:'necklaces',label:'Necklaces',q:'cat=necklaces',imgs:[{t:'Collar necklaces',q:'cat=necklaces',img:im('nk',66,60,1.3)},{t:'Necklace sets',q:'cat=necklaces&occ=wedding',img:im('rs',66,58,1.5)}]},
-    {id:'wedding',label:'Wedding',q:'occ=wedding',imgs:[{t:'Bridal sets',q:'occ=wedding&cat=necklaces',img:im('rs',65,55,1.3)},{t:'Wedding earrings',q:'occ=wedding&cat=earrings',img:im('er',50,60,1)}]},
-    {id:'gifting',label:'Gifting',q:'occ=gifting',imgs:[{t:'Pendants',q:'cat=pendants',img:im('pd',49,55,1.2)},{t:'Under ₹1.5 lakh',q:'occ=gifting&price=b2',img:im('rg',50,50,1)}]}],
+    {id:'all',label:'All Jewellery',q:'',imgs:[{t:'New arrivals',q:'tag=new',img:im('B01',50,50,1)},{t:'Trending now',q:'tag=trending',img:im('E05',28,50,1.6)}]},
+    {id:'earrings',label:'Earrings',q:'cat=earrings',imgs:[{t:'Drops & chandeliers',q:'cat=earrings&occ=wedding',img:im('E01',35,52,1.4)},{t:'Studs',q:'cat=earrings&occ=everyday',img:im('E03',50,52,1)}]},
+    {id:'rings',label:'Rings',q:'cat=rings',imgs:[{t:'Emerald rings',q:'cat=rings&gem=Emerald',img:im('R01',55,42,1)},{t:'Halo rings',q:'cat=rings&col=violet',img:im('R02',52,45,1)}]},
+    {id:'necklaces',label:'Necklaces',q:'cat=necklaces',imgs:[{t:'Statement necklaces',q:'cat=necklaces&occ=wedding',img:im('N01',50,56,1)},{t:'Pendant necklaces',q:'cat=necklaces&occ=everyday',img:im('N05',50,62,1)}]},
+    {id:'pendants',label:'Pendants',q:'cat=pendants',imgs:[{t:'Ruby & gold',q:'cat=pendants&col=ruby',img:im('P02',50,50,1)},{t:'Gold pendants',q:'cat=pendants&col=gold',img:im('P04',52,56,1)}]},
+    {id:'bracelets',label:'Bracelets',q:'cat=bracelets',imgs:[{t:'Link bracelets',q:'cat=bracelets',img:im('hbrm',50,60,1)},{t:'Emerald edit',q:'col=emerald',img:im('B01',50,50,1)}]},
+    {id:'wedding',label:'Wedding',q:'occ=wedding',imgs:[{t:'Bridal necklaces',q:'occ=wedding&cat=necklaces',img:im('N01',50,56,1)},{t:'Wedding earrings',q:'occ=wedding&cat=earrings',img:im('ler',50,50,1)}]},
+    {id:'gifting',label:'Gifting',q:'occ=gifting',imgs:[{t:'Pendants',q:'cat=pendants&occ=gifting',img:im('P05',50,50,1)},{t:'Everyday rings',q:'cat=rings&occ=everyday',img:im('R03',50,52,1)}]}],
   cats:[
-    {id:'necklaces',name:'Necklaces',blurb:'Collars, sets and statement pieces.',img:im('nk',66,60,1.2),visible:true},
-    {id:'earrings',name:'Earrings',blurb:'Drops and studs, singly or as part of a set.',img:im('er',34,70,1.3),visible:true},
-    {id:'rings',name:'Rings',blurb:'Cocktail and everyday rings.',img:im('rg',52,44,1.4),visible:true},
-    {id:'pendants',name:'Pendants',blurb:'Pendants on fine chains.',img:im('pd',49,55,1.2),visible:true},
-    {id:'gemstones',name:'Gemstones',blurb:'Loose stones, priced on request.',img:im('gm',50,50,1),visible:true}],
+    {id:'earrings',name:'Earrings',blurb:'Drops, chandeliers and studs.',img:im('ler',50,50,1),visible:true},
+    {id:'necklaces',name:'Necklaces',blurb:'Statement pieces and fine pendant chains.',img:im('N01',50,56,1),visible:true},
+    {id:'rings',name:'Rings',blurb:'Solitaires, halos and statement rings.',img:im('R01',55,42,1),visible:true},
+    {id:'pendants',name:'Pendants',blurb:'Pendants in gold and coloured stones.',img:im('P05',50,50,1),visible:true},
+    {id:'bracelets',name:'Bracelets',blurb:'Grace that goes wherever you go.',img:im('hbrm',50,60,1),visible:true}],
   occasions:[
-    {id:'wedding',name:'Wedding & bridal',blurb:'Sets and statement pieces for the wedding season.',img:im('rs',65,55,1.3),visible:true},
-    {id:'gifting',name:'Gifting',blurb:'Pieces chosen to be given.',img:im('pd',49,55,1.2),visible:true},
-    {id:'festive',name:'Festive',blurb:'For festivals and family evenings.',img:im('nk',66,60,1.2),visible:true},
-    {id:'everyday',name:'Everyday',blurb:'Lighter pieces for daily wear.',img:im('rg',52,44,1.4),visible:true},
-    {id:'anniversary',name:'Anniversary',blurb:'Marking the years.',img:im('er',50,60,1),visible:true}],
+    {id:'wedding',name:'Wedding & bridal',blurb:'Every celebration deserves to shine.',img:im('N01',50,56,1),visible:true},
+    {id:'gifting',name:'Gifting',blurb:'Pieces chosen to be given.',img:im('P04',52,56,1),visible:true},
+    {id:'festive',name:'Festive',blurb:'For festivals and family evenings.',img:im('P02',50,50,1),visible:true},
+    {id:'everyday',name:'Everyday',blurb:'Lighter pieces for daily wear.',img:im('E03',50,52,1),visible:true},
+    {id:'anniversary',name:'Anniversary',blurb:'Marking the years.',img:im('R02',52,45,1),visible:true}],
   bands:[{id:'b1',label:'Under ₹1 lakh',min:0,max:100000},{id:'b2',label:'₹1 – 2.5 lakh',min:100000,max:250000},{id:'b3',label:'₹2.5 – 5 lakh',min:250000,max:500000},{id:'b4',label:'Above ₹5 lakh',min:500000,max:null}],
   collections:[
-    {id:'emerald',name:'The Emerald Edit',blurb:'Green stones in warm gold — a necklace and a ring.',img:im('rg',52,40,1.1),wide:im('nk',66,58,1),visible:true},
-    {id:'ruby',name:'Ruby & Diamond',blurb:'Red stones and diamond clusters, as earrings and a bridal set.',img:im('er',34,70,1.3),wide:im('rs',65,52,1),visible:true},
-    {id:'tanzanite',name:'Violet-blue stones',blurb:'A diamond-framed pendant in white metal.',img:im('pd',49,55,1.2),wide:im('pd',50,52,1),visible:true},
-    {id:'gems',name:'Rare gemstones',blurb:'Loose emerald, violet-blue and red stones.',img:im('gm',50,50,1),wide:im('gm',50,50,1),visible:true}],
+    {id:'emerald',name:'The Emerald Edit',blurb:'Green stones in gold and white metal — rings, drops, pendants and a link bracelet.',img:im('E01',35,52,1.4),wide:im('hbrm',50,55,1),visible:true},
+    {id:'ruby',name:'Ruby Radiance',blurb:'Red stones in warm gold, for weddings and celebrations.',img:im('ler',50,50,1),wide:im('hrp',55,50,1),visible:true},
+    {id:'violet',name:'Violet & Blue',blurb:'Violet-blue and blue stones in halo settings.',img:im('R02',52,45,1),wide:im('hvr',50,50,1),visible:true},
+    {id:'gold',name:'Timeless Gold',blurb:'Sculptural gold — leaves, ribbons, flowers and pebbles.',img:im('E02',29,50,1.45),wide:im('N03',46,55,1),visible:true}],
   products:[
-    {id:'emerald-collar-necklace',sku:'TF-NK-001',name:'Emerald Collar Necklace',sub:'Gold collar with oval emeralds and diamond pavé',cat:'necklaces',col:'emerald',metal:'Yellow Gold',purity:'18K',gems:['Emerald','Diamond'],occ:['wedding','festive'],
-      gross:48,net:42,making:14,stone:320000,disc:0,fixed:0,stock:2,status:'live',tags:['trending','bridal'],sales:42,created:'2026-11-10',
-      desc:'A gold collar set with oval green stones and fine diamond pavé along the frame. Worn close to the collarbone, it needs little else.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Oval emeralds with diamond pavé',por:false,sample:true,
-      imgs:[im('nk',66,58,1),im('nk',68,70,2.6,'Detail of the central oval green stone and its diamond frame'),im('nk',88,44,2.4,'Detail of the right side of the necklace with an oval green stone'),im('nk',50,36,2.4,'Detail of the upper left stone and gold work')]},
-    {id:'emerald-cocktail-ring',sku:'TF-RG-001',name:'Emerald Cocktail Ring',sub:'Gold ring, oval emerald, diamond shoulders',cat:'rings',col:'emerald',metal:'Yellow Gold',purity:'18K',gems:['Emerald','Diamond'],occ:['gifting','anniversary','everyday'],
-      gross:6.1,net:5.2,making:16,stone:62000,disc:0,fixed:0,stock:5,status:'live',tags:['new','gift'],sales:38,created:'2026-11-22',
-      desc:'An open gold band that parts around a single oval green stone, with diamonds set along both shoulders.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Oval emerald, diamond-set shoulders',por:false,sample:true,
-      imgs:[im('rg',50,50,1),im('rg',56,38,2.2,'Detail of the oval green stone in its claws'),im('rg',38,34,2.4,'Detail of the diamond-set shoulder of the ring'),im('rg',54,72,1.8,'The gold band from the side, on pale stone')]},
-    {id:'ruby-drop-earrings',sku:'TF-ER-001',name:'Ruby Drop Earrings',sub:'Gold drops with pear-shaped red stones and diamonds',cat:'earrings',col:'ruby',metal:'Yellow Gold',purity:'18K',gems:['Ruby','Diamond'],occ:['wedding','gifting','anniversary'],
-      gross:8.6,net:7.4,making:14,stone:85000,disc:0,fixed:0,stock:4,status:'live',tags:['trending','gift','bridal'],sales:61,created:'2026-11-18',
-      desc:'Twisting gold lines carry a trail of diamonds down to a pear-shaped red stone, with a diamond-set leaf at the ear.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Pear-shaped red stones, diamond accents',por:false,sample:true,
-      imgs:[im('er',50,50,1),im('er',34,80,2.4,'Detail of the pear-shaped red stone on the left earring'),im('er',68,62,2.4,'Detail of the right earring and its diamond trail'),im('er',33,14,2.8,'Detail of the diamond-set leaf at the top of the earring')]},
-    {id:'tanzanite-diamond-pendant',sku:'TF-PD-001',name:'Tanzanite & Diamond Pendant',sub:'White gold pendant, cushion violet-blue stone',cat:'pendants',col:'tanzanite',metal:'White Gold',purity:'18K',gems:['Tanzanite','Diamond'],occ:['gifting','anniversary'],
-      gross:5.6,net:4.8,making:15,stone:110000,disc:0,fixed:0,stock:3,status:'live',tags:['new','gift'],sales:29,created:'2026-11-24',
-      desc:'A cushion-cut violet-blue stone held in claws inside a circular frame of diamonds, hanging from a fine chain.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Cushion violet-blue stone, diamond frame',por:false,sample:true,
-      imgs:[im('pd',49,55,1),im('pd',49,59,2.4,'Detail of the cushion-cut violet-blue stone in its claws'),im('pd',48,25,2.8,'Detail of the diamond-set bail and chain'),im('pd',36,62,2.4,'Detail of the diamond frame on the left of the pendant')]},
-    {id:'ruby-diamond-necklace-set',sku:'TF-NK-002',name:'Ruby & Diamond Necklace Set',sub:'Necklace and drop earrings, red stones and diamond clusters',cat:'necklaces',col:'ruby',metal:'Yellow Gold',purity:'18K',gems:['Ruby','Diamond'],occ:['wedding','festive'],
-      gross:62,net:55,making:12,stone:650000,disc:0,fixed:0,stock:1,status:'live',tags:['new','trending','bridal'],sales:55,created:'2026-11-26',
-      desc:'A floral diamond necklace with graduated pear-shaped red drops, shown with matching earrings on a stand.',
-      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:'Pear-shaped red stones, diamond clusters',por:false,sample:true,
-      imgs:[im('rs',65,52,1),im('rs',66,62,2.4,'Detail of the central red drop and floral diamond work'),im('rs',90,70,2.8,'Detail of the matching earrings on their stand'),im('rs',38,40,2.2,'Detail of the left side of the necklace')]},
-    {id:'rare-gemstone-trio',sku:'TF-GM-001',name:'Rare Gemstone Trio',sub:'Loose emerald-cut green, cushion violet-blue and pear red stones',cat:'gemstones',col:'gems',metal:'',purity:'',gems:['Emerald','Tanzanite','Ruby'],occ:[],
-      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:1,status:'live',tags:[],sales:12,created:'2026-11-01',
-      desc:'Three loose stones, each in its own box: an emerald-cut green, a cushion-cut violet-blue and a pear-shaped red. Weights, origin and certificates are shared on request.',
-      dims:TBC,care:'',cert:TBC,diamond:null,stoneNote:'Loose stones',por:true,sample:true,
-      imgs:[im('gm',50,50,1),im('gm',34,22,2.6,'The emerald-cut green stone in its box'),im('gm',71,50,2.6,'The cushion-cut violet-blue stone in its box'),im('gm',28,75,2.4,'The pear-shaped red stone in its box')]}],
+    {id:"emerald-radiance-solitaire-ring",sku:'TF-RG-001',name:"Emerald Radiance Solitaire Ring",sub:"Rectangular green stone on a white-metal band",cat:'rings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:20,created:'2026-11-27',
+      desc:"A single rectangular green stone held high on a slim white-metal band, with a line of small white stones running along the shoulders.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular emerald, stone-set band",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-radiance-solitaire-ring',
+      imgs:[im('R01',55,42,1),im('R01',55,42,1.9,"Close detail of the stone and setting"),im('R01',50,50,1,undefined,'contain')]},
+    {id:"violet-gemstone-halo-ring",sku:'TF-RG-002',name:"Violet Gemstone Halo Ring",sub:"Oval violet-blue stone in a halo, split band",cat:'rings',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["wedding", "anniversary"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:19,created:'2026-11-20',
+      desc:"An oval violet-blue centre stone ringed by a halo of small white stones, carried on a split, stone-set band.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Oval violet-blue stone, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-gemstone-halo-ring',
+      imgs:[im('R02',52,45,1),im('R02',52,45,1.9,"Close detail of the stone and setting"),im('R02',50,50,1,undefined,'contain')]},
+    {id:"pink-gemstone-trio-ring",sku:'TF-RG-003',name:"Pink Gemstone Trio Ring",sub:"Three pink stones in gold bezels",cat:'rings',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:18,created:'2026-11-24',
+      desc:"Three soft pink stones, each in its own round gold bezel, sit side by side on a slender gold band.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Three pink stones in gold bezels",por:true,sample:false,src:'https://triyakshjewelry.com/products/pink-gemstone-trio-ring',
+      imgs:[im('R03',50,52,1),im('R03',50,52,1.9,"Close detail of the stone and setting"),im('R03',50,50,1,undefined,'contain')]},
+    {id:"golden-eye-diamond-ring",sku:'TF-RG-004',name:"Golden Eye Diamond Ring",sub:"Eye-shaped gold frame with stone accents",cat:'rings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["festive", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:17,created:'2026-11-12',
+      desc:"A statement ring: an eye-shaped gold frame lined with small white stones around a round centre detail.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Eye-shaped frame, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-eye-diamond-ring',
+      imgs:[im('R04',50,50,1),im('R04',50,50,1.9,"Close detail of the stone and setting"),im('R04',50,50,1,undefined,'contain')]},
+    {id:"emerald-cascade-pendant-necklace",sku:'TF-NK-001',name:"Emerald Cascade Pendant Necklace",sub:"Gold openwork oval with cascading green stones",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["festive", "wedding"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending"],sales:16,created:'2026-11-26',
+      desc:"An oval gold openwork pendant with a cascade of small green stones falling through its centre, on a fine gold chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Cascading emeralds in gold openwork",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-cascade-pendant-necklace',
+      imgs:[im('P01',50,55,1),im('P01',50,55,1.9,"Close detail of the stone and setting"),im('P01',50,50,1,undefined,'contain')]},
+    {id:"emerald-teardrop-halo-necklace",sku:'TF-NK-002',name:"Emerald Teardrop Halo Necklace",sub:"Pear-shaped green stone in a halo",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:15,created:'2026-11-25',
+      desc:"A pear-shaped green stone framed by a halo of small white stones, hanging from a fine white-metal chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped emerald, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-teardrop-halo-necklace',
+      imgs:[im('N05',50,62,1),im('N05',50,62,1.9,"Close detail of the stone and setting"),im('N05',50,50,1,undefined,'contain')]},
+    {id:"emerald-solitaire-pendant-necklace",sku:'TF-NK-003',name:"Emerald Solitaire Pendant Necklace",sub:"Small rectangular green stone on a fine chain",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:14,created:'2026-11-15',
+      desc:"A minimal pendant: one small rectangular green stone on a fine white-metal chain, for every day.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular emerald solitaire",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-solitaire-pendant-necklace',
+      imgs:[im('N04',50,66,1),im('N04',50,66,1.9,"Close detail of the stone and setting"),im('N04',50,50,1,undefined,'contain')]},
+    {id:"golden-ginkgo-sculptural-necklace",sku:'TF-NK-004',name:"Golden Ginkgo Sculptural Necklace",sub:"Fan-shaped gold leaf with a small drop",cat:'necklaces',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:13,created:'2026-11-22',
+      desc:"A fan-shaped gold leaf, touched with small sparkling stones, with a slim drop hanging beneath it.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold leaf pendant, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-ginkgo-sculptural-necklace',
+      imgs:[im('N03',46,55,1),im('N03',46,55,1.9,"Close detail of the stone and setting"),im('N03',50,50,1,undefined,'contain')]},
+    {id:"violet-aura-pendant-necklace",sku:'TF-NK-005',name:"Violet Aura Pendant Necklace",sub:"Oval violet-blue stone in a floral halo",cat:'necklaces',col:'violet',metal:'',purity:'',gems:["Other", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:12,created:'2026-11-10',
+      desc:"An oval violet-blue stone inside a floral halo of small white stones, on a fine white-metal chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Oval violet-blue stone, floral halo",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-aura-pendant-necklace',
+      imgs:[im('N02',50,62,1),im('N02',50,62,1.9,"Close detail of the stone and setting"),im('N02',50,50,1,undefined,'contain')]},
+    {id:"ruby-radiance-necklace",sku:'TF-NK-006',name:"Ruby Radiance Necklace",sub:"Rectangular red stones on a gold chain",cat:'necklaces',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:11,created:'2026-11-23',
+      desc:"Rectangular red stones hang from flowing gold branches along the front of a warm gold chain — a piece for weddings and celebrations.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular rubies on gold branches",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-radiance-necklace',
+      imgs:[im('N01',50,56,1),im('N01',50,56,1.9,"Close detail of the stone and setting"),im('N01',50,50,1,undefined,'contain')]},
+    {id:"ruby-bloom-geometric-pendant",sku:'TF-PD-001',name:"Ruby Bloom Geometric Pendant",sub:"Gold diamond-shaped frame with red stone clusters",cat:'pendants',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["festive", "wedding"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:10,created:'2026-11-21',
+      desc:"An open, diamond-shaped gold frame set with clusters of red stones and small floral details.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Ruby clusters in a geometric frame",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-bloom-geometric-pendant',
+      imgs:[im('P02',50,50,1),im('P02',50,50,1.9,"Close detail of the stone and setting"),im('P02',50,50,1,undefined,'contain')]},
+    {id:"sapphire-blue-halo-pendant",sku:'TF-PD-002',name:"Sapphire Blue Halo Pendant",sub:"Rectangular blue stone in a halo",cat:'pendants',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:9,created:'2026-11-14',
+      desc:"A rectangular blue stone framed by a halo of small white stones, in a white-metal setting on a fine chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular blue stone, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/sapphire-blue-halo-pendant',
+      imgs:[im('P03',48,70,1),im('P03',48,70,1.9,"Close detail of the stone and setting"),im('P03',50,50,1,undefined,'contain')]},
+    {id:"golden-bloom-floral-pendant",sku:'TF-PD-003',name:"Golden Bloom Floral Pendant",sub:"Elongated gold openwork flower",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:8,created:'2026-11-11',
+      desc:"An elongated openwork flower in gold, with small sparkling accents, on a fine gold chain.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold openwork flower, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-bloom-floral-pendant',
+      imgs:[im('P04',52,56,1),im('P04',52,56,1.9,"Close detail of the stone and setting"),im('P04',50,50,1,undefined,'contain')]},
+    {id:"golden-pebble-pendant",sku:'TF-PD-004',name:"Golden Pebble Pendant",sub:"Pear-shaped stone in a small gold setting",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:7,created:'2026-11-19',
+      desc:"A small, softly shaped pendant: a pear-shaped stone held in a simple gold setting.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped stone in gold",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-pebble-pendant',
+      imgs:[im('P05',50,50,1),im('P05',50,50,1.9,"Close detail of the stone and setting"),im('P05',50,50,1,undefined,'contain')]},
+    {id:"emerald-garden-chandelier-earrings",sku:'TF-ER-001',name:"Emerald Garden Chandelier Earrings",sub:"Gold chandeliers with green stone clusters",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:6,created:'2026-11-26',
+      desc:"Gold floral chandeliers set with clusters of green stones and teardrop details, made for an occasion.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Emerald clusters in gold chandeliers",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-garden-chandelier-earrings',
+      imgs:[im('E05',28,50,1.6),im('E05',50,50,1,undefined,'contain'),im('E05',33,52,1.9,"Close detail of the stone and setting")]},
+    {id:"ruby-radiance-statement-earrings",sku:'TF-ER-002',name:"Ruby Radiance Statement Earrings",sub:"Gold fans set with red stones",cat:'earrings',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["bridal"],sales:5,created:'2026-11-18',
+      desc:"A teardrop stud opens into a gold fan of red stones and small white stones.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Ruby fans in gold openwork",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-radiance-statement-earrings',
+      imgs:[im('E04',33,50,1.7),im('E04',50,50,1,undefined,'contain'),im('E04',37,50,1.9,"Close detail of the stone and setting")]},
+    {id:"violet-radiance-stud-earrings",sku:'TF-ER-003',name:"Violet Radiance Stud Earrings",sub:"Square violet-blue studs",cat:'earrings',col:'violet',metal:'',purity:'',gems:["Tanzanite"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:4,created:'2026-11-17',
+      desc:"Cushion-cut violet-blue stones in clean white-metal settings — studs for every day.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Cushion-cut violet-blue studs",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-radiance-stud-earrings',
+      imgs:[im('E03',50,52,1),im('E03',50,52,1.9,"Close detail of the stone and setting"),im('E03',50,50,1,undefined,'contain')]},
+    {id:"golden-ribbon-stud-earrings",sku:'TF-ER-004',name:"Golden Ribbon Stud Earrings",sub:"Round gold studs with ribbons of stones",cat:'earrings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending"],sales:3,created:'2026-11-13',
+      desc:"Rounded gold studs wrapped in curved ribbons of small white stones.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold ribbons with stone rows",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-ribbon-stud-earrings',
+      imgs:[im('E02',29,50,1.45),im('E02',50,50,1,undefined,'contain'),im('E02',30,50,1.9,"Close detail of the stone and setting")]},
+    {id:"emerald-elegance-drop-earrings",sku:'TF-ER-005',name:"Emerald Elegance Drop Earrings",sub:"Gold drops with pear-shaped green stones",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "anniversary"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:2,created:'2026-11-27',
+      desc:"Elongated gold curves lead down to pear-shaped green stones, with small white stones at the top.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped emeralds in gold drops",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-elegance-drop-earrings',
+      imgs:[im('E01',35,52,1.4),im('E01',50,50,1,undefined,'contain'),im('E01',36,55,1.9,"Close detail of the stone and setting")]},
+    {id:"emerald-infinity-link-bracelet",sku:'TF-BR-001',name:"Emerald Infinity Link Bracelet",sub:"Open links alternating with green stones",cat:'bracelets',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["everyday", "anniversary", "gifting"],
+      gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:1,created:'2026-11-28',
+      desc:"Open, infinity-style links lined with small white stones alternate with green stones all the way round.",
+      dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Emeralds between open links",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-infinity-link-bracelet',
+      imgs:[im('B01',50,50,1),im('B01',50,50,1,undefined,'contain'),im('B01',50,50,1.9,"Close detail of the stone and setting")]}],
   home:[
     {id:'hero',type:'hero',title:'Hero banners',visible:true},
     {id:'cats',type:'categories',title:'Shop by category',sub:'Five ways in',visible:true},
@@ -1626,38 +1820,35 @@ function seedDB(){
     {id:'story',type:'story',title:'Brand story',visible:true},
     {id:'gallery',type:'gallery',title:'Gallery',sub:'From the studio and the lookbook',visible:true}],
   banners:[
-    {id:'b1',eyebrow:'Emerald Edit · New',title:'Green, set in <em>gold.</em>',body:'Oval emeralds framed in diamond pavé on a gold collar.',cta:'Shop necklaces',link:'#shop?cat=necklaces',img:im('nk',66,56,1),layout:'full',theme:'dark',visible:true},
-    {id:'b2',eyebrow:'Wedding & bridal',title:'For the <em>wedding</em> season.',body:'Necklace and earring sets with red stones and diamond clusters.',cta:'Explore bridal',link:'#shop?occ=wedding',img:im('rs',63,50,1),layout:'full',theme:'dark',visible:true},
-    {id:'b3',eyebrow:'Rings',title:'A <em>quiet</em> centre stone.',body:'A sculpted gold ring around a single oval emerald, with diamond shoulders.',cta:'Shop rings',link:'#shop?cat=rings',img:im('rg',52,46,1),layout:'split',theme:'light',visible:true},
-    {id:'b4',eyebrow:'Gifting',title:'Drops that <em>catch</em> the light.',body:'Gold earrings with pear-shaped stones, chosen to be given.',cta:'Shop gifting',link:'#shop?occ=gifting',img:im('er',50,58,1),layout:'full',theme:'dark',visible:true}],
+    {id:'b1',eyebrow:'Elegance in every detail',title:'Grace that goes <em>wherever</em> you go.',body:'Delicate details and expressive design come together in bracelets for everyday moments and special occasions alike.',cta:'Explore bracelets',link:'#shop?cat=bracelets',img:im('hbrm',50,55,1),layout:'full',theme:'dark',visible:true},
+    {id:'b2',eyebrow:'Made to be remembered',title:'Every celebration deserves to <em>shine.</em>',body:'Necklaces and pendants with distinctive gemstones and refined artistry, from intimate gatherings to grand celebrations.',cta:'Explore necklaces',link:'#shop?cat=necklaces',img:im('hrp',55,50,1),layout:'split',theme:'light',visible:true},
+    {id:'b3',eyebrow:'Made for your moments',title:'A little brilliance. A lifetime of <em>memories.</em>',body:'Rings for heartfelt promises and unforgettable celebrations.',cta:'Explore rings',link:'#shop?cat=rings',img:im('hvr',58,50,1),layout:'full',theme:'dark',visible:true}],
   campaigns:[
-    {id:'c1',eyebrow:'Campaign',title:'The Emerald <em>Edit</em>',body:'A necklace and a ring, both built around green stones in warm gold.',cta:'Shop the edit',link:'#shop?col=emerald',img:im('nk',64,58,1),visible:true},
-    {id:'c2',eyebrow:'Campaign',title:'Ruby & <em>Diamond</em>',body:'Earrings and a bridal set — red stones, diamond clusters, gold lines.',cta:'Shop the edit',link:'#shop?col=ruby',img:im('rs',62,52,1),visible:true}],
+    {id:'c1',eyebrow:'Collection',title:'The Emerald <em>Edit</em>',body:'Green stones in gold and white metal — a solitaire ring, chandelier drops, a cascade pendant and an infinity-link bracelet.',cta:'Shop the edit',link:'#shop?col=emerald',img:im('hbrm',50,55,1),visible:true},
+    {id:'c2',eyebrow:'Collection',title:'Ruby <em>Radiance</em>',body:'Red stones set in warm gold — a necklace, statement earrings and a geometric pendant.',cta:'Shop the edit',link:'#shop?col=ruby',img:im('hrp',55,50,1),visible:true}],
   trust:[
-    {id:'t1',t:'Priced in the open',d:'Metal, making charges, stones and GST are itemised on every piece page.'},
-    {id:'t2',t:'Purity & stones, listed',d:'Gold purity, hallmark code and stone details sit beside every price.'},
-    {id:'t3',t:'See it in person',d:'Book a private viewing at a boutique and bring your questions.'},
-    {id:'t4',t:'Ask on WhatsApp',d:'Send any piece to the boutique and ask about it directly.'}],
-  gallery:[im('er',34,72,1.6),im('rg',54,40,1.8),im('rs',90,70,2.6),im('pd',49,58,1.6),im('gm',50,50,1.1),im('nk',66,66,2)].map((i,k)=>({id:'g'+k,img:i,cap:'Gallery '+(k+1)})),
+    {id:'t1',t:'Natural diamonds',d:'Natural diamonds, chosen for their fire and brilliance.'},
+    {id:'t2',t:'Natural gemstones',d:'Coloured stones hand-selected for their colour and character.'},
+    {id:'t3',t:'Mine-to-marvel traceability',d:'A transparent journey from source to finished piece.'},
+    {id:'t4',t:'Ask on WhatsApp',d:'Send any piece to Triyaksh on +91 91459 21375 and ask about it directly.'}],
+  gallery:[im('ler',50,50,1),im('art1',50,50,1),im('hvrm',50,50,1),im('P02',50,50,1.3),im('N05',50,62,1.2),im('E02',29,50,1.45)].map((i,k)=>({id:'g'+k,img:i,cap:'Gallery '+(k+1)})),
   cms:{
-    philosophy:'A piece of jewellery should be chosen the way it is made — slowly, in good light, with every detail explained and every price shown.',
-    story:{lede:'Draft copy — replace in Admin › Content with the house’s own history.',
-      chapters:[{id:'s1',label:'Chapter one',title:'Where it <em>begins</em>',body:'Placeholder: the founding story of Triyaksh, written by the house. Edit this text and its photograph in Admin › Content.',img:im('rg',52,44,1.2)},
-        {id:'s2',label:'Chapter two',title:'The people of the <em>house</em>',body:'Placeholder: who designs, sets and finishes the pieces. Edit in Admin › Content.',img:im('er',34,70,1.3)}],
-      open:im('nk',66,58,1),quote:'A jewel is a promise kept in gold.',cite:'Draft line — replace with a real quote'},
+    philosophy:'We believe fine jewellery should feel personal, purposeful and timeless — never confined to an occasion.',
+    story:{lede:'Rooted in meaning. Made for today.',
+      chapters:[{id:'s1',label:'The name',title:'Rooted in <em>meaning</em>',body:'Inspired by a name that speaks of vision, Triyaksh balances cultural depth with a contemporary point of view.',img:im('art1',50,50,1)},
+        {id:'s2',label:'The craft',title:'Where every detail tells a <em>story</em>',body:'Inspired by Indian jewellery traditions and shaped by a contemporary vision, every Triyaksh creation reflects thoughtful design, refined detailing and an appreciation for gold, diamonds and expressive coloured gemstones.',img:im('art2',50,40,1)}],
+      open:im('hbrm',50,55,1),quote:'Crafted to feel distinctive today and treasured for generations.',cite:'Triyaksh'},
     craft:{lede:'Four stages from stone to finished piece. The wording below is structural — the atelier supplies the real process.',
-      steps:[{t:'Selection',d:'Stones are chosen and matched to the design.',img:im('gm',34,22,2.2)},
-        {t:'Setting',d:'Each stone is set by hand into the gold.',img:im('rg',56,38,2.2)},
-        {t:'Finishing',d:'The metal is polished and the piece is inspected.',img:im('er',34,80,2)},
-        {t:'Documentation',d:'Purity and stone details are recorded with the piece.',img:im('pd',49,59,2.2)}]}},
+      steps:[{t:'Selection',d:'Stones are chosen for colour and character, and matched to the design.',img:im('R01',55,42,2)},
+        {t:'Setting',d:'Each stone is set by hand into the metal.',img:im('art1',50,45,1.3)},
+        {t:'Finishing',d:'The metal is polished and the piece is inspected.',img:im('art2',50,40,1.2)},
+        {t:'Documentation',d:'Metal and stone details are recorded with the piece.',img:im('E05',33,52,1.8)}]}},
   stores:[
-    {id:'s1',name:'Flagship boutique',city:'City to be supplied',addr:'Address to be supplied',phone:'',hours:'Hours to be supplied',pin:'',placeholder:true},
-    {id:'s2',name:'Second boutique',city:'City to be supplied',addr:'Address to be supplied',phone:'',hours:'Hours to be supplied',pin:'',placeholder:true},
-    {id:'s3',name:'Studio & atelier',city:'City to be supplied',addr:'Visits by appointment',phone:'',hours:'By appointment',pin:'',placeholder:true}],
+    {id:'s1',name:'Triyaksh, Jaipur',city:'Jaipur',addr:'2nd Floor, Orneza Complex, Chameli Wala Market, M.I. Road, Jaipur 302001, Rajasthan',phone:'+91 91459 21375',hours:'Hours to be confirmed — call or WhatsApp before visiting',pin:'302001',placeholder:false}],
   faqs:[
     {id:'f1',grp:'Pricing',q:'How is the price of a piece calculated?',a:'Metal value (net weight × the day’s rate for that purity) + making charges + stone value + GST. Every piece page has a price-breakdown panel that shows each line.'},
     {id:'f2',grp:'Pricing',q:'Why does the price change from day to day?',a:'Gold is priced per gram at the current rate. When the rate is updated in Admin, every gold piece reprices automatically.'},
-    {id:'f3',grp:'Pricing',q:'Why do some pieces say “price on request”?',a:'Loose gemstones and one-off pieces are quoted individually. Use the WhatsApp enquiry button on the piece page.'},
+    {id:'f3',grp:'Pricing',q:'Why do pieces say “price on request”?',a:'Triyaksh quotes each piece individually. Use the WhatsApp enquiry button on the piece page, or call +91 91459 21375. Once a piece’s metal, weight and stones are entered in Admin, its price is calculated and shown.'},
     {id:'f4',grp:'Orders',q:'How do I place an order?',a:'Add pieces to your bag, check out, and the boutique confirms availability and payment with you. This prototype does not take payment online.'},
     {id:'f5',grp:'Orders',q:'Can I see a piece in person first?',a:'Yes — book an appointment from any piece page or the Stores page.'},
     {id:'f6',grp:'Shipping',q:'Do you deliver to my PIN code?',a:'Enter your PIN code on any piece page to see whether it is serviceable and the estimated time. Rules are managed in Admin › Settings.'},
@@ -1684,21 +1875,23 @@ function seedDB(){
 function seedOrders(db){
   const mk=(n,cid,items,status,date,pay)=>{const o={id:'o'+n,no:'TF-'+n,date,cid,items,status,pay,ship:{name:(db.customers.find(c=>c.id===cid)||{}).name,addr:'Sample address',city:(db.customers.find(c=>c.id===cid)||{}).city,pin:'400001',phone:(db.customers.find(c=>c.id===cid)||{}).phone},offer:'',sample:true};
     const t=totals(items,db,'');o.sub=t.sub;o.gst=t.gst;o.disc=t.disc;o.total=t.total;return o};
-  db.orders=[mk(1001,'u1',[{pid:'ruby-drop-earrings',q:1}],'delivered','2026-11-02','Bank transfer'),mk(1002,'u2',[{pid:'emerald-cocktail-ring',q:1}],'dispatched','2026-11-15','Pay at boutique'),
-    mk(1003,'u3',[{pid:'tanzanite-diamond-pendant',q:1}],'crafting','2026-11-22','UPI after confirmation'),mk(1004,'u4',[{pid:'emerald-collar-necklace',q:1}],'pending','2026-11-27','Pay at boutique')].reverse();
-  db.enquiries=[{id:'e1',type:'whatsapp',name:'Visitor',contact:'',msg:'Enquiry about Rare Gemstone Trio',date:'2026-11-25',status:'new',pid:'rare-gemstone-trio'},{id:'e2',type:'contact',name:'Ananya R.',contact:'ananya@example.com',msg:'Can the ring be resized?',date:'2026-11-26',status:'new'}];
-  db.appointments=[{id:'a1',name:'Meera P.',phone:'+91 90000 00003',date:'2026-12-04',store:'s1',kind:'Private viewing',status:'requested',pid:'ruby-diamond-necklace-set'}];
+  db.orders=[mk(1001,'u1',[{pid:'emerald-radiance-solitaire-ring',q:1,price:145000}],'delivered','2026-11-02','Bank transfer'),mk(1002,'u2',[{pid:'golden-ribbon-stud-earrings',q:1,price:98000}],'dispatched','2026-11-15','Pay at boutique'),
+    mk(1003,'u3',[{pid:'sapphire-blue-halo-pendant',q:1,price:120000}],'crafting','2026-11-22','UPI after confirmation'),mk(1004,'u4',[{pid:'ruby-radiance-necklace',q:1,price:640000}],'pending','2026-11-27','Pay at boutique')].reverse();
+  db.enquiries=[{id:'e1',type:'whatsapp',name:'Visitor',contact:'',msg:'Enquiry about Emerald Garden Chandelier Earrings',date:'2026-11-25',status:'new',pid:'emerald-garden-chandelier-earrings'},{id:'e2',type:'contact',name:'Ananya R.',contact:'ananya@example.com',msg:'Can the ring be resized?',date:'2026-11-26',status:'new'}];
+  db.appointments=[{id:'a1',name:'Meera P.',phone:'+91 90000 00003',date:'2026-12-04',store:'s1',kind:'Private viewing',status:'requested',pid:'ruby-radiance-necklace'}];
 }
 
 /* ---------- persistence ---------- */
-const KEY='tfdb3',SKEY='tfs3';
+const KEY='tfdb4',SKEY='tfs3';
 let MEM=null;
-function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===3)return j}catch(e){}return null}
+function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===4)return j}catch(e){}return null}
 let DB=loadDB();if(!DB){DB=seedDB();seedOrders(DB)}
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast&&toast('Storage is full — remove some uploaded images');return false}}
-const S={bag:[],wish:[],user:null,offer:'',recent:[]};
+/* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
+try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
+const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
-S.bag=(S.bag||[]).filter(x=>DB.products.some(p=>p.id===x.id));S.wish=(S.wish||[]).filter(id=>DB.products.some(p=>p.id===id));
+S.bag=(S.bag||[]).filter(x=>DB.products.some(p=>p.id===x.id));S.wish=(S.wish||[]).filter(id=>DB.products.some(p=>p.id===id));S.cmp=(S.cmp||[]).filter(id=>DB.products.some(p=>p.id===id));
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 const uid=p=>p+Math.random().toString(36).slice(2,8);
 
@@ -1715,7 +1908,7 @@ function calc(p){
 const priceOf=p=>{const c=calc(p);return c?c.total:null};
 function offerAmt(code,sub){const o=DB.offers.find(x=>x.active&&x.code.toLowerCase()===String(code||'').trim().toLowerCase());if(!o)return{ok:false};if(sub<o.min)return{ok:false,min:o.min,o};
   let d=o.type==='pct'?sub*o.value/100:o.value;if(o.cap)d=Math.min(d,o.cap);return{ok:true,amt:Math.round(Math.min(d,sub)),o}}
-function totals(items,db,code){db=db||DB;let sub=0,por=0;items.forEach(i=>{const p=db.products.find(x=>x.id===i.pid||x.id===i.id);if(!p)return;const c=calc(p);if(c)sub+=c.total*(i.q||1);else por++});
+function totals(items,db,code){db=db||DB;let sub=0,por=0;items.forEach(i=>{const p=db.products.find(x=>x.id===i.pid||x.id===i.id);if(!p)return;const c=calc(p);if(i.price>0)sub+=i.price*(i.q||1);else if(c)sub+=c.total*(i.q||1);else por++});
   const of=code?offerAmt(code,sub):{ok:false};const disc=of.ok?of.amt:0;return{sub,disc,gst:0,total:sub-disc,por,offer:of}}
 const pById=id=>DB.products.find(p=>p.id===id);
 const catName=id=>(DB.cats.find(c=>c.id===id)||{}).name||id;
@@ -1788,7 +1981,7 @@ function confirmBox(title,msg,okLabel,fn,danger){const b=$('#cfBox');b.innerHTML
 /* ---------- photo slots (cropped, lazy) ---------- */
 function loadPh(p){const s=p.dataset.src,t=p.querySelector('.ph-img');if(!s||!t||p.dataset.ld)return;p.dataset.ld=1;const im=new Image();im.onload=()=>{t.style.backgroundImage=`url("${s}")`;p.classList.add('loaded')};im.onerror=()=>{p.classList.add('failed')};im.src=s}
 const lazy=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){loadPh(en.target);lazy.unobserve(en.target)}}),{rootMargin:'700px'});
-const phHtml=(i,cls='',attrs='')=>{i=i||{};const src=rsrc(i.src),has=!!src;return `<div class="ph${has?' has-img':''} ${cls}" ${has?`data-src="${esc(src)}" style="--fx:${+i.fx||50}%;--fy:${+i.fy||50}%;--z:${+i.z||1}" role="img" aria-label="${esc(i.alt||'')}"`:'data-cap="No image yet"'} ${attrs}></div>`};
+const phHtml=(i,cls='',attrs='')=>{i=i||{};const src=rsrc(i.src),has=!!src;return `<div class="ph${has?' has-img':''} ${cls}" ${has?`data-src="${esc(src)}" style="--fx:${+i.fx||50}%;--fy:${+i.fy||50}%;--z:${+i.z||1}"${i.fit==='contain'?' data-fit="contain"':''} role="img" aria-label="${esc(i.alt||'')}"`:'data-cap="No image yet"'} ${attrs}></div>`};
 function initSlots(root=document){$$('.ph',root).forEach(p=>{if(p.querySelector(':scope>.ph-in'))return;const s=document.createElement('span');s.className='ph-in';s.innerHTML='<i class="ph-img"></i>';p.prepend(s);if(p.dataset.src){if(p.hasAttribute('data-eager'))loadPh(p);else lazy.observe(p)}})}
 function splitWords(el){if(el.dataset.done)return;el.dataset.done=1;
   const wrapNode=n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.append(' ');return}const w=document.createElement('span');w.className='w';const i=document.createElement('span');i.textContent=t;w.append(i);f.append(w)});n.replaceWith(f)}
@@ -1805,6 +1998,7 @@ function card(p){const a=p.imgs[0],b=p.imgs[1]||a,tg=tagList(p);
   return `<article class="card${p.stock<=0?' oos':''}" data-pid="${p.id}"><div class="cm"><a class="cmedia" href="#product-${p.id}" data-pid="${p.id}" tabindex="-1" aria-hidden="true"><div class="card-media">${phHtml(a,'',`data-id="${p.id}"`)}${phHtml(b,'alt')}<span class="gb"></span><span class="glint"></span></div></a>
 ${tg.length?`<div class="tg">${tg.map(([c,t])=>`<i class="${c}">${esc(t)}</i>`).join('')}</div>`:''}
 <button class="fav" data-id="${p.id}" aria-pressed="${isWish(p.id)}" aria-label="Save ${esc(p.name)} to wishlist">${HEART}</button>
+<button class="cmpb" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}" aria-label="Compare ${esc(p.name)}">${CMPICO}</button>
 <button class="quick" type="button" data-quick="${p.id}" aria-label="Quick view ${esc(p.name)}"><span class="q1">Quick view</span><span class="q2">${TICK} Added</span></button></div>
 <a class="cinfo" href="#product-${p.id}" data-pid="${p.id}"><div class="card-meta"><span class="card-name">${esc(p.name)}</span><span class="card-price">${priceHtml(p)}</span></div><span class="card-cat">${esc(specLine(p))}</span>${p.stock>0&&p.stock<=2?`<span class="stk">Only ${p.stock} left</span>`:''}</a></article>`}
 
@@ -1986,6 +2180,11 @@ document.addEventListener('click',e=>{
   const fav=e.target.closest('.fav');if(fav){e.preventDefault();toggleWish(fav.dataset.id,fav);return}
   const wt=e.target.closest('[data-wish]');if(wt){toggleWish(wt.dataset.wish,wt);return}
   const qk=e.target.closest('[data-quick]');if(qk){e.preventDefault();openQuick(qk.dataset.quick);return}
+  const cb=e.target.closest('[data-cmp]');if(cb){e.preventDefault();toggleCmp(cb.dataset.cmp);return}
+  const cx=e.target.closest('[data-cmp-rm]');if(cx){e.preventDefault();removeCmp(cx.dataset.cmpRm);return}
+  if(e.target.closest('[data-cmp-open]')){openCompare();return}
+  if(e.target.closest('[data-cmp-clear]')){S.cmp=[];save();syncCmp();return}
+  const sh=e.target.closest('[data-share]');if(sh){shareProduct(sh.dataset.share);return}
   const wa=e.target.closest('[data-wa]');if(wa){const p=pById(wa.dataset.wa);logEnquiry('whatsapp',{msg:'WhatsApp enquiry about '+(p?p.name:''),pid:wa.dataset.wa});if(!String(DB.site.whatsapp).replace(/\D/g,''))toast('No WhatsApp number is set yet — add it in Admin › Settings. Enquiry saved.')}
   const ap=e.target.closest('[data-appt]');if(ap){e.preventDefault();openAppt(ap.dataset.appt||'');return}
   const cm=e.target.closest('a.cmedia,a.cinfo');if(cm&&G&&!e.metaKey&&!e.ctrlKey){const c=cm.closest('.card'),m=c&&$('.card-media',c);if(m)pendingShared=m}
@@ -2188,7 +2387,7 @@ function renderPDP(id){const p=pById(id);const box=$('#pdp');
 <p class="pdesc">${esc(p.desc)}</p>
 <div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
 ${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
-<div class="acts2">${p.por?'':`<button class="btn" type="button" id="buyBtn" ${p.stock<=0?'disabled':''}>Buy now${arrow}</button>`}${p.por?'':`<a class="btn wa" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">WhatsApp enquiry${arrow}</a>`}<button class="btn" type="button" data-appt="${p.id}">Book a viewing${arrow}</button><button class="btn" id="pWish" type="button" data-wish="${p.id}" aria-pressed="${isWish(p.id)}"><span>${isWish(p.id)?'Saved':'Save to wishlist'}</span></button></div></div>
+<div class="acts2">${p.por?'':`<button class="btn" type="button" id="buyBtn" ${p.stock<=0?'disabled':''}>Buy now${arrow}</button>`}${p.por?'':`<a class="btn wa" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">WhatsApp enquiry${arrow}</a>`}<button class="btn" type="button" data-appt="${p.id}">Book a viewing${arrow}</button><button class="btn" id="pWish" type="button" data-wish="${p.id}" aria-pressed="${isWish(p.id)}"><span>${isWish(p.id)?'Saved':'Save to wishlist'}</span></button><button class="btn" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}"><span class="cl">${isCmp(p.id)?'In compare':'Compare'}</span></button><button class="btn" type="button" data-share="${p.id}"><span>Share</span></button></div></div>
 <div class="pinchk"><label class="label" for="pinIn" style="display:block;margin-bottom:6px">Delivery availability</label><div class="row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"><button type="button" id="pinBtn">Check</button></div><p class="pinres" id="pinRes" role="status"></p></div>
 ${c?`<button class="pbk-b" id="pbkB" aria-expanded="false" type="button">Price breakup<span class="pm"></span></button><div class="pbk" id="pbk"><div>${breakupHtml(p)}</div></div>`:''}
 ${offers.length?`<div class="offers" aria-label="Offers">${offers.map(o=>`<div><code>${esc(o.code)}</code><span>${esc(o.label)}</span></div>`).join('')}</div>`:''}
@@ -2205,7 +2404,7 @@ ${offers.length?`<div class="offers" aria-label="Offers">${offers.map(o=>`<div><
   $('#pdBands').innerHTML=`<div class="wrap"><div class="sec-head sm"><h2 class="d3" data-split><span class="ln">Similar <em>pieces</em></span></h2></div><div class="track" id="related" tabindex="0" aria-label="Similar pieces">${rel.map(card).join('')}</div>${rec.length?`<div class="sec-head sm" style="margin-top:80px"><h2 class="d3" data-split><span class="ln">Recently <em>viewed</em></span></h2></div><div class="track" id="recent" tabindex="0" aria-label="Recently viewed">${rec.map(card).join('')}</div>`:''}</div>`;
   prep($('#pdBands'));$$('.track',$('#pdBands')).forEach(wireTrack);
   const bw=$('#pinIn');try{const lp=localStorage.getItem('tfpin');if(lp){bw.value=lp}}catch(e){}
-  document.title=p.name+' — Triyaksh Fine Jewellery'}
+  document.title=p.name+' — Triyaksh Fine Jewellery';seo(p)}
 let adminPreview=false;
 const framesOf=()=>$$('#stage>.ph'),thumbsOf=()=>$$('#thumbs .thumb');
 function setG(i){const f=framesOf(),t=thumbsOf();if(!f.length)return;gi=(i+f.length)%f.length;f.forEach((x,k)=>x.classList.toggle('on',k===gi));t.forEach((x,k)=>x.setAttribute('aria-current',k===gi));$('#stage').classList.remove('zoom')}
@@ -2234,6 +2433,88 @@ function pdpEvents(){const box=$('#pdp');
   {let sx=0;box.addEventListener('touchstart',e=>{if(e.target.closest('#stage'))sx=e.touches[0].clientX},{passive:true});box.addEventListener('touchend',e=>{if(!e.target.closest('#stage'))return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)setG(gi+(d<0?1:-1))},{passive:true})}
   document.addEventListener('click',e=>{if(e.target.closest('#stkAdd')&&curP&&cur==='product'){addBag(curP.id,1)}});
   addEventListener('scroll',()=>{const sb=$('#stickyBuy');if(sb)sb.classList.toggle('on',cur==='product'&&scrollY>520)},{passive:true})}
+
+/* ================= v3.1 · compare, gold rates, share, SEO ================= */
+
+/* ---------- compare (up to 3 pieces, side by side) ---------- */
+const CMP_MAX=3;
+const CMPICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const isCmp=id=>(S.cmp||[]).includes(id);
+const cmpList=()=>(S.cmp||[]).map(pById).filter(p=>p&&p.status==='live');
+function toggleCmp(id){
+  S.cmp=cmpList().map(p=>p.id);
+  if(isCmp(id))S.cmp=S.cmp.filter(x=>x!==id);
+  else{if(S.cmp.length>=CMP_MAX){toast(`You can compare up to ${CMP_MAX} pieces. Remove one first.`);return}S.cmp.push(id)}
+  save();syncCmp()}
+function removeCmp(id){
+  S.cmp=(S.cmp||[]).filter(x=>x!==id);save();syncCmp();
+  const m=$('#mCompare');if(m.classList.contains('open')){cmpList().length<2?closeOv(m):openCompare()}}
+function syncCmp(){
+  S.cmp=cmpList().map(p=>p.id);
+  $$('[data-cmp]').forEach(b=>{const on=isCmp(b.dataset.cmp);b.setAttribute('aria-pressed',on);const l=b.querySelector('.cl');if(l)l.textContent=on?'In compare':'Compare'});
+  renderTray()}
+function renderTray(){
+  let t=$('#cmpTray');
+  if(!t){t=document.createElement('div');t.id='cmpTray';t.className='cmp-tray';t.setAttribute('role','region');t.setAttribute('aria-label','Compare pieces');document.body.append(t)}
+  const L=cmpList();t.classList.toggle('on',L.length>0);t.inert=!L.length;
+  t.innerHTML=`<div class="ct-l">${L.map(p=>`<div class="ct"><div class="ct-i">${phHtml(p.imgs[0],'')}</div><span>${esc(p.name)}</span><button type="button" data-cmp-rm="${p.id}" aria-label="Remove ${esc(p.name)} from compare">${XICO}</button></div>`).join('')}</div><div class="ct-r"><span class="ct-n" aria-live="polite">${L.length<2?'Add one more piece':L.length+' of '+CMP_MAX+' chosen'}</span><button class="ct-go" type="button" data-cmp-open ${L.length<2?'disabled':''}>Compare</button><button type="button" class="ct-c" data-cmp-clear>Clear</button></div>`;
+  initSlots(t)}
+function openCompare(){
+  const L=cmpList();if(L.length<2){toast('Choose at least two pieces to compare.');return}
+  const b=$('#cmpBox'),priced=L.map(priceOf).filter(x=>x!=null),min=Math.min(...priced);
+  const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`;
+  const avail=p=>p.por?'Price on request':p.stock<=0?'Sold out':p.stock<=2?`Only ${p.stock} left`:'In stock';
+  b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><p class="label">Side by side</p><h2 id="cmpT" class="cmp-h">Compare pieces</h2>
+<div class="cmp-w"><table class="cmp" style="--n:${L.length}"><thead><tr><td></td>${L.map(p=>`<th scope="col"><a href="#product-${p.id}" data-close class="cmp-p"><div class="cmp-i">${phHtml(p.imgs[0],'')}</div><span class="cmp-n">${esc(p.name)}</span></a><button type="button" class="cmp-x" data-cmp-rm="${p.id}">Remove</button></th>`).join('')}</tr></thead><tbody>
+${row('Price',p=>priceHtml(p)+(priced.length>1&&priceOf(p)===min?'<i class="cmp-low">Lowest</i>':''))}
+${row('Category',p=>esc(catName(p.cat)))}
+${row('Metal',p=>esc(p.metal||'None'))}
+${row('Purity',p=>p.purity?esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]:''):'None')}
+${row('Net weight',p=>p.net?p.net+' g':'None')}
+${row('Gemstones',p=>esc((p.gems||[]).join(', ')||'None'))}
+${row('Occasions',p=>esc((p.occ||[]).map(occName).join(', ')||'None'))}
+${row('Availability',avail)}
+</tbody><tfoot><tr><td></td>${L.map(p=>`<td>${p.por?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
+  initSlots(b);openOv($('#mCompare'))}
+$('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-add]');if(a&&addBag(a.dataset.cmpAdd,1,true)){closeOv($('#mCompare'));openDrawer('bag')}});
+
+/* ---------- gold-rate popover (header) ---------- */
+const rateBtn=$('#rateBtn');let ratePop=null;
+function closeRate(){if(!ratePop)return;ratePop.remove();ratePop=null;rateBtn.setAttribute('aria-expanded','false')}
+function openRate(){
+  closeRate();const R=DB.rates||{};
+  const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  ratePop=document.createElement('div');ratePop.className='ratepop';ratePop.setAttribute('role','dialog');ratePop.setAttribute('aria-label','Gold rates');
+  ratePop.innerHTML=`<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`;
+  document.body.append(ratePop);
+  const r=rateBtn.getBoundingClientRect();ratePop.style.top=(r.bottom+8)+'px';ratePop.style.right=Math.max(12,innerWidth-r.right-8)+'px';
+  rateBtn.setAttribute('aria-expanded','true')}
+rateBtn.addEventListener('click',e=>{e.stopPropagation();ratePop?closeRate():openRate()});
+document.addEventListener('click',e=>{if(ratePop&&!e.target.closest('.ratepop,#rateBtn'))closeRate()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ratePop){closeRate();rateBtn.focus()}});
+addEventListener('scroll',closeRate,{passive:true});addEventListener('resize',closeRate);
+
+/* ---------- share ---------- */
+async function shareProduct(id){
+  const p=pById(id);if(!p)return;const url=location.href.split('#')[0]+'#product-'+id;
+  try{if(navigator.share){await navigator.share({title:p.name+' — '+DB.site.name,text:p.sub||p.name,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied')}
+  catch(e){const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{document.execCommand('copy');toast('Link copied')}catch(x){toast(url)}t.remove()}}
+
+/* ---------- search-engine and share tags ---------- */
+const META_DEF=$('meta[name=description]').content;
+function seo(p){
+  const d=$('meta[name=description]'),ot=$('meta[property="og:title"]'),od=$('meta[property="og:description"]');let ld=$('#ldjson');
+  if(!p){d.content=META_DEF;ot.content='Triyaksh Fine Jewellery';od.content=META_DEF;if(ld)ld.remove();return}
+  const c=calc(p),desc=String(p.desc||p.sub||p.name).replace(/\s+/g,' ').slice(0,300);
+  d.content=desc;ot.content=p.name+' — Triyaksh Fine Jewellery';od.content=desc;
+  const imgs=(p.imgs||[]).map(i=>rsrc(i.src)).filter(s=>/^https?:/.test(s));
+  const j={'@context':'https://schema.org','@type':'Product',name:p.name,description:desc,sku:p.sku,category:catName(p.cat),brand:{'@type':'Brand',name:DB.site.name},image:imgs.length?imgs:undefined,
+    offers:(c&&!p.sample)?{'@type':'Offer',priceCurrency:'INR',price:Math.round(c.total),availability:'https://schema.org/'+(p.stock>0?'InStock':'OutOfStock'),itemCondition:'https://schema.org/NewCondition'}:undefined};
+  if(!ld){ld=document.createElement('script');ld.type='application/ld+json';ld.id='ldjson';document.head.append(ld)}
+  ld.textContent=JSON.stringify(j).replace(/</g,'\\u003c')}
+
+renderTray();
 
 /* ================= v3 · pages, footer, motion, router ================= */
 const ph0=(i,c,a)=>phHtml(i,c,a);
@@ -2293,14 +2574,16 @@ function renderCheckout(){const L=bagLines(),box=$('#coBody');
   const u=S.user||{};
   box.innerHTML=`<div class="co"><form id="coForm" novalidate><h2>Contact</h2><div class="form"><div class="f"><label for="coE">Email</label><input id="coE" type="email" autocomplete="email" value="${esc(u.email||'')}"></div><div class="f"><label for="coP">Phone</label><input id="coP" type="tel" autocomplete="tel" value="${esc(u.phone||'')}"></div></div>
 <h2>Shipping address</h2><div class="form"><div class="f full"><label for="coN">Full name</label><input id="coN" autocomplete="name" value="${esc(u.name||'')}"></div><div class="f full"><label for="coA">Address</label><input id="coA" autocomplete="street-address"></div><div class="f"><label for="coC">City</label><input id="coC" autocomplete="address-level2"></div><div class="f"><label for="coS">State</label><input id="coS" autocomplete="address-level1"></div><div class="f"><label for="coZ">PIN code</label><input id="coZ" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="${esc((()=>{try{return localStorage.getItem('tfpin')||''}catch(e){return ''}})())}"></div></div>
+<h2>Gifting</h2><div class="form"><label class="chk"><input type="checkbox" id="coGift"><span>This is a gift. Add a note, and leave prices off the packing slip.</span></label><div class="f full" id="coGiftW" hidden><label for="coGiftM">Gift message</label><textarea id="coGiftM" maxlength="240" rows="3" placeholder="Up to 240 characters"></textarea></div></div>
 <h2>Payment</h2><div class="form"><div class="pay" role="radiogroup" aria-label="Payment method">${PAYS.map((x,i)=>`<label class="${x.dis?'dis':''}"><input type="radio" name="pay" value="${x.id}" ${i===0?'checked':''} ${x.dis?'disabled':''}><span><b>${x.t}</b><small>${x.d}</small></span></label>`).join('')}</div></div>
 <p class="fnote" style="margin:18px 0">Prototype — no payment is taken and nothing leaves this browser. Placing an order creates it in Admin › Orders.</p><button class="btn solid" type="submit" style="min-width:260px;justify-content:space-between">Place order${arrow}</button></form><aside class="sum" id="coSum">${sumHtml()}</aside></div>`;
+  $('#coGift').addEventListener('change',e=>{$('#coGiftW').hidden=!e.target.checked;if(e.target.checked)$('#coGiftM').focus()});
   $('#coForm').addEventListener('submit',e=>{e.preventDefault();const g=id=>$('#'+id);let ok=true;
     [[g('coE'),validEmail(g('coE').value),'Please enter a valid email.'],[g('coP'),g('coP').value.replace(/\D/g,'').length>=7,'Please enter a phone number.'],[g('coN'),g('coN').value.trim().length>1,'Please enter the recipient’s name.'],[g('coA'),g('coA').value.trim().length>4,'Please enter the address.'],[g('coC'),g('coC').value.trim().length>1,'Please enter the city.'],[g('coS'),g('coS').value.trim().length>1,'Please enter the state.'],[g('coZ'),/^\d{6}$/.test(g('coZ').value)&&!DB.delivery.blocked.includes(g('coZ').value[0]),'Please enter a valid 6-digit PIN code.']].forEach(([i,c,m])=>{fieldErr(i,c?'':m);if(!c&&ok){i.focus();ok=false}});if(!ok)return;
     const t=bagTotals(),LL=bagLines();let c=S.user&&DB.customers.find(x=>x.id===S.user.id)||DB.customers.find(x=>x.email.toLowerCase()===g('coE').value.trim().toLowerCase());
     if(!c){c={id:uid('u'),name:g('coN').value.trim(),email:g('coE').value.trim(),phone:g('coP').value.trim(),city:g('coC').value.trim(),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||g('coP').value.trim();c.city=c.city||g('coC').value.trim()}
     const pay=PAYS.find(x=>x.id===($('input[name=pay]:checked')||{}).value)||PAYS[0];
-    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,items:LL.map(({r,p})=>({pid:p.id,q:r.q,price:priceOf(p)})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total};
+    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,items:LL.map(({r,p})=>({pid:p.id,q:r.q,price:priceOf(p)})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
     DB.orders.unshift(o);LL.forEach(({r,p})=>{p.stock=Math.max(0,p.stock-r.q)});saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};S.bag=[];S.offer='';save();counts(true);location.hash='#order-'+o.no});
   const sum=$('#coSum');sum.addEventListener('click',e=>{if(e.target.closest('#coCpnB')){S.offer=$('#coCpn').value.trim();save();sum.innerHTML=sumHtml();const t=bagTotals(),n=$('#coCpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}initSlots(sum)}});
   sum.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='coCpn'){e.preventDefault();$('#coCpnB').click()}});prep(box)}
@@ -2313,7 +2596,7 @@ function renderOrder(no){const o=DB.orders.find(x=>x.no===no),h=$('#okHead'),b=$
   h.innerHTML=`<div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Order</span></div><h1 class="d2">Thank you${c.name?', <em>'+esc(c.name.split(' ')[0])+'</em>':''}.</h1><p class="lede" style="margin-top:14px">Order <b>${esc(o.no)}</b> was placed on ${dfmt(o.date)}. The boutique will confirm availability and next steps by phone or email.</p>`;
   b.innerHTML=`<div class="ok-box"><ol class="tl" aria-label="Order progress" style="margin:0 0 36px">${tlHtml(o.status)}</ol>${o.items.map(i=>{const p=pById(i.pid);return p?`<div class="dr-row" style="animation:none">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">Qty ${i.q}</span></div><span>${inr((i.price||priceOf(p)||0)*i.q)}</span></div>`:''}).join('')}
 <div class="dr-sum" style="margin:18px 0 28px"><div><span>Subtotal (incl. GST)</span><span>${inr(o.sub)}</span></div>${o.disc?`<div><span>Offer ${esc(o.offer)}</span><span>−${inr(o.disc)}</span></div>`:''}<div class="t"><span>Total</span><span>${inr(o.total)}</span></div></div>
-<div class="info-b"><h3>Payment</h3><p>${esc(o.pay)} — prototype, no payment taken.</p></div><div class="info-b"><h3>Delivering to</h3><p>${esc(o.ship.name)}<br>${esc(o.ship.addr)}, ${esc(o.ship.city)}${o.ship.state?', '+esc(o.ship.state):''} — ${esc(o.ship.pin)}</p></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn solid" href="#shop">Continue shopping${arrow}</a><a class="btn" href="#account?tab=orders">All orders${arrow}</a></div></div>`;prep(b);document.title='Order '+o.no+' — Triyaksh Fine Jewellery'}
+${o.gift?`<div class="info-b"><h3>Gift note</h3><p>${o.gift.msg?esc(o.gift.msg):'Marked as a gift, no message.'}</p></div>`:''}<div class="info-b"><h3>Payment</h3><p>${esc(o.pay)} — prototype, no payment taken.</p></div><div class="info-b"><h3>Delivering to</h3><p>${esc(o.ship.name)}<br>${esc(o.ship.addr)}, ${esc(o.ship.city)}${o.ship.state?', '+esc(o.ship.state):''} — ${esc(o.ship.pin)}</p></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn solid" href="#shop">Continue shopping${arrow}</a><a class="btn" href="#account?tab=orders">All orders${arrow}</a></div></div>`;prep(b);document.title='Order '+o.no+' — Triyaksh Fine Jewellery'}
 
 /* account */
 let acTab='orders';
@@ -2403,6 +2686,7 @@ function markNav(id,qs){const key=id==='shop'?buildQ(parseQ(qs)):'';$$('#navrow 
 function enter(id,first,shared,arg,qs){
   if(G){mm&&mm.revert();mm=gsap.matchMedia();ScrollTrigger.getAll().forEach(t=>t.kill());gsap.set($$(CLR),{clearProps:'all'});gsap.set($$('.ph-in'),{clearProps:'transform'})}
   if(id!=='product')adminPreview=false;
+  seo(null);
   const wasAdmin=prevPage==='admin';prevPage=id;if(wasAdmin||first)refreshChrome();
   $$('[data-page]').forEach(s=>s.hidden=s.dataset.page!==id);cur=id;curKey=id+(arg||'')+(qs||'');scrollTo(0,0);
   document.body.classList.toggle('is-admin',id==='admin');document.body.classList.remove('on-dark');
@@ -2584,10 +2868,50 @@ const tabsHtml=(list,cur)=>`<div class="tabs2" role="tablist">${list.map(([k,l])
 const orderRow=(o,i)=>`<tr data-order="${o.id}" tabindex="0" style="--i:${i}"><td><b>${esc(o.no)}</b>${o.sample?' <span class="pill off">sample</span>':''}</td><td>${dfmt(o.date)}</td><td>${esc(custName(o.cid))}</td><td>${inr(o.total)}</td><td><span class="pill ${pillCls(o.status)}">${ORDER_LBL[o.status]}</span></td></tr>`;
 
 /* overview */
+/* ---------- overview charts (built from the orders in this browser) ---------- */
+const inrShort=v=>v>=1e7?'₹'+(v/1e7).toFixed(1)+' Cr':v>=1e5?'₹'+(v/1e5).toFixed(1)+' L':v>=1e3?'₹'+Math.round(v/1e3)+'K':'₹'+Math.round(v);
+const dayMs=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10));
+const dayLbl=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'});
+function chartsHtml(){
+  const live=DB.orders.filter(o=>o.status!=='cancelled'),N=8,DAY=864e5,t0=dayMs(today());
+  const start=t0-((new Date(t0).getUTCDay()+6)%7)*DAY-(N-1)*7*DAY;
+  const wk=[...Array(N)].map((_,i)=>({ms:start+i*7*DAY,v:0,n:0}));
+  live.forEach(o=>{const i=Math.floor((dayMs(o.date)-start)/(7*DAY));if(i>=0&&i<N){wk[i].v+=o.total;wk[i].n++}});
+  const wmax=Math.max(...wk.map(w=>w.v),1),wsum=wk.reduce((a,w)=>a+w.n,0);
+  const weekly=wsum?`<div class="wk" role="img" aria-label="Order value for each of the last 8 weeks">${wk.map((w,i)=>`<div class="c" style="--i:${i}" title="Week of ${dayLbl(w.ms)}: ${inr(w.v)} from ${w.n} order${w.n===1?'':'s'}"><span class="v">${w.v?inrShort(w.v):''}</span><i style="height:${Math.max(2,Math.round(w.v/wmax*120))}px"></i><b>${dayLbl(w.ms)}</b></div>`).join('')}</div>
+<table class="sr"><caption>Order value by week</caption><thead><tr><th>Week starting</th><th>Orders</th><th>Value</th></tr></thead><tbody>${wk.map(w=>`<tr><td>${dayLbl(w.ms)}</td><td>${w.n}</td><td>${inr(w.v)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No orders in the last 8 weeks.</p>';
+  const st=[...ORDER_FLOW,'cancelled'].map(s=>({s,n:DB.orders.filter(o=>o.status===s).length})).filter(x=>x.n||x.s!=='cancelled'),smax=Math.max(...st.map(x=>x.n),1);
+  const status=`<div class="ahb">${st.map((x,i)=>`<div class="ar"><span>${ORDER_LBL[x.s]}</span><span class="at"><i style="width:${x.n/smax*100}%;animation-delay:${i*70}ms"></i></span><span class="an">${x.n}</span></div>`).join('')}</div>`;
+  const cat={};live.forEach(o=>o.items.forEach(i=>{const p=pById(i.pid);if(!p)return;cat[p.cat]=(cat[p.cat]||0)+(i.price||priceOf(p)||0)*i.q}));
+  const cl=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,6),cmax=Math.max(...cl.map(x=>x[1]),1);
+  const bycat=cl.length?`<div class="ahb">${cl.map(([id,v],i)=>`<div class="ar" title="${esc(catName(id))}: ${inr(v)}"><span>${esc(catName(id))}</span><span class="at"><i style="width:${v/cmax*100}%;animation-delay:${i*70}ms"></i></span><span class="an">${inrShort(v)}</span></div>`).join('')}</div>`:'<p class="empty">No sales to show yet.</p>';
+  return `<div class="a-charts"><section class="a-card"><h2 class="a-h">Order value by week</h2><p class="sub">Last 8 weeks, cancelled orders left out</p>${weekly}</section><section class="a-card"><h2 class="a-h">Orders by status</h2><p class="sub">${DB.orders.length} in total</p>${status}</section><section class="a-card"><h2 class="a-h">Sales by category</h2><p class="sub">Order value, top ${cl.length||0}</p>${bycat}</section></div>`}
+/* ---------- CSV exports + packing slip ---------- */
+const csvCell=v=>{let s=v==null?'':String(v);if(/^[=+\-@]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCsv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+function exportCsv(kind){
+  let rows,name;
+  if(kind==='p'){name='pieces';rows=[['SKU','Name','Category','Collection','Status','Metal','Purity','Gross weight (g)','Net weight (g)','Making (%)','Stone value (INR)','Discount (%)','Fixed price (INR)','Shop price incl. GST (INR)','Stock','Gemstones','Occasions','Sample']].concat(DB.products.map(p=>[p.sku,p.name,catName(p.cat),colName(p.col),p.status,p.metal,p.purity,p.gross,p.net,p.making,p.stone,p.disc,p.fixed,p.por?'On request':Math.round(priceOf(p)),p.stock,(p.gems||[]).join('; '),(p.occ||[]).map(occName).join('; '),p.sample?'yes':'']))}
+  else if(kind==='o'){name='orders';rows=[['Order','Date','Status','Customer','Email','Phone','Items','Subtotal (INR)','Discount (INR)','Offer','Total (INR)','Payment','City','State','PIN','Gift','Gift message','Sample','Internal note']].concat(DB.orders.map(o=>{const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{};return [o.no,o.date,ORDER_LBL[o.status],c.name||s.name,c.email||s.email,c.phone||s.phone,o.items.map(i=>(pById(i.pid)||{name:'Removed piece'}).name+' x'+i.q).join('; '),Math.round(o.sub),Math.round(o.disc||0),o.offer,Math.round(o.total),o.pay,s.city,s.state,s.pin,o.gift?'yes':'',o.gift?o.gift.msg:'',o.sample?'yes':'',o.note]}))}
+  else{name='customers';rows=[['Name','Email','Phone','City','Joined','Orders','Spent (INR)']].concat(DB.customers.map(c=>{const O=DB.orders.filter(o=>o.cid===c.id&&o.status!=='cancelled');return [c.name,c.email,c.phone,c.city,c.joined,O.length,Math.round(O.reduce((a,o)=>a+o.total,0))]}))}
+  dl('triyaksh-'+name+'-'+today()+'.csv',toCsv(rows),'text/csv;charset=utf-8');toast(rows.length-1+' row'+(rows.length===2?'':'s')+' exported')}
+function printSlip(o){
+  const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{},gift=!!o.gift;
+  const rows=o.items.map(i=>{const p=pById(i.pid);return `<tr><td>${esc(p?p.name:'Removed piece')}<br><small>${esc(p?p.sku:'')}</small></td><td class="q">${i.q}</td>${gift?'':`<td class="r">${inr((i.price||(p?priceOf(p):0)||0)*i.q)}</td>`}</tr>`}).join('');
+  $('#printArea').innerHTML=`<div class="slip"><header><div class="sl-mark">TRIYAKSH<small>FINE JEWELLERY</small></div><div class="sl-t"><b>Packing slip</b><br>Order ${esc(o.no)}<br>${dfmt(o.date)}</div></header>
+<section class="sl-two"><div><h4>Deliver to</h4><p>${esc(s.name||c.name||'')}<br>${esc(s.addr||'')}<br>${esc([s.city,s.state].filter(Boolean).join(', '))} ${esc(s.pin||'')}<br>${esc(s.phone||c.phone||'')}</p></div><div><h4>Payment</h4><p>${esc(o.pay||'')}</p>${o.sample?'<p><b>Sample order</b></p>':''}</div></section>
+<table><thead><tr><th>Piece</th><th class="q">Qty</th>${gift?'':'<th class="r">Amount</th>'}</tr></thead><tbody>${rows}</tbody></table>
+${gift?'':`<p class="sl-tot">Total ${inr(o.total)}${o.disc?` · offer ${esc(o.offer)} −${inr(o.disc)}`:''}</p>`}
+${gift?`<section class="sl-gift"><h4>Gift note</h4><p>${(o.gift&&o.gift.msg)?esc(o.gift.msg):'<i>No message</i>'}</p></section>`:''}
+<footer>Packing slip only, not a tax invoice. Generated by the prototype admin.</footer></div>`;
+  document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
 views.overview={t:'Overview',act:()=>`<a class="btn sb" href="#home">View storefront${arrow}</a>`,draw(p){
   const O=DB.orders,rev=O.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+o.total,0),pend=O.filter(o=>o.status==='pending').length,liveN=DB.products.filter(x=>x.status==='live').length,low=DB.products.filter(x=>x.status!=='archived'&&x.stock<=2).sort((a,b)=>a.stock-b.stock),ne=DB.enquiries.filter(e=>e.status==='new').length,na=DB.appointments.filter(a=>a.status==='requested').length;
   p.innerHTML=`<div class="kpis">${[[inr(rev),'Order value, including sample orders'],[O.length,pend+' awaiting confirmation'],[liveN+' / '+DB.products.length,'Pieces live in the shop'],[low.length,'Low or out of stock']].map(([n,l],i)=>`<div class="kpi" style="--i:${i}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
-<div class="a-two"><div><h2 class="a-h">Recent orders</h2><div class="tbl-w"><table class="tbl v3"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>${O.slice(0,6).map(orderRow).join('')||'<tr class="nc"><td colspan="5">No orders yet.</td></tr>'}</tbody></table></div></div>
+${chartsHtml()}
+ <div class="a-two"><div><h2 class="a-h">Recent orders</h2><div class="tbl-w"><table class="tbl v3"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>${O.slice(0,6).map(orderRow).join('')||'<tr class="nc"><td colspan="5">No orders yet.</td></tr>'}</tbody></table></div></div>
 <div><h2 class="a-h">Needs attention</h2><ul class="a-list"><li><span>${ne} new enquir${ne===1?'y':'ies'}</span><button class="rowbtn" data-go="enquiries">Open</button></li><li><span>${na} appointment request${na===1?'':'s'}</span><button class="rowbtn" data-go="enquiries">Open</button></li><li><span>${pend} order${pend===1?'':'s'} to confirm</span><button class="rowbtn" data-go="orders">Open</button></li></ul>
 <h2 class="a-h" style="margin-top:28px">Low stock</h2><ul class="a-list">${low.map(x=>`<li><span>${esc(x.name)}</span><span class="stk-l ${stockCls(x)}">${stockLbl(x)}</span></li>`).join('')||'<li><span class="muted">Everything is stocked.</span></li>'}</ul></div></div>
 <p class="fnote" style="margin-top:28px">This is a working prototype: everything you edit is saved in this browser only. Seeded orders, customers and pieces are sample data.</p>`},
@@ -2682,10 +3006,10 @@ function openOrder(id){const o=DB.orders.find(x=>x.id===id);if(!o)return;const c
   const nxt=ORDER_FLOW[ORDER_FLOW.indexOf(o.status)+1];
   body.innerHTML=`<section class="fgrp"><h3>Progress</h3><ol class="tl" style="margin:0 0 18px">${tlHtml(o.status)}</ol><div class="ef"><div class="f"><label for="osS">Status</label><select id="osS">${[...ORDER_FLOW,'cancelled'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${ORDER_LBL[s]}</option>`).join('')}</select></div><div class="f"><label for="osN">Internal note</label><input id="osN" value="${esc(o.note||'')}" placeholder="Visible to staff only"></div></div></section>
 <section class="fgrp"><h3>Items</h3>${o.items.map(i=>{const p=pById(i.pid);return `<div class="dr-row" style="animation:none">${p?phHtml(p.imgs[0],'sm'):'<span></span>'}<div><b class="dr-n">${esc(p?p.name:'Removed piece')}</b><span class="label">Qty ${i.q}</span></div><span>${inr((i.price||(p?priceOf(p):0)||0)*i.q)}</span></div>`}).join('')}<div class="dr-sum" style="margin-top:14px"><div><span>Subtotal</span><span>${inr(o.sub)}</span></div>${o.disc?`<div><span>Offer ${esc(o.offer)}</span><span>−${inr(o.disc)}</span></div>`:''}<div class="t"><span>Total</span><span>${inr(o.total)}</span></div></div></section>
-<section class="fgrp"><h3>Customer & delivery</h3><p style="margin:0 0 8px"><b>${esc(c.name||o.ship.name||'Guest')}</b><br>${esc(c.email||o.ship.email||'')}${c.phone||o.ship.phone?'<br>'+esc(c.phone||o.ship.phone):''}</p><p class="muted" style="margin:0 0 8px">${esc(o.ship.addr||'')}, ${esc(o.ship.city||'')}${o.ship.state?', '+esc(o.ship.state):''} — ${esc(o.ship.pin||'')}</p><p class="muted" style="margin:0">Payment: ${esc(o.pay)} · Placed ${dfmt(o.date)}${o.sample?' · sample order':''}</p></section>`;
-  foot.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" type="button" id="osSave">Save</button>${nxt?`<button class="btn" type="button" id="osAdv">Mark as ${ORDER_LBL[nxt].toLowerCase()}</button>`:''}</div><button class="btn dng sb" type="button" id="osDel">Delete</button>`;
+<section class="fgrp"><h3>Customer & delivery</h3><p style="margin:0 0 8px"><b>${esc(c.name||o.ship.name||'Guest')}</b><br>${esc(c.email||o.ship.email||'')}${c.phone||o.ship.phone?'<br>'+esc(c.phone||o.ship.phone):''}</p><p class="muted" style="margin:0 0 8px">${esc(o.ship.addr||'')}, ${esc(o.ship.city||'')}${o.ship.state?', '+esc(o.ship.state):''} — ${esc(o.ship.pin||'')}</p><p class="muted" style="margin:0">Payment: ${esc(o.pay)} · Placed ${dfmt(o.date)}${o.sample?' · sample order':''}</p>${o.gift?`<p style="margin:14px 0 0"><b>Gift order</b><br><span class="muted">${o.gift.msg?esc(o.gift.msg):'No message'}</span></p>`:''}</section>`;
+  foot.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" type="button" id="osSave">Save</button><button class="btn" type="button" id="osPrint">Print slip</button>${nxt?`<button class="btn" type="button" id="osAdv">Mark as ${ORDER_LBL[nxt].toLowerCase()}</button>`:''}</div><button class="btn dng sb" type="button" id="osDel">Delete</button>`;
   const commit=(st)=>{setOrderStatus(o,st);o.note=$('#osN').value.trim();if(after('Order '+o.no+' updated')){closeOv($('#eDrawer'));views[aView].draw($('#aPane'),AT[aView])}};
-  $('#osSave').onclick=()=>commit($('#osS').value);if(nxt)$('#osAdv').onclick=()=>commit(nxt);
+  $('#osSave').onclick=()=>commit($('#osS').value);$('#osPrint').onclick=()=>printSlip(o);if(nxt)$('#osAdv').onclick=()=>commit(nxt);
   $('#osDel').onclick=()=>confirmBox('Delete order '+o.no+'?','The order record is removed. Stock is not changed.','Delete order',()=>{DB.orders=DB.orders.filter(x=>x.id!==o.id);closeOv($('#eDrawer'));after('Order deleted');views[aView].draw($('#aPane'),AT[aView])},true);
   openOv($('#eDrawer'))}
 
@@ -2725,13 +3049,15 @@ views.settings={t:'Settings',tabs:[['site','Site details'],['delivery','Delivery
   const sz=new Blob([JSON.stringify(DB)]).size,pc=Math.min(1,sz/5e6);
   p.innerHTML=`<div style="max-width:620px"><h2 class="a-h">Browser storage</h2><div class="store-meter"><i style="transform:scaleX(${pc.toFixed(3)})"></i></div><p class="muted" style="margin:6px 0 28px">${(sz/1024).toFixed(0)} KB of roughly 5 MB used. Uploaded images are the main cost.</p>
 <h2 class="a-h">Backup</h2><p class="muted" style="margin:0 0 14px">Download everything — catalogue, orders, customers, content and uploaded images — as one JSON file, or load one back in.</p><div class="a-tools"><button class="btn solid sb" type="button" id="bkExp">Export data</button><button class="btn sb" type="button" id="bkImp">Import data</button><input type="file" accept="application/json,.json" hidden id="bkFile"></div>
+<h2 class="a-h" style="margin-top:32px">Spreadsheets</h2><p class="muted" style="margin:0 0 14px">Download a CSV that opens in Excel or Google Sheets.</p><div class="a-tools"><button class="btn sb" type="button" id="csvP">Pieces</button><button class="btn sb" type="button" id="csvO">Orders</button><button class="btn sb" type="button" id="csvC">Customers</button></div>
 <h2 class="a-h" style="margin-top:32px">Reset</h2><p class="muted" style="margin:0 0 14px">Replace all data with the original six-piece sample catalogue. Uploaded images and edits are lost.</p><div class="a-tools"><button class="btn dng sb" type="button" id="bkReset">Reset to sample data</button><button class="btn sb" type="button" id="bkSess">Clear my bag, saved pieces and sign-in</button></div></div>`},
   ev(e,tab){if(tab!=='backup')return;const id=(e.target.closest('button')||{}).id;
     if(id==='bkExp'){dl('triyaksh-data-'+today()+'.json',JSON.stringify(DB),'application/json');toast('Data exported')}
     if(id==='bkImp')$('#bkFile').click();
+    if(id==='csvP'||id==='csvO'||id==='csvC')exportCsv(id.slice(3).toLowerCase());
     if(id==='bkReset')confirmBox('Reset everything?','All edits, orders and uploads are replaced by the sample data.','Reset',()=>{DB=seedDB();seedOrders(DB);saveDB();S.bag=[];S.wish=[];S.user=null;S.offer='';save();counts();toast('Reset to sample data');views.settings.draw($('#aPane'),'backup')},true);
     if(id==='bkSess'){S.bag=[];S.wish=[];S.user=null;S.offer='';save();counts();toast('Cleared')}},
-  ch(e){if(e.target.id!=='bkFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.v!==3||!Array.isArray(j.products)||!j.site)throw 0;confirmBox('Import this file?',`It replaces the current data with ${j.products.length} pieces, ${(j.orders||[]).length} orders and ${(j.media||[]).length} uploads.`,'Import',()=>{DB=j;if(!saveDB())return;S.bag=S.bag.filter(x=>pById(x.id));S.wish=S.wish.filter(x=>pById(x));save();counts();toast('Data imported');views.settings.draw($('#aPane'),'backup')})}catch(x){toast('That file is not a Triyaksh data export')}};r.readAsText(f)}};
+  ch(e){if(e.target.id!=='bkFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.v!==4||!Array.isArray(j.products)||!j.site)throw 0;confirmBox('Import this file?',`It replaces the current data with ${j.products.length} pieces, ${(j.orders||[]).length} orders and ${(j.media||[]).length} uploads.`,'Import',()=>{DB=j;if(!saveDB())return;S.bag=S.bag.filter(x=>pById(x.id));S.wish=S.wish.filter(x=>pById(x));save();counts();toast('Data imported');views.settings.draw($('#aPane'),'backup')})}catch(x){toast('That file is not a Triyaksh data export')}};r.readAsText(f)}};
 
 /* ---------- shell ---------- */
 function buildAdminNav(){aNav.innerHTML=AN.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,l])=>`<button type="button" data-v="${k}" title="${esc(l)}" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true">${AIC[k]}</svg><span class="a-lbl">${esc(l)}</span></button>`).join('')).join('')}

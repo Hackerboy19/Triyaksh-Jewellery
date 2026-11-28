@@ -4,7 +4,7 @@ async def main():
     mode=sys.argv[1] if len(sys.argv)>1 else 'desk'
     async with async_playwright() as p:
         b,ctx,pg,errs=await new(p,mode)
-        q=lambda e: pg.evaluate("(()=>{const DB=JSON.parse(localStorage.getItem('tfdb3'));return "+e+"})()")
+        q=lambda e: pg.evaluate("(()=>{const DB=JSON.parse(localStorage.getItem('tfdb4'));return "+e+"})()")
         async def go(v,tab=None):
             await pg.evaluate(f"location.hash='#admin?v={v}'"); await pg.wait_for_timeout(2600 if True else 0)
             if tab: await pg.click(f'.tabs2 [data-tab={tab}]'); await pg.wait_for_timeout(500)
