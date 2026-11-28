@@ -31,11 +31,12 @@ function openCompare(){
   b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><p class="label">Side by side</p><h2 id="cmpT" class="cmp-h">Compare pieces</h2>
 <div class="cmp-w"><table class="cmp" style="--n:${L.length}"><thead><tr><td></td>${L.map(p=>`<th scope="col"><a href="#product-${p.id}" data-close class="cmp-p"><div class="cmp-i">${phHtml(p.imgs[0],'')}</div><span class="cmp-n">${esc(p.name)}</span></a><button type="button" class="cmp-x" data-cmp-rm="${p.id}">Remove</button></th>`).join('')}</tr></thead><tbody>
 ${row('Price',p=>priceHtml(p)+(priced.length>1&&priceOf(p)===min?'<i class="cmp-low">Lowest</i>':''))}
-${row('Category',p=>esc(catName(p.cat)))}
-${row('Metal',p=>esc(p.metal||'None'))}
+${row('Type',p=>esc(p.type||catName(p.cat)))}
+${row('Metal',p=>esc([p.metal,p.colour&&!p.metal?p.colour+' metal':p.colour&&p.colour+' colour'].filter(Boolean).join(' · ')||'None'))}
 ${row('Purity',p=>p.purity?esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]:''):'None')}
 ${row('Net weight',p=>p.net?p.net+' g':'None')}
 ${row('Gemstones',p=>esc((p.gems||[]).join(', ')||'None'))}
+${row('Sizes',p=>sizeList(p).length?esc((p.sizeLabel||'Size')+': '+sizeList(p).join(', ')):'One size')}
 ${row('Occasions',p=>esc((p.occ||[]).map(occName).join(', ')||'None'))}
 ${row('Availability',avail)}
 </tbody><tfoot><tr><td></td>${L.map(p=>`<td>${p.por?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
@@ -45,11 +46,12 @@ $('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-ad
 /* ---------- gold-rate popover (header) ---------- */
 const rateBtn=$('#rateBtn');let ratePop=null;
 function closeRate(){if(!ratePop)return;ratePop.remove();ratePop=null;rateBtn.setAttribute('aria-expanded','false')}
+function ratesHtml(R){const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  return `<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`}
 function openRate(){
-  closeRate();const R=DB.rates||{};
-  const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  closeRate();
   ratePop=document.createElement('div');ratePop.className='ratepop';ratePop.setAttribute('role','dialog');ratePop.setAttribute('aria-label','Gold rates');
-  ratePop.innerHTML=`<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`;
+  ratePop.innerHTML=ratesHtml(DB.rates||{});
   document.body.append(ratePop);
   const r=rateBtn.getBoundingClientRect();ratePop.style.top=(r.bottom+8)+'px';ratePop.style.right=Math.max(12,innerWidth-r.right-8)+'px';
   rateBtn.setAttribute('aria-expanded','true')}
@@ -79,3 +81,26 @@ function seo(p){
   ld.textContent=JSON.stringify(j).replace(/</g,'\\u003c')}
 
 renderTray();
+
+/* ---------- live metal rates ----------
+   International spot prices (US$/troy oz) from gold-api.com, converted with the day's
+   USD→INR rate from open.er-api.com; xaus.com is the fallback. Indian market rates sit
+   above international spot (import duty, local premium), so the admin sets a premium %
+   once, checked against a bullion dealer or the IBJA rate. */
+const OZ_G=31.1034768;
+async function fetchSpot(){const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  try{const [au,ag,pt,fx]=await Promise.all([j('https://api.gold-api.com/price/XAU'),j('https://api.gold-api.com/price/XAG'),j('https://api.gold-api.com/price/XPT').catch(()=>null),j('https://open.er-api.com/v6/latest/USD')]);
+    const inr=fx&&fx.rates&&+fx.rates.INR;if(!(au.price>0&&ag.price>0&&inr>0))throw new Error('incomplete');
+    return {gold:au.price*inr/OZ_G,silver:ag.price*inr/OZ_G,plat:pt&&pt.price>0?pt.price*inr/OZ_G:0,usdInr:inr,usdOz:au.price,at:au.updatedAt||new Date().toISOString(),src:'gold-api.com · open.er-api.com'}}
+  catch(e){const x=await j('https://xaus.com/api/v1/spot?currency=INR&unit=gram');const inr=+x.fx_rate;if(!(x.xau&&x.xau.price>0&&inr>0))throw new Error('No live rate source answered');
+    return {gold:+x.xau.price,silver:x.silver_usd_oz>0?x.silver_usd_oz*inr/OZ_G:0,plat:0,usdInr:inr,usdOz:+x.spot_usd_oz,at:x.price_as_of||x.updated_at||new Date().toISOString(),src:'xaus.com'}}}
+/* per-gram shop rates from spot and the two premiums */
+function ratesFromSpot(sp,gp,spp){const g=sp.gold*(1+(+gp||0)/100),s=sp.silver*(1+(+spp||0)/100),pl=sp.plat*(1+(+spp||0)/100),r=Math.round;
+  const o={'24K':r(g),'22K':r(g*0.916),'18K':r(g*0.75),'14K':r(g*0.585)};if(s>0)o['925']=r(s*0.925);if(pl>0)o.Platinum=r(pl*0.95);return o}
+function spotLine(sp){if(!sp)return 'No live rates fetched yet.';const t=new Date(sp.at);
+  return `International spot ${isNaN(t)?'':'at '+t.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}: gold ${inr(sp.gold)}/g (US$${Math.round(sp.usdOz).toLocaleString('en-IN')}/oz)${sp.silver?' · silver '+inr(sp.silver)+'/g':''}${sp.plat?' · platinum '+inr(sp.plat)+'/g':''} · US$1 = ₹${(+sp.usdInr).toFixed(2)}. Source: ${sp.src}.`}
+/* once a day, when switched on in Admin › Pricing */
+async function autoRates(){const L=DB.rates.live;if(!L||!L.auto||L.gp===''||L.gp==null||L.last===today())return;
+  try{const sp=await fetchSpot();Object.assign(DB.rates,ratesFromSpot(sp,L.gp,L.sp),{updated:dfmt(today())});L.last=today();L.spot=sp;saveDB();
+    if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!p.por&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
+setTimeout(autoRates,1500);

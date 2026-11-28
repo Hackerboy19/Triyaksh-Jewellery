@@ -34,13 +34,14 @@ Open `#admin` (there is an "Open admin" link in the announcement bar) for the da
 | Compare | Tick up to three pieces on any card or product page; a tray follows you and opens a side-by-side table (price, metal, purity, weights, stones, availability) that flags the lowest price |
 | Gold rates | Header popover with today's indicative rates (editable in Admin › Pricing) |
 | Share and SEO | Share a piece with the native share sheet (copy-link fallback); per-piece page title, description, Open Graph tags and `Product` JSON-LD. Sample pieces carry no price in JSON-LD |
+| Piece details | Jewellery type, gender, metal colour, sizes (ring size, chain length… — customers must pick one before adding to bag), height and width, gemstone and diamond count/shape/setting, BIS hallmark and HUID, return window, lifetime exchange, buyback, customisation and made-to-order lead time, shown as specs and assurance badges; gender and metal-colour shop filters |
 | Gifting | Optional gift note at checkout, shown on the confirmation and on the packing slip (the slip then hides amounts) |
 | Orders | Bag drawer with offer codes, checkout, order confirmation with progress tracker, account page |
 | Motion | Page veil transitions, card → product shared-element transition, image reveals, parallax, magnetic buttons, pinned horizontal lookbook, hero slider |
 
 **Admin** (`#admin`)
 
-Overview (with order-value-by-week, orders-by-status and sales-by-category charts, each with a screen-reader table) · Products (full CRUD) · Inventory · Pricing and gold rates (including bulk edits) ·
+Live preview on every edit form — the storefront as it will look with unsaved changes, desktop or phone, drawn with the shop's own templates in an isolated frame · Overview (with order-value-by-week, orders-by-status and sales-by-category charts, each with a screen-reader table) · Products (full CRUD) · Inventory · Pricing and gold rates (including bulk edits) ·
 Structure (categories, occasions, collections, price bands, navigation) · Homepage (section order and
 visibility, banners, campaigns, trust items, gallery) · Content (stores, FAQs, care guides, offers) ·
 Orders (printable packing slip) · Customers · Enquiries · Media library (upload, compression, focal-point picker) · Settings (backup and restore, plus CSV export of pieces, orders and customers).
@@ -136,6 +137,12 @@ scroll and keyboard focus. Images are replaced with local gradient fixtures duri
   each photograph shows.
 * **SEO is limited by hash routing.** Pages live at `#product-…`, so search engines see one document; the per-piece tags and JSON-LD help link previews and tools that run scripts, not full crawling. Real indexing needs server-side or path-based routes.
 * **The packing slip is not a tax invoice.** It lists items and, for non-gift orders, amounts, and says so; GST invoicing needs a proper billing system.
+* **Live gold and silver rates.** Admin › Pricing fetches international spot prices for gold, silver and
+  platinum (gold-api.com, converted with open.er-api.com; xaus.com as a fallback) and fills 24K, 22K (91.6%),
+  18K (75%), 14K (58.5%), silver 925 and platinum (95%). Indian market rates sit above international spot
+  (import duty and local premium), so set the premium % once against your bullion dealer or the IBJA rate.
+  The optional daily update runs in the browser that has it switched on; for visitors to get it, the setting
+  must be in the deployed data (or served from a backend).
 * **Admin has no login.** It is a prototype dashboard; add real authentication with a real backend.
 * **Reference, not copy.** A large Indian jewellery retailer's site was used only as a *functional and
   UX* reference for what a premium jewellery shop offers (navigation depth, filters, product-page

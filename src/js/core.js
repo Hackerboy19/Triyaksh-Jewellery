@@ -90,8 +90,9 @@ const waText=p=>`Hello Triyaksh, I'd like to ask about ${p.name} (${p.sku}) — 
 
 /* ---------- header, nav, mega, menu ---------- */
 const navHref=n=>'#shop'+(n.q?'?'+n.q:'');
+const annHtml=A=>`<span>${esc(A.text)}</span>${A.link?`<a href="${esc(A.link)}">${esc(A.cta||'Learn more')}</a>`:''}<button class="ann-x" type="button" aria-label="Dismiss announcement">${XICO}</button>`;
 function buildAnn(){const a=$('#ann'),A=DB.announce;let dis=false;try{dis=sessionStorage.getItem('tfann')===A.text}catch(e){}
-  if(!A.on||dis||!A.text){a.style.display='none';hdr.classList.remove('has-ann')}else{a.style.display='';hdr.classList.add('has-ann');a.innerHTML=`<span>${esc(A.text)}</span>${A.link?`<a href="${esc(A.link)}">${esc(A.cta||'Learn more')}</a>`:''}<button class="ann-x" type="button" aria-label="Dismiss announcement">${XICO}</button>`;
+  if(!A.on||dis||!A.text){a.style.display='none';hdr.classList.remove('has-ann')}else{a.style.display='';hdr.classList.add('has-ann');a.innerHTML=annHtml(A);
     $('.ann-x',a).onclick=()=>{try{sessionStorage.setItem('tfann',A.text)}catch(e){}a.style.display='none';hdr.classList.remove('has-ann');setHH()}}
   setHH()}
 function setHH(){const nav=innerWidth>1024?118:72,ann=$('#ann').style.display==='none'?0:($('#ann').offsetHeight||38);html.style.setProperty('--hh0',(nav+Math.max(ann,0)+4)+'px');html.style.setProperty('--hh1',nav+'px')}
@@ -102,12 +103,12 @@ function buildNav(){$('#navrow').innerHTML=DB.nav.map(n=>`<a href="${navHref(n)}
   $('#menuFoot').innerHTML=`<span>${esc(site.name)}</span><span><a href="#contact" class="ul">Book an appointment</a></span><a href="#admin" class="ul">Admin</a>`;
   const links=$$('#menuNav a'),mph=$$('#menuMedia .ph');links.forEach(l=>{const f=()=>mph.forEach((p,i)=>p.classList.toggle('on',i===+l.dataset.i));l.addEventListener('mouseenter',f);l.addEventListener('focus',f)});
   $$('a',$('#menu')).forEach(a=>a.addEventListener('click',()=>setMenu(false)))}
-function buildMega(n){const mk=(h,items)=>`<div><h4>${h}</h4><ul>${items.map((x,i)=>`<li><a href="#shop?${x[1]}" style="--i:${i}">${esc(x[0])}</a></li>`).join('')}</ul></div>`;
+function megaHtml(n){const mk=(h,items)=>`<div><h4>${h}</h4><ul>${items.map((x,i)=>`<li><a href="#shop?${x[1]}" style="--i:${i}">${esc(x[0])}</a></li>`).join('')}</ul></div>`;
   const base=n.q?n.q+'&':'';
   const cats=DB.cats.filter(c=>c.visible).map(c=>[c.name,base+'cat='+c.id]),occ=DB.occasions.filter(c=>c.visible).slice(0,5).map(o=>[o.name,(n.q&&/occ=/.test(n.q)?n.q.replace(/&?occ=[^&]*/,'')+'&':base)+'occ='+o.id]),pr=DB.bands.map(b=>[b.label,base+'price='+b.id]);
-  $('#megaIn').innerHTML=mk('Shop by category',[['All '+n.label.toLowerCase().replace('all ',''),n.q||''],...cats].map(x=>[x[0],x[1]]))+mk('Shop by occasion',occ)+mk('Shop by price',pr)+
-   `<div class="mg-tiles">${(n.imgs||[]).slice(0,2).map(t=>`<a href="#shop?${t.q||''}">${phHtml(t.img,'')}<span>${esc(t.t)}<small>Shop</small></span></a>`).join('')}</div>`;
-  $$('#megaIn ul').forEach(u=>{const f=u.querySelector('li a');});initSlots($('#megaIn'))}
+  return mk('Shop by category',[['All '+n.label.toLowerCase().replace('all ',''),n.q||''],...cats].map(x=>[x[0],x[1]]))+mk('Shop by occasion',occ)+mk('Shop by price',pr)+
+   `<div class="mg-tiles">${(n.imgs||[]).slice(0,2).map(t=>`<a href="#shop?${t.q||''}">${phHtml(t.img,'')}<span>${esc(t.t)}<small>Shop</small></span></a>`).join('')}</div>`}
+function buildMega(n){$('#megaIn').innerHTML=megaHtml(n);initSlots($('#megaIn'))}
 const mega=$('#mega');let mTimer,mCur=null;
 function openMega(id){if(innerWidth<=1024)return;const n=DB.nav.find(x=>x.id===id);if(!n)return;clearTimeout(mTimer);
   if(mCur!==id){buildMega(n);mCur=id;$$('#navrow a').forEach(a=>a.setAttribute('aria-expanded',a.dataset.nav===id))}
@@ -155,7 +156,7 @@ function counts(b){const n=S.bag.reduce((a,x)=>a+x.q,0),w=S.wish.length;
 function rowHtml(p,i,kind,r){const rm=`<button class="rm-b" data-rm="${kind}" data-id="${p.id}" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button>`;
   const mid=kind==='bag'?`<div class="qty"><button type="button" data-q="-1" data-id="${p.id}" aria-label="Decrease quantity of ${esc(p.name)}">−</button><span class="qv" aria-live="polite"><span>${r.q}</span></span><button type="button" data-q="1" data-id="${p.id}" aria-label="Increase quantity of ${esc(p.name)}">+</button></div>`
     :(p.stock>0?`<button class="btn" type="button" data-tobag="${p.id}" style="min-height:44px;padding:0 18px">Move to bag</button>`:'<span class="label">Sold out</span>');
-  return `<div class="dr-row" style="--i:${i}" data-row="${p.id}">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">${esc(specLine(p))}</span><span class="pr">${priceHtml(p)}</span>${mid}</div>${rm}</div>`}
+  return `<div class="dr-row" style="--i:${i}" data-row="${p.id}">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">${esc(specLine(p))}${r&&r.sz?' · '+esc(p.sizeLabel||'Size')+' '+esc(r.sz):''}</span><span class="pr">${priceHtml(p)}</span>${mid}</div>${rm}</div>`}
 function bagTotals(){return totals(S.bag.map(r=>({pid:r.id,q:r.q})),DB,S.offer)}
 function renderFoot(){const f=$('#drFoot'),t=bagTotals();
   if(dTab==='wish'){f.innerHTML=`<a href="#shop" class="btn" style="width:100%">Continue exploring${arrow}</a>`;return}
@@ -179,9 +180,10 @@ function toggleWish(id,btn){const on=!isWish(id);if(on)S.wish.push(id);else S.wi
   $$(`.fav[data-id="${id}"],[data-wish="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',on));
   if(btn&&on){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   counts(true);toast(on?'Saved to your pieces':'Removed from saved',on?{label:'View',fn:()=>openDrawer('wish')}:null)}
-function addBag(id,q=1,quiet){const p=pById(id);if(!p||p.stock<=0||p.por){toast(p&&p.por?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
+function addBag(id,q=1,quiet,sz){const p=pById(id);if(!p||p.stock<=0||p.por){toast(p&&p.por?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
+  if(String(p.sizes||'').trim()&&!sz){toast(`Please choose a ${(p.sizeLabel||'size').toLowerCase()} on the piece page first.`);if(curP&&curP.id===id){const z=$('#pdp .psize');z&&z.scrollIntoView({block:'center'})}return false}
   const r=S.bag.find(x=>x.id===id),have=r?r.q:0;if(have+q>p.stock){toast(`Only ${p.stock} available.`);return false}
-  r?r.q+=q:S.bag.push({id,q});save();counts(true);if(!quiet)toast('Added to your bag',{label:'View bag',fn:()=>openDrawer('bag')});return true}
+  if(r){r.q+=q;if(sz)r.sz=sz}else S.bag.push(sz?{id,q,sz}:{id,q});save();counts(true);if(!quiet)toast('Added to your bag',{label:'View bag',fn:()=>openDrawer('bag')});return true}
 function flash(b){b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('done'),2200)}
 function dropRow(row,after){row.style.height=row.offsetHeight+'px';void row.offsetHeight;row.classList.add('rm');setTimeout(()=>{row.remove();after&&after()},RM?0:800)}
 drawer.addEventListener('click',e=>{

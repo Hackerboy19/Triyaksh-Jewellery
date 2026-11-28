@@ -31,7 +31,7 @@ async def main():
         check('still three', await pg.evaluate("document.querySelectorAll('#cmpTray .ct').length") == 3)
         await pg.click('[data-cmp-open]'); await pg.wait_for_timeout(1200)
         check('compare modal open', await pg.evaluate("document.getElementById('mCompare').classList.contains('open')"))
-        check('8 attribute rows', await pg.evaluate("document.querySelectorAll('#cmpBox tbody tr').length") == 8)
+        check('9 attribute rows', await pg.evaluate("document.querySelectorAll('#cmpBox tbody tr').length") == 9)
         check('3 columns', await pg.evaluate("document.querySelectorAll('#cmpBox thead th').length") == 3)
         check('exactly one Lowest tag', await pg.evaluate("document.querySelectorAll('#cmpBox .cmp-low').length") == 1)
         await pg.screenshot(path=D + 'enh_compare.png')

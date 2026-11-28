@@ -54,7 +54,7 @@ function wireHero(){heroState&&heroState.kill();heroState=null;const hs=$('#hs')
   apply(0);barRun();heroState={kill(){tw&&tw.kill();document.removeEventListener('visibilitychange',vis)}}}
 
 /* ---------- shop ---------- */
-const MULTI=['cat','price','metal','purity','gem','occ','col','tag'];
+const MULTI=['cat','price','metal','clr','purity','gem','gen','occ','col','tag'];
 function parseQ(qs){const p=new URLSearchParams(qs||''),Q={sort:p.get('sort')||'pop',stock:p.get('stock')||'',q:p.get('q')||'',min:p.get('min')||'',max:p.get('max')||''};MULTI.forEach(k=>{Q[k]=(p.get(k)||'').split(',').map(x=>x.trim()).filter(Boolean)});return Q}
 function buildQ(Q){const p=new URLSearchParams();MULTI.forEach(k=>Q[k].length&&p.set(k,Q[k].join(',')));if(Q.stock)p.set('stock','1');if(Q.q)p.set('q',Q.q);if(Q.min)p.set('min',Q.min);if(Q.max)p.set('max',Q.max);if(Q.sort&&Q.sort!=='pop')p.set('sort',Q.sort);return p.toString().replace(/%2C/g,',').replace(/\+/g,'%20')}
 let SQ=parseQ('');let shopLimit=12;
@@ -64,6 +64,8 @@ function matches(p,Q,skip){
   if(skip!=='price'&&(Q.price.length||Q.min||Q.max)){const pr=priceOf(p);if(pr==null)return false;if(Q.price.length&&!Q.price.some(b=>inBand(pr,b)))return false;if(Q.min&&pr<+Q.min)return false;if(Q.max&&pr>+Q.max)return false}
   if(skip!=='metal'&&Q.metal.length&&!Q.metal.includes(p.metal))return false;
   if(skip!=='purity'&&Q.purity.length&&!Q.purity.includes(p.purity))return false;
+  if(skip!=='clr'&&Q.clr.length&&!Q.clr.includes(p.colour))return false;
+  if(skip!=='gen'&&Q.gen.length&&!(Q.gen.includes(p.gender)||(p.gender==='Unisex'&&Q.gen.some(g=>g==='Women'||g==='Men'))))return false;
   if(skip!=='gem'&&Q.gem.length&&!p.gems.some(g=>Q.gem.includes(g)))return false;
   if(skip!=='occ'&&Q.occ.length&&!p.occ.some(o=>Q.occ.includes(o)))return false;
   if(skip!=='col'&&Q.col.length&&!Q.col.includes(p.col))return false;
@@ -76,14 +78,17 @@ const results=Q=>{const l=live().filter(p=>matches(p,Q));const s=Q.sort;
 const facet=(g,test)=>live().filter(p=>matches(p,SQ,g)&&test(p)).length;
 function optHtml(g,val,label,n,on){return `<label class="opt${n===0&&!on?' z':''}"><input type="checkbox" data-f="${g}" value="${esc(val)}" ${on?'checked':''}><span>${esc(label)}</span><em>${n}</em></label>`}
 function filtersHtml(){const L=live(),uniq=f=>[...new Set(L.flatMap(f).filter(Boolean))];
-  const grp=(t,body,open=true)=>`<details class="fg" ${open?'open':''}><summary>${t}</summary><div class="opts">${body}</div></details>`;
+  const grp=(t,body,open=true)=>body?`<details class="fg" ${open?'open':''}><summary>${t}</summary><div class="opts">${body}</div></details>`:'';
+  const clrs=COLOURS.filter(m=>L.some(p=>p.colour===m)),gens=GENDERS.filter(m=>L.some(p=>p.gender===m));
   const metals=METALS.filter(m=>L.some(p=>p.metal===m)),purs=PURITIES.filter(m=>L.some(p=>p.purity===m)),gems=GEMS.filter(m=>L.some(p=>p.gems.includes(m)));
   return `<h2>Filter by</h2>`+
    grp('Category',DB.cats.filter(c=>c.visible).map(c=>optHtml('cat',c.id,c.name,facet('cat',p=>p.cat===c.id),SQ.cat.includes(c.id))).join(''))+
    grp('Price',DB.bands.map(b=>optHtml('price',b.id,b.label,facet('price',p=>{const x=priceOf(p);return x!=null&&inBand(x,b.id)}),SQ.price.includes(b.id))).join('')+`<div class="prr"><div><label for="pMin">Min ₹</label><input id="pMin" inputmode="numeric" value="${esc(SQ.min)}" placeholder="0"></div><div><label for="pMax">Max ₹</label><input id="pMax" inputmode="numeric" value="${esc(SQ.max)}" placeholder="Any"></div><button type="button" data-prr>Go</button></div>`)+
    grp('Metal',metals.map(m=>optHtml('metal',m,m,facet('metal',p=>p.metal===m),SQ.metal.includes(m))).join(''))+
+   grp('Metal colour',clrs.map(m=>optHtml('clr',m,m,facet('clr',p=>p.colour===m),SQ.clr.includes(m))).join(''))+
    grp('Purity',purs.map(m=>optHtml('purity',m,m+(HALL[m]?` (${HALL[m]})`:''),facet('purity',p=>p.purity===m),SQ.purity.includes(m))).join(''),false)+
    grp('Gemstone',gems.map(m=>optHtml('gem',m,m,facet('gem',p=>p.gems.includes(m)),SQ.gem.includes(m))).join(''))+
+   grp('Gender',gens.map(m=>optHtml('gen',m,m,facet('gen',p=>p.gender===m),SQ.gen.includes(m))).join(''),false)+
    grp('Occasion',DB.occasions.filter(o=>o.visible).map(o=>optHtml('occ',o.id,o.name,facet('occ',p=>p.occ.includes(o.id)),SQ.occ.includes(o.id))).join(''),false)+
    grp('Collection',DB.collections.filter(c=>c.visible).map(c=>optHtml('col',c.id,c.name,facet('col',p=>p.col===c.id),SQ.col.includes(c.id))).join(''),false)+
    grp('Availability',`<label class="opt"><input type="checkbox" data-f="stock" value="1" ${SQ.stock?'checked':''}><span>In stock only</span><em>${facet('stock',p=>p.stock>0)}</em></label>`)}
@@ -129,37 +134,45 @@ function shopEvents(){
   $('#fOpen').addEventListener('click',()=>{$('#fBody').innerHTML=filtersHtml();openOv($('#fDrawer'))})}
 
 /* ---------- product page ---------- */
-let curP=null,gi=0,pqty=1;
+let curP=null,gi=0,pqty=1,psz='';
+const sizeList=p=>String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);
+const dimTxt=p=>p.height||p.width?[p.height&&p.height+' mm high',p.width&&p.width+' mm wide'].filter(Boolean).join(' × '):p.dims;
+function assureHtml(p){const b=[];if(p.bis)b.push(['BIS hallmarked',p.huid?'HUID '+p.huid:'Purity certified by BIS']);if(p.cert&&!/to be confirmed/i.test(p.cert))b.push(['Certified',p.cert]);if(+p.returnDays>0)b.push([p.returnDays+'-day returns','Return in original condition']);if(p.exchange)b.push(['Lifetime exchange','Exchange at the current gold value']);if(p.buyback)b.push(['Buyback','Sell it back to Triyaksh']);if(p.custom)b.push(['Can be customised','Ask about stones, size or metal']);if(p.mto)b.push(['Made to order',p.mto]);
+  return b.length?`<ul class="assure" aria-label="Assurances">${b.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ul>`:''}
+function sizeHtml(p,sel){const L=sizeList(p);if(!L.length)return '';return `<div class="psize" role="group" aria-label="${esc(p.sizeLabel||'Size')}"><span class="label">${esc(p.sizeLabel||'Size')}${sel?': <b>'+esc(sel)+'</b>':' — choose one'}</span><div class="sz">${L.map(x=>`<button type="button" class="chip" data-size="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join('')}</div></div>`}
 function breakupHtml(p){const c=calc(p);if(!c)return '';
   const row=(a,b,s)=>`<tr><td>${a}${s?`<small>${s}</small>`:''}</td><td>${b}</td></tr>`;
   if(c.fixed)return `<table>${row('Listed price (inclusive of GST)',inr(c.mrp))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table>`;
   return `<table>${row('Metal value',inr(c.metal),`${p.net} g × ${inr(c.rate)}/g (${esc(p.purity||p.metal)})`)}${row(`Making charges (${p.making}%)`,inr(c.making),'On metal value')}${row('Stone & diamond value',inr(c.stone))}${row('Subtotal',inr(c.sub))}${row(`GST (${DB.site.gst}%)`,inr(c.gst))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table><p class="fnote">Gold rate as set on ${esc(DB.rates.updated)}. ${esc(DB.rates.note)}</p>${p.sample?'<p class="smp">Sample figures — weights, making and stone value are placeholders until set in Admin › Pieces.</p>':''}`}
 const tbc=v=>v&&!/to be confirmed/i.test(v)?esc(v):'<span class="tbc">To be confirmed</span>';
 function specHtml(p){const dd=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'',tc=(a,v)=>`<dt>${a}</dt><dd class="${v&&!/to be confirmed/i.test(v)?'':'tbc'}">${v&&!/to be confirmed/i.test(v)?esc(v):'To be confirmed'}</dd>`;
-  const dm=p.diamond;return `<span class="spec-h">Piece</span><dl class="spec">${dd('Product code',esc(p.sku))}${dd('Category',esc(catName(p.cat)))}${dd('Collection',esc(colName(p.col)))}${dd('Occasion',esc(p.occ.map(occName).join(', ')))}${tc('Dimensions',p.dims)}</dl>
-${p.metal?`<span class="spec-h">Metal & purity</span><dl class="spec">${dd('Metal',esc(p.metal))}${dd('Purity',esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]+' hallmark standard':''))}${dd('Gross weight',p.gross?p.gross+' g':'')}${dd('Net metal weight',p.net?p.net+' g':'')}</dl>`:''}
-<span class="spec-h">Stones</span><dl class="spec">${dd('Stones',esc(p.gems.join(', ')))}${dd('Description',esc(p.stoneNote))}${dm?tc('Diamond weight',dm.ct)+tc('Clarity',dm.clarity)+tc('Colour',dm.colour):''}${tc('Certification',p.cert)}</dl>`}
-function renderPDP(id){const p=pById(id);const box=$('#pdp');
-  if(!p||(p.status!=='live'&&!adminPreview)){curP=null;document.title='Piece not found — Triyaksh Fine Jewellery';box.innerHTML=`<div style="grid-column:1/-1;padding:40px 0"><h1 class="d2">Piece not <em>found</em></h1><p class="lede" style="margin:16px 0 24px">This piece is no longer in the catalogue.</p><a class="btn" href="#shop">Back to the shop${arrow}</a></div>`;$('#pdBands').innerHTML='';return}
-  curP=p;gi=0;pqty=1;S.recent=[p.id,...(S.recent||[]).filter(x=>x!==p.id)].slice(0,8);save();
-  const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2?['low',`Only ${p.stock} left`]:['','In stock'];
-  const offers=DB.offers.filter(o=>o.active);
-  box.innerHTML=`<div class="pleft"><div class="gal"><div class="thumbs" id="thumbs" role="tablist" aria-label="Product images">${p.imgs.map((im,i)=>`<button class="thumb" role="tab" aria-current="${i===0}" aria-label="Image ${i+1}: ${esc(im.alt||'')}" data-g="${i}">${phHtml(im,'')}</button>`).join('')}</div>
+  const dm=p.diamond,sz=sizeList(p);return `<span class="spec-h">Piece</span><dl class="spec">${dd('Product code',esc(p.sku))}${dd('Jewellery type',esc(p.type))}${dd('Category',esc(catName(p.cat)))}${dd('Collection',esc(colName(p.col)))}${dd('Gender',esc(p.gender))}${dd('Occasion',esc(p.occ.map(occName).join(', ')))}${sz.length?dd(esc(p.sizeLabel||'Sizes'),esc(sz.join(', '))):''}${tc('Dimensions',dimTxt(p))}</dl>
+${p.metal||p.colour?`<span class="spec-h">Metal & purity</span><dl class="spec">${dd('Metal',esc(p.metal))}${dd('Metal colour',esc(p.colour))}${dd('Purity',p.purity?esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]+' hallmark standard':''):'')}${dd('Gross weight',p.gross?p.gross+' g':'')}${dd('Net metal weight',p.net?p.net+' g':'')}${p.metal?dd('BIS hallmark',p.bis?'Yes'+(p.huid?' · HUID '+esc(p.huid):''):''):''}</dl>`:''}
+<span class="spec-h">Stones</span><dl class="spec">${dd('Stones',esc(p.gems.join(', ')))}${dd('Description',esc(p.stoneNote))}${dd('Gemstone count',esc(p.gemCount))}${dd('Gemstone weight',p.gemWt?esc(p.gemWt)+' ct':'')}${dd('Gemstone shape',esc(p.gemShape))}${dm?tc('Diamond weight',dm.ct)+dd('Diamond count',esc(dm.count))+dd('Diamond shape',esc(dm.shape))+tc('Clarity',dm.clarity)+tc('Colour',dm.colour)+dd('Setting',esc(dm.setting)):''}${tc('Certification',p.cert)}</dl>`}
+/* product page markup, shared by the shop and the admin live preview */
+function pdpHtml(p){const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2?['low',`Only ${p.stock} left`]:['','In stock'];const offers=DB.offers.filter(o=>o.active);
+  return `<div class="pleft"><div class="gal"><div class="thumbs" id="thumbs" role="tablist" aria-label="Product images">${p.imgs.map((im,i)=>`<button class="thumb" role="tab" aria-current="${i===0}" aria-label="Image ${i+1}: ${esc(im.alt||'')}" data-g="${i}">${phHtml(im,'')}</button>`).join('')}</div>
 <div class="stage" id="stage" tabindex="0" aria-label="Product image. Hover to magnify, click or press Enter to zoom; arrow keys change image."><span class="stage-hint">Hover to magnify · click to zoom</span><div class="lens" id="lens" aria-hidden="true"><div class="lens-in" id="lensIn"></div></div>${p.imgs.map((im,i)=>phHtml(im,i===0?'on':'')).join('')}</div></div>
 <div class="more">${p.imgs.slice(1,3).map((im,i)=>phHtml(im,i?'s':'',' data-mask data-par')).join('')}</div><p class="pgal-note">${esc(DB.site.imageNote)}</p></div>
 <div class="pinfo"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><a href="#shop" class="ul">Jewellery</a><span>/</span><a href="#shop?cat=${p.cat}" class="ul">${esc(catName(p.cat))}</a></div>
 <p class="label">${esc(colName(p.col)||catName(p.cat))}${p.sample?'<span class="sample-pill">Sample</span>':''}</p><h1>${esc(p.name)}</h1><p class="psub">${esc(p.sub)}</p>
 <div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}`:'<b>Price on request</b>'}</div><p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>
 <p class="pdesc">${esc(p.desc)}</p>
-<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
+${sizeHtml(p,'')}<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
 ${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
 <div class="acts2">${p.por?'':`<button class="btn" type="button" id="buyBtn" ${p.stock<=0?'disabled':''}>Buy now${arrow}</button>`}${p.por?'':`<a class="btn wa" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">WhatsApp enquiry${arrow}</a>`}<button class="btn" type="button" data-appt="${p.id}">Book a viewing${arrow}</button><button class="btn" id="pWish" type="button" data-wish="${p.id}" aria-pressed="${isWish(p.id)}"><span>${isWish(p.id)?'Saved':'Save to wishlist'}</span></button><button class="btn" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}"><span class="cl">${isCmp(p.id)?'In compare':'Compare'}</span></button><button class="btn" type="button" data-share="${p.id}"><span>Share</span></button></div></div>
-<div class="pinchk"><label class="label" for="pinIn" style="display:block;margin-bottom:6px">Delivery availability</label><div class="row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"><button type="button" id="pinBtn">Check</button></div><p class="pinres" id="pinRes" role="status"></p></div>
+${assureHtml(p)}<div class="pinchk"><label class="label" for="pinIn" style="display:block;margin-bottom:6px">Delivery availability</label><div class="row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"><button type="button" id="pinBtn">Check</button></div><p class="pinres" id="pinRes" role="status"></p></div>
 ${c?`<button class="pbk-b" id="pbkB" aria-expanded="false" type="button">Price breakup<span class="pm"></span></button><div class="pbk" id="pbk"><div>${breakupHtml(p)}</div></div>`:''}
 ${offers.length?`<div class="offers" aria-label="Offers">${offers.map(o=>`<div><code>${esc(o.code)}</code><span>${esc(o.label)}</span></div>`).join('')}</div>`:''}
 <div class="acc" id="acc" style="margin-top:18px"><div class="acc-i"><button class="acc-b" aria-expanded="true">Product details<span class="pm"></span></button><div class="acc-p on"><div><div class="in">${specHtml(p)}</div></div></div></div>
 <div class="acc-i"><button class="acc-b" aria-expanded="false">Care<span class="pm"></span></button><div class="acc-p"><div><div class="in">${p.care?`<p>${esc(p.care)}</p>`:''}<p style="margin:0">General guidance for gold, diamonds and coloured stones is in the <a href="#help?tab=care" class="ul rest">care guides</a>.</p></div></div></div></div>
-<div class="acc-i"><button class="acc-b" aria-expanded="false">Delivery &amp; returns<span class="pm"></span></button><div class="acc-p"><div><div class="in"><p>${esc(DB.delivery.def.note)} · ${esc(DB.delivery.def.days)}.</p><p style="margin:0">${esc(DB.site.shipNote)} See <a href="#help?tab=shipping" class="ul rest">shipping &amp; returns</a>.</p></div></div></div></div></div></div>`;
+<div class="acc-i"><button class="acc-b" aria-expanded="false">Delivery &amp; returns<span class="pm"></span></button><div class="acc-p"><div><div class="in"><p>${esc(DB.delivery.def.note)} · ${esc(DB.delivery.def.days)}.</p><p style="margin:0">${esc(DB.site.shipNote)} See <a href="#help?tab=shipping" class="ul rest">shipping &amp; returns</a>.</p></div></div></div></div></div></div>`}
+function renderPDP(id){const p=pById(id);const box=$('#pdp');
+  if(!p||(p.status!=='live'&&!adminPreview)){curP=null;document.title='Piece not found — Triyaksh Fine Jewellery';box.innerHTML=`<div style="grid-column:1/-1;padding:40px 0"><h1 class="d2">Piece not <em>found</em></h1><p class="lede" style="margin:16px 0 24px">This piece is no longer in the catalogue.</p><a class="btn" href="#shop">Back to the shop${arrow}</a></div>`;$('#pdBands').innerHTML='';return}
+  curP=p;gi=0;pqty=1;psz='';S.recent=[p.id,...(S.recent||[]).filter(x=>x!==p.id)].slice(0,8);save();
+  const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2?['low',`Only ${p.stock} left`]:['','In stock'];
+  const offers=DB.offers.filter(o=>o.active);
+  box.innerHTML=pdpHtml(p);
   const sb=$('#stickyBuy');if(sb)sb.remove();
   document.body.insertAdjacentHTML('beforeend',`<div class="sticky-buy" id="stickyBuy"><div><b>${c?inr(c.total):'On request'}</b></div>${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire</a>`:`<button class="btn solid" type="button" id="stkAdd" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</div>`);
   prep(box);
@@ -180,8 +193,9 @@ function pdpEvents(){const box=$('#pdp');
   box.addEventListener('click',e=>{
     const th=e.target.closest('.thumb');if(th){setG(+th.dataset.g);return}
     const qd=e.target.closest('#pQ button');if(qd){const d=+qd.dataset.d,n=Math.max(1,Math.min(Math.min(9,curP.stock||1),pqty+d));if(n===pqty)return;roll($('#pQ .qv'),n,d>0?1:-1);pqty=n;return}
-    if(e.target.closest('#addBtn')){if(addBag(curP.id,pqty))flash($('#addBtn'));return}
-    if(e.target.closest('#buyBtn')){if(addBag(curP.id,pqty,true))location.hash='#checkout';return}
+    const szb=e.target.closest('[data-size]');if(szb){psz=szb.dataset.size;const w=szb.closest('.psize');w.outerHTML=sizeHtml(curP,psz);$$('#pdp [data-wa]').forEach(a=>a.href=waLink(waText(curP)+' — '+(curP.sizeLabel||'size')+' '+psz));return}
+    if(e.target.closest('#addBtn')){if(addBag(curP.id,pqty,false,psz))flash($('#addBtn'));return}
+    if(e.target.closest('#buyBtn')){if(addBag(curP.id,pqty,true,psz))location.hash='#checkout';return}
     if(e.target.closest('#pinBtn')){const r=checkPin($('#pinIn').value),el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok');if(!r.bad)try{localStorage.setItem('tfpin',$('#pinIn').value.trim())}catch(x){};return}
     const pb=e.target.closest('#pbkB');if(pb){const o=pb.getAttribute('aria-expanded')!=='true';pb.setAttribute('aria-expanded',o);$('#pbk').classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),700);return}
     const ab=e.target.closest('.acc-b');if(ab){const o=ab.getAttribute('aria-expanded')!=='true';ab.setAttribute('aria-expanded',o);ab.nextElementSibling.classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),750);return}

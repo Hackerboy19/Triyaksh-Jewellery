@@ -33,6 +33,14 @@ async def route(r):
     if 'ScrollTrigger' in u and ST: await r.fulfill(body=ST, content_type='application/javascript')
     elif 'gsap.min' in u and GS: await r.fulfill(body=GS, content_type='application/javascript')
     elif 'googleapis' in u or 'gstatic' in u: await r.abort()
+    # live metal rates: fixed test answers (gold-api.com spot in US$/oz, open.er-api.com USD→INR)
+    elif 'api.gold-api.com/price/' in u:
+        sym = u.rsplit('/', 1)[-1][:3]
+        px = {'XAU': 3650.0, 'XAG': 43.23, 'XPT': 1316.2}.get(sym, 0)
+        await r.fulfill(json={'currency': 'USD', 'price': px, 'symbol': sym, 'updatedAt': '2026-11-28T17:27:56Z'}, headers={'access-control-allow-origin': '*'})
+    elif 'open.er-api.com' in u:
+        await r.fulfill(json={'result': 'success', 'rates': {'USD': 1, 'INR': 92.976116}}, headers={'access-control-allow-origin': '*'})
+    elif 'xaus.com' in u: await r.abort()
     elif 'triyaksh-luxury-concept' in u or 'cdn.shopify.com' in u or 'triyakshjewelry.com/cdn' in u:
         # real photos are swapped for local gradient fixtures so tests need no network
         n = u.split('?')[0].split('/')[-1].split('.')[0]

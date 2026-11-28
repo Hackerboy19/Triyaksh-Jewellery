@@ -1356,6 +1356,49 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 .kpi .n{font-size:clamp(28px,2.9vw,54px);white-space:nowrap}
 @media(max-width:560px){.kpi .n{font-size:clamp(24px,7.5vw,34px)}}
 
+/* ---------- admin live preview ---------- */
+#eDrawer .ed-pv{display:none}
+#eDrawer.pv-on{width:min(1360px,100vw);display:grid;grid-template-columns:minmax(380px,.9fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr) auto}
+#eDrawer.pv-on .dr-head{grid-column:1/-1}
+#eDrawer.pv-on .dr-body{grid-column:1;grid-row:2;min-height:0}
+#eDrawer.pv-on .dr-foot{grid-column:1;grid-row:3}
+#eDrawer.pv-on .ed-pv{display:block;grid-column:2;grid-row:2/4;min-height:0;overflow:auto;border-left:1px solid var(--line);background:#EEE8DE;padding:18px 20px 24px}
+@media(max-width:1100px){
+  #eDrawer.pv-on{width:min(720px,100vw);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+  #eDrawer.pv-on .ed-pv{grid-column:1;grid-row:2;border-left:0;border-bottom:1px solid var(--line);max-height:44vh;padding:12px 16px}
+  #eDrawer.pv-on .dr-body{grid-row:3}#eDrawer.pv-on .dr-foot{grid-row:4}}
+.lpv{display:flex;flex-direction:column;gap:12px;min-width:0}
+.lpv-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.lpv-t{font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--char);display:inline-flex;align-items:center;gap:8px}
+.lpv-t::before{content:"";width:7px;height:7px;border-radius:50%;background:#3F8F5A;box-shadow:0 0 0 3px rgba(63,143,90,.18)}
+.lpv-note{flex:1 1 160px;font-size:12.5px;line-height:1.4;color:var(--mute);min-width:0}
+.lpv-note.warn{color:#8A4B12}
+.lpv-dev{display:inline-flex;border:1px solid var(--char)}
+.lpv-dev button{font:500 12px var(--sans);padding:0 12px;min-height:32px;color:var(--char)}
+.lpv-dev button[aria-pressed=true]{background:var(--char);color:var(--ivory)}
+.lpv-open,.lpv-tg{font:500 12.5px var(--sans);color:var(--char);text-decoration:underline;text-underline-offset:3px;padding:6px 2px;min-height:32px;display:inline-flex;align-items:center}
+.lpv-stage{position:relative;overflow:hidden;background:var(--ivory);border:1px solid var(--line);box-shadow:0 12px 32px rgba(41,39,37,.10);min-height:80px}
+.lpv-stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:var(--ivory);pointer-events:none}
+.lpv.mob .lpv-stage{margin:0 auto;border:6px solid #1f1d1b;border-radius:22px}
+.lpv.min .lpv-stage{display:none}
+.lpv-split{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr);gap:32px;align-items:start}
+.lpv-split>.lpv-side{position:sticky;top:12px;background:#EEE8DE;padding:16px;border:1px solid var(--line)}
+@media(max-width:1180px){.lpv-split{grid-template-columns:minmax(0,1fr)}.lpv-split>.lpv-side{position:static;order:-1}}
+@media(prefers-reduced-motion:reduce){.lpv *{transition:none}}
+
+/* ---------- piece details: sizes and assurances ---------- */
+.psize{margin:22px 0 6px}
+.psize .label{display:block;margin-bottom:10px}
+.psize .label b{color:var(--char)}
+.psize .sz{display:flex;flex-wrap:wrap;gap:8px}
+.psize .chip{min-width:48px;min-height:44px;justify-content:center}
+.psize .chip[aria-pressed=true]{background:var(--char);color:var(--ivory);border-color:var(--char)}
+.assure{list-style:none;margin:22px 0 4px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.assure li{background:var(--ivory);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.assure b{font:600 13px/1.3 var(--sans);color:var(--char)}
+.assure span{font-size:12.5px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
+.live-r{border:1px solid var(--line);background:#F1ECE3;padding:16px 18px;margin:0 0 22px}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1650,6 +1693,7 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
   <div class="dr-head"><h2 id="edT">Edit</h2><button class="rnd" data-close aria-label="Close" style="width:44px;height:44px"><svg viewBox="0 0 12 12" style="width:12px"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" fill="none"/></svg></button></div>
   <div class="dr-body" id="edBody"></div>
   <div class="dr-foot" id="edFoot" style="grid-template-columns:1fr auto;align-items:center"></div>
+  <div class="ed-pv" id="edPv" aria-label="Live preview"></div>
 </aside>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -1671,6 +1715,9 @@ const METALS=['Yellow Gold','White Gold','Rose Gold','Platinum','Silver'];
 const PURITIES=['24K','22K','18K','14K','925'];
 const HALL={'24K':'999','22K':'916','18K':'750','14K':'585','925':'925'};
 const GEMS=['Diamond','Emerald','Ruby','Tanzanite','Sapphire','Pearl','Other'];
+const GENDERS=['Women','Men','Kids','Unisex'];
+const COLOURS=['Yellow','White','Rose','Two-tone','Tri-tone'];
+const SIZE_LABELS=['Ring size','Bangle size','Chain length','Bracelet length'];
 const ORDER_FLOW=['pending','confirmed','crafting','dispatched','delivered'];
 const ORDER_LBL={pending:'Received',confirmed:'Confirmed',crafting:'Being prepared',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'};
 
@@ -1710,102 +1757,102 @@ function seedDB(){
     {id:'violet',name:'Violet & Blue',blurb:'Violet-blue and blue stones in halo settings.',img:im('R02',52,45,1),wide:im('hvr',50,50,1),visible:true},
     {id:'gold',name:'Timeless Gold',blurb:'Sculptural gold — leaves, ribbons, flowers and pebbles.',img:im('E02',29,50,1.45),wide:im('N03',46,55,1),visible:true}],
   products:[
-    {id:"emerald-radiance-solitaire-ring",sku:'TF-RG-001',name:"Emerald Radiance Solitaire Ring",sub:"Rectangular green stone on a white-metal band",cat:'rings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
+    {id:"emerald-radiance-solitaire-ring",type:"Solitaire ring",colour:'White',sku:'TF-RG-001',name:"Emerald Radiance Solitaire Ring",sub:"Rectangular green stone on a white-metal band",cat:'rings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:20,created:'2026-11-27',
       desc:"A single rectangular green stone held high on a slim white-metal band, with a line of small white stones running along the shoulders.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular emerald, stone-set band",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-radiance-solitaire-ring',
       imgs:[im('R01',55,42,1),im('R01',55,42,1.9,"Close detail of the stone and setting"),im('R01',50,50,1,undefined,'contain')]},
-    {id:"violet-gemstone-halo-ring",sku:'TF-RG-002',name:"Violet Gemstone Halo Ring",sub:"Oval violet-blue stone in a halo, split band",cat:'rings',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["wedding", "anniversary"],
+    {id:"violet-gemstone-halo-ring",type:"Halo ring",colour:'White',sku:'TF-RG-002',name:"Violet Gemstone Halo Ring",sub:"Oval violet-blue stone in a halo, split band",cat:'rings',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["wedding", "anniversary"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:19,created:'2026-11-20',
       desc:"An oval violet-blue centre stone ringed by a halo of small white stones, carried on a split, stone-set band.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Oval violet-blue stone, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-gemstone-halo-ring',
       imgs:[im('R02',52,45,1),im('R02',52,45,1.9,"Close detail of the stone and setting"),im('R02',50,50,1,undefined,'contain')]},
-    {id:"pink-gemstone-trio-ring",sku:'TF-RG-003',name:"Pink Gemstone Trio Ring",sub:"Three pink stones in gold bezels",cat:'rings',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
+    {id:"pink-gemstone-trio-ring",type:"Three-stone ring",colour:'Yellow',sku:'TF-RG-003',name:"Pink Gemstone Trio Ring",sub:"Three pink stones in gold bezels",cat:'rings',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:18,created:'2026-11-24',
       desc:"Three soft pink stones, each in its own round gold bezel, sit side by side on a slender gold band.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Three pink stones in gold bezels",por:true,sample:false,src:'https://triyakshjewelry.com/products/pink-gemstone-trio-ring',
       imgs:[im('R03',50,52,1),im('R03',50,52,1.9,"Close detail of the stone and setting"),im('R03',50,50,1,undefined,'contain')]},
-    {id:"golden-eye-diamond-ring",sku:'TF-RG-004',name:"Golden Eye Diamond Ring",sub:"Eye-shaped gold frame with stone accents",cat:'rings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["festive", "gifting"],
+    {id:"golden-eye-diamond-ring",type:"Statement ring",colour:'Yellow',sku:'TF-RG-004',name:"Golden Eye Diamond Ring",sub:"Eye-shaped gold frame with stone accents",cat:'rings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["festive", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:17,created:'2026-11-12',
       desc:"A statement ring: an eye-shaped gold frame lined with small white stones around a round centre detail.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Eye-shaped frame, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-eye-diamond-ring',
       imgs:[im('R04',50,50,1),im('R04',50,50,1.9,"Close detail of the stone and setting"),im('R04',50,50,1,undefined,'contain')]},
-    {id:"emerald-cascade-pendant-necklace",sku:'TF-NK-001',name:"Emerald Cascade Pendant Necklace",sub:"Gold openwork oval with cascading green stones",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["festive", "wedding"],
+    {id:"emerald-cascade-pendant-necklace",type:"Pendant necklace",colour:'Yellow',sku:'TF-NK-001',name:"Emerald Cascade Pendant Necklace",sub:"Gold openwork oval with cascading green stones",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["festive", "wedding"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending"],sales:16,created:'2026-11-26',
       desc:"An oval gold openwork pendant with a cascade of small green stones falling through its centre, on a fine gold chain.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Cascading emeralds in gold openwork",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-cascade-pendant-necklace',
       imgs:[im('P01',50,55,1),im('P01',50,55,1.9,"Close detail of the stone and setting"),im('P01',50,50,1,undefined,'contain')]},
-    {id:"emerald-teardrop-halo-necklace",sku:'TF-NK-002',name:"Emerald Teardrop Halo Necklace",sub:"Pear-shaped green stone in a halo",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
+    {id:"emerald-teardrop-halo-necklace",type:"Pendant necklace",colour:'White',sku:'TF-NK-002',name:"Emerald Teardrop Halo Necklace",sub:"Pear-shaped green stone in a halo",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["anniversary", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:15,created:'2026-11-25',
       desc:"A pear-shaped green stone framed by a halo of small white stones, hanging from a fine white-metal chain.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped emerald, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-teardrop-halo-necklace',
       imgs:[im('N05',50,62,1),im('N05',50,62,1.9,"Close detail of the stone and setting"),im('N05',50,50,1,undefined,'contain')]},
-    {id:"emerald-solitaire-pendant-necklace",sku:'TF-NK-003',name:"Emerald Solitaire Pendant Necklace",sub:"Small rectangular green stone on a fine chain",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald"],occ:["everyday", "gifting"],
+    {id:"emerald-solitaire-pendant-necklace",type:"Solitaire pendant necklace",colour:'White',sku:'TF-NK-003',name:"Emerald Solitaire Pendant Necklace",sub:"Small rectangular green stone on a fine chain",cat:'necklaces',col:'emerald',metal:'',purity:'',gems:["Emerald"],occ:["everyday", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:14,created:'2026-11-15',
       desc:"A minimal pendant: one small rectangular green stone on a fine white-metal chain, for every day.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular emerald solitaire",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-solitaire-pendant-necklace',
       imgs:[im('N04',50,66,1),im('N04',50,66,1.9,"Close detail of the stone and setting"),im('N04',50,50,1,undefined,'contain')]},
-    {id:"golden-ginkgo-sculptural-necklace",sku:'TF-NK-004',name:"Golden Ginkgo Sculptural Necklace",sub:"Fan-shaped gold leaf with a small drop",cat:'necklaces',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "festive"],
+    {id:"golden-ginkgo-sculptural-necklace",type:"Pendant necklace",colour:'Yellow',sku:'TF-NK-004',name:"Golden Ginkgo Sculptural Necklace",sub:"Fan-shaped gold leaf with a small drop",cat:'necklaces',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "festive"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:13,created:'2026-11-22',
       desc:"A fan-shaped gold leaf, touched with small sparkling stones, with a slim drop hanging beneath it.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold leaf pendant, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-ginkgo-sculptural-necklace',
       imgs:[im('N03',46,55,1),im('N03',46,55,1.9,"Close detail of the stone and setting"),im('N03',50,50,1,undefined,'contain')]},
-    {id:"violet-aura-pendant-necklace",sku:'TF-NK-005',name:"Violet Aura Pendant Necklace",sub:"Oval violet-blue stone in a floral halo",cat:'necklaces',col:'violet',metal:'',purity:'',gems:["Other", "Diamond"],occ:["anniversary", "gifting"],
+    {id:"violet-aura-pendant-necklace",type:"Pendant necklace",colour:'White',sku:'TF-NK-005',name:"Violet Aura Pendant Necklace",sub:"Oval violet-blue stone in a floral halo",cat:'necklaces',col:'violet',metal:'',purity:'',gems:["Other", "Diamond"],occ:["anniversary", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:12,created:'2026-11-10',
       desc:"An oval violet-blue stone inside a floral halo of small white stones, on a fine white-metal chain.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Oval violet-blue stone, floral halo",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-aura-pendant-necklace',
       imgs:[im('N02',50,62,1),im('N02',50,62,1.9,"Close detail of the stone and setting"),im('N02',50,50,1,undefined,'contain')]},
-    {id:"ruby-radiance-necklace",sku:'TF-NK-006',name:"Ruby Radiance Necklace",sub:"Rectangular red stones on a gold chain",cat:'necklaces',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
+    {id:"ruby-radiance-necklace",type:"Statement necklace",colour:'Yellow',sku:'TF-NK-006',name:"Ruby Radiance Necklace",sub:"Rectangular red stones on a gold chain",cat:'necklaces',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:11,created:'2026-11-23',
       desc:"Rectangular red stones hang from flowing gold branches along the front of a warm gold chain — a piece for weddings and celebrations.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular rubies on gold branches",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-radiance-necklace',
       imgs:[im('N01',50,56,1),im('N01',50,56,1.9,"Close detail of the stone and setting"),im('N01',50,50,1,undefined,'contain')]},
-    {id:"ruby-bloom-geometric-pendant",sku:'TF-PD-001',name:"Ruby Bloom Geometric Pendant",sub:"Gold diamond-shaped frame with red stone clusters",cat:'pendants',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["festive", "wedding"],
+    {id:"ruby-bloom-geometric-pendant",type:"Pendant",colour:'Yellow',sku:'TF-PD-001',name:"Ruby Bloom Geometric Pendant",sub:"Gold diamond-shaped frame with red stone clusters",cat:'pendants',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["festive", "wedding"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:10,created:'2026-11-21',
       desc:"An open, diamond-shaped gold frame set with clusters of red stones and small floral details.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Ruby clusters in a geometric frame",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-bloom-geometric-pendant',
       imgs:[im('P02',50,50,1),im('P02',50,50,1.9,"Close detail of the stone and setting"),im('P02',50,50,1,undefined,'contain')]},
-    {id:"sapphire-blue-halo-pendant",sku:'TF-PD-002',name:"Sapphire Blue Halo Pendant",sub:"Rectangular blue stone in a halo",cat:'pendants',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["anniversary", "gifting"],
+    {id:"sapphire-blue-halo-pendant",type:"Halo pendant",colour:'White',sku:'TF-PD-002',name:"Sapphire Blue Halo Pendant",sub:"Rectangular blue stone in a halo",cat:'pendants',col:'violet',metal:'',purity:'',gems:["Sapphire", "Diamond"],occ:["anniversary", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:9,created:'2026-11-14',
       desc:"A rectangular blue stone framed by a halo of small white stones, in a white-metal setting on a fine chain.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Rectangular blue stone, halo setting",por:true,sample:false,src:'https://triyakshjewelry.com/products/sapphire-blue-halo-pendant',
       imgs:[im('P03',48,70,1),im('P03',48,70,1.9,"Close detail of the stone and setting"),im('P03',50,50,1,undefined,'contain')]},
-    {id:"golden-bloom-floral-pendant",sku:'TF-PD-003',name:"Golden Bloom Floral Pendant",sub:"Elongated gold openwork flower",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
+    {id:"golden-bloom-floral-pendant",type:"Pendant",colour:'Yellow',sku:'TF-PD-003',name:"Golden Bloom Floral Pendant",sub:"Elongated gold openwork flower",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:[],sales:8,created:'2026-11-11',
       desc:"An elongated openwork flower in gold, with small sparkling accents, on a fine gold chain.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold openwork flower, stone accents",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-bloom-floral-pendant',
       imgs:[im('P04',52,56,1),im('P04',52,56,1.9,"Close detail of the stone and setting"),im('P04',50,50,1,undefined,'contain')]},
-    {id:"golden-pebble-pendant",sku:'TF-PD-004',name:"Golden Pebble Pendant",sub:"Pear-shaped stone in a small gold setting",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
+    {id:"golden-pebble-pendant",type:"Pendant",colour:'Yellow',sku:'TF-PD-004',name:"Golden Pebble Pendant",sub:"Pear-shaped stone in a small gold setting",cat:'pendants',col:'gold',metal:'',purity:'',gems:["Other"],occ:["everyday", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:7,created:'2026-11-19',
       desc:"A small, softly shaped pendant: a pear-shaped stone held in a simple gold setting.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped stone in gold",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-pebble-pendant',
       imgs:[im('P05',50,50,1),im('P05',50,50,1.9,"Close detail of the stone and setting"),im('P05',50,50,1,undefined,'contain')]},
-    {id:"emerald-garden-chandelier-earrings",sku:'TF-ER-001',name:"Emerald Garden Chandelier Earrings",sub:"Gold chandeliers with green stone clusters",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "festive"],
+    {id:"emerald-garden-chandelier-earrings",type:"Chandelier earrings",colour:'Yellow',sku:'TF-ER-001',name:"Emerald Garden Chandelier Earrings",sub:"Gold chandeliers with green stone clusters",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "festive"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "bridal"],sales:6,created:'2026-11-26',
       desc:"Gold floral chandeliers set with clusters of green stones and teardrop details, made for an occasion.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Emerald clusters in gold chandeliers",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-garden-chandelier-earrings',
       imgs:[im('E05',28,50,1.6),im('E05',50,50,1,undefined,'contain'),im('E05',33,52,1.9,"Close detail of the stone and setting")]},
-    {id:"ruby-radiance-statement-earrings",sku:'TF-ER-002',name:"Ruby Radiance Statement Earrings",sub:"Gold fans set with red stones",cat:'earrings',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
+    {id:"ruby-radiance-statement-earrings",type:"Statement earrings",colour:'Yellow',sku:'TF-ER-002',name:"Ruby Radiance Statement Earrings",sub:"Gold fans set with red stones",cat:'earrings',col:'ruby',metal:'',purity:'',gems:["Ruby", "Diamond"],occ:["wedding", "festive"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["bridal"],sales:5,created:'2026-11-18',
       desc:"A teardrop stud opens into a gold fan of red stones and small white stones.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Ruby fans in gold openwork",por:true,sample:false,src:'https://triyakshjewelry.com/products/ruby-radiance-statement-earrings',
       imgs:[im('E04',33,50,1.7),im('E04',50,50,1,undefined,'contain'),im('E04',37,50,1.9,"Close detail of the stone and setting")]},
-    {id:"violet-radiance-stud-earrings",sku:'TF-ER-003',name:"Violet Radiance Stud Earrings",sub:"Square violet-blue studs",cat:'earrings',col:'violet',metal:'',purity:'',gems:["Tanzanite"],occ:["everyday", "gifting"],
+    {id:"violet-radiance-stud-earrings",type:"Stud earrings",colour:'White',sku:'TF-ER-003',name:"Violet Radiance Stud Earrings",sub:"Square violet-blue studs",cat:'earrings',col:'violet',metal:'',purity:'',gems:["Tanzanite"],occ:["everyday", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["new"],sales:4,created:'2026-11-17',
       desc:"Cushion-cut violet-blue stones in clean white-metal settings — studs for every day.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Cushion-cut violet-blue studs",por:true,sample:false,src:'https://triyakshjewelry.com/products/violet-radiance-stud-earrings',
       imgs:[im('E03',50,52,1),im('E03',50,52,1.9,"Close detail of the stone and setting"),im('E03',50,50,1,undefined,'contain')]},
-    {id:"golden-ribbon-stud-earrings",sku:'TF-ER-004',name:"Golden Ribbon Stud Earrings",sub:"Round gold studs with ribbons of stones",cat:'earrings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
+    {id:"golden-ribbon-stud-earrings",type:"Stud earrings",colour:'Yellow',sku:'TF-ER-004',name:"Golden Ribbon Stud Earrings",sub:"Round gold studs with ribbons of stones",cat:'earrings',col:'gold',metal:'',purity:'',gems:["Diamond"],occ:["everyday", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending"],sales:3,created:'2026-11-13',
       desc:"Rounded gold studs wrapped in curved ribbons of small white stones.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Gold ribbons with stone rows",por:true,sample:false,src:'https://triyakshjewelry.com/products/golden-ribbon-stud-earrings',
       imgs:[im('E02',29,50,1.45),im('E02',50,50,1,undefined,'contain'),im('E02',30,50,1.9,"Close detail of the stone and setting")]},
-    {id:"emerald-elegance-drop-earrings",sku:'TF-ER-005',name:"Emerald Elegance Drop Earrings",sub:"Gold drops with pear-shaped green stones",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "anniversary"],
+    {id:"emerald-elegance-drop-earrings",type:"Drop earrings",colour:'Yellow',sku:'TF-ER-005',name:"Emerald Elegance Drop Earrings",sub:"Gold drops with pear-shaped green stones",cat:'earrings',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["wedding", "anniversary"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:2,created:'2026-11-27',
       desc:"Elongated gold curves lead down to pear-shaped green stones, with small white stones at the top.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Pear-shaped emeralds in gold drops",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-elegance-drop-earrings',
       imgs:[im('E01',35,52,1.4),im('E01',50,50,1,undefined,'contain'),im('E01',36,55,1.9,"Close detail of the stone and setting")]},
-    {id:"emerald-infinity-link-bracelet",sku:'TF-BR-001',name:"Emerald Infinity Link Bracelet",sub:"Open links alternating with green stones",cat:'bracelets',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["everyday", "anniversary", "gifting"],
+    {id:"emerald-infinity-link-bracelet",type:"Link bracelet",colour:'White',sku:'TF-BR-001',name:"Emerald Infinity Link Bracelet",sub:"Open links alternating with green stones",cat:'bracelets',col:'emerald',metal:'',purity:'',gems:["Emerald", "Diamond"],occ:["everyday", "anniversary", "gifting"],
       gross:0,net:0,making:0,stone:0,disc:0,fixed:0,stock:3,status:'live',tags:["trending", "new"],sales:1,created:'2026-11-28',
       desc:"Open, infinity-style links lined with small white stones alternate with green stones all the way round.",
       dims:TBC,care:'',cert:TBC,diamond:{ct:TBC,clarity:TBC,colour:TBC},stoneNote:"Emeralds between open links",por:true,sample:false,src:'https://triyakshjewelry.com/products/emerald-infinity-link-bracelet',
@@ -1892,6 +1939,10 @@ let MEM=null;
 function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===4)return j}catch(e){}return null}
 let DB=loadDB();if(!DB){DB=seedDB();seedOrders(DB)}
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast&&toast('Storage is full — remove some uploaded images');return false}}
+/* fill in fields added after a piece was saved */
+const PDEF={type:'',gender:'',colour:'',sizeLabel:'',sizes:'',height:'',width:'',gemCount:'',gemWt:'',gemShape:'',bis:false,huid:'',returnDays:'',exchange:false,buyback:false,custom:false,mto:''};
+DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
+DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
 try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
 const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[]};
@@ -2014,8 +2065,9 @@ const waText=p=>`Hello Triyaksh, I'd like to ask about ${p.name} (${p.sku}) — 
 
 /* ---------- header, nav, mega, menu ---------- */
 const navHref=n=>'#shop'+(n.q?'?'+n.q:'');
+const annHtml=A=>`<span>${esc(A.text)}</span>${A.link?`<a href="${esc(A.link)}">${esc(A.cta||'Learn more')}</a>`:''}<button class="ann-x" type="button" aria-label="Dismiss announcement">${XICO}</button>`;
 function buildAnn(){const a=$('#ann'),A=DB.announce;let dis=false;try{dis=sessionStorage.getItem('tfann')===A.text}catch(e){}
-  if(!A.on||dis||!A.text){a.style.display='none';hdr.classList.remove('has-ann')}else{a.style.display='';hdr.classList.add('has-ann');a.innerHTML=`<span>${esc(A.text)}</span>${A.link?`<a href="${esc(A.link)}">${esc(A.cta||'Learn more')}</a>`:''}<button class="ann-x" type="button" aria-label="Dismiss announcement">${XICO}</button>`;
+  if(!A.on||dis||!A.text){a.style.display='none';hdr.classList.remove('has-ann')}else{a.style.display='';hdr.classList.add('has-ann');a.innerHTML=annHtml(A);
     $('.ann-x',a).onclick=()=>{try{sessionStorage.setItem('tfann',A.text)}catch(e){}a.style.display='none';hdr.classList.remove('has-ann');setHH()}}
   setHH()}
 function setHH(){const nav=innerWidth>1024?118:72,ann=$('#ann').style.display==='none'?0:($('#ann').offsetHeight||38);html.style.setProperty('--hh0',(nav+Math.max(ann,0)+4)+'px');html.style.setProperty('--hh1',nav+'px')}
@@ -2026,12 +2078,12 @@ function buildNav(){$('#navrow').innerHTML=DB.nav.map(n=>`<a href="${navHref(n)}
   $('#menuFoot').innerHTML=`<span>${esc(site.name)}</span><span><a href="#contact" class="ul">Book an appointment</a></span><a href="#admin" class="ul">Admin</a>`;
   const links=$$('#menuNav a'),mph=$$('#menuMedia .ph');links.forEach(l=>{const f=()=>mph.forEach((p,i)=>p.classList.toggle('on',i===+l.dataset.i));l.addEventListener('mouseenter',f);l.addEventListener('focus',f)});
   $$('a',$('#menu')).forEach(a=>a.addEventListener('click',()=>setMenu(false)))}
-function buildMega(n){const mk=(h,items)=>`<div><h4>${h}</h4><ul>${items.map((x,i)=>`<li><a href="#shop?${x[1]}" style="--i:${i}">${esc(x[0])}</a></li>`).join('')}</ul></div>`;
+function megaHtml(n){const mk=(h,items)=>`<div><h4>${h}</h4><ul>${items.map((x,i)=>`<li><a href="#shop?${x[1]}" style="--i:${i}">${esc(x[0])}</a></li>`).join('')}</ul></div>`;
   const base=n.q?n.q+'&':'';
   const cats=DB.cats.filter(c=>c.visible).map(c=>[c.name,base+'cat='+c.id]),occ=DB.occasions.filter(c=>c.visible).slice(0,5).map(o=>[o.name,(n.q&&/occ=/.test(n.q)?n.q.replace(/&?occ=[^&]*/,'')+'&':base)+'occ='+o.id]),pr=DB.bands.map(b=>[b.label,base+'price='+b.id]);
-  $('#megaIn').innerHTML=mk('Shop by category',[['All '+n.label.toLowerCase().replace('all ',''),n.q||''],...cats].map(x=>[x[0],x[1]]))+mk('Shop by occasion',occ)+mk('Shop by price',pr)+
-   `<div class="mg-tiles">${(n.imgs||[]).slice(0,2).map(t=>`<a href="#shop?${t.q||''}">${phHtml(t.img,'')}<span>${esc(t.t)}<small>Shop</small></span></a>`).join('')}</div>`;
-  $$('#megaIn ul').forEach(u=>{const f=u.querySelector('li a');});initSlots($('#megaIn'))}
+  return mk('Shop by category',[['All '+n.label.toLowerCase().replace('all ',''),n.q||''],...cats].map(x=>[x[0],x[1]]))+mk('Shop by occasion',occ)+mk('Shop by price',pr)+
+   `<div class="mg-tiles">${(n.imgs||[]).slice(0,2).map(t=>`<a href="#shop?${t.q||''}">${phHtml(t.img,'')}<span>${esc(t.t)}<small>Shop</small></span></a>`).join('')}</div>`}
+function buildMega(n){$('#megaIn').innerHTML=megaHtml(n);initSlots($('#megaIn'))}
 const mega=$('#mega');let mTimer,mCur=null;
 function openMega(id){if(innerWidth<=1024)return;const n=DB.nav.find(x=>x.id===id);if(!n)return;clearTimeout(mTimer);
   if(mCur!==id){buildMega(n);mCur=id;$$('#navrow a').forEach(a=>a.setAttribute('aria-expanded',a.dataset.nav===id))}
@@ -2079,7 +2131,7 @@ function counts(b){const n=S.bag.reduce((a,x)=>a+x.q,0),w=S.wish.length;
 function rowHtml(p,i,kind,r){const rm=`<button class="rm-b" data-rm="${kind}" data-id="${p.id}" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button>`;
   const mid=kind==='bag'?`<div class="qty"><button type="button" data-q="-1" data-id="${p.id}" aria-label="Decrease quantity of ${esc(p.name)}">−</button><span class="qv" aria-live="polite"><span>${r.q}</span></span><button type="button" data-q="1" data-id="${p.id}" aria-label="Increase quantity of ${esc(p.name)}">+</button></div>`
     :(p.stock>0?`<button class="btn" type="button" data-tobag="${p.id}" style="min-height:44px;padding:0 18px">Move to bag</button>`:'<span class="label">Sold out</span>');
-  return `<div class="dr-row" style="--i:${i}" data-row="${p.id}">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">${esc(specLine(p))}</span><span class="pr">${priceHtml(p)}</span>${mid}</div>${rm}</div>`}
+  return `<div class="dr-row" style="--i:${i}" data-row="${p.id}">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">${esc(specLine(p))}${r&&r.sz?' · '+esc(p.sizeLabel||'Size')+' '+esc(r.sz):''}</span><span class="pr">${priceHtml(p)}</span>${mid}</div>${rm}</div>`}
 function bagTotals(){return totals(S.bag.map(r=>({pid:r.id,q:r.q})),DB,S.offer)}
 function renderFoot(){const f=$('#drFoot'),t=bagTotals();
   if(dTab==='wish'){f.innerHTML=`<a href="#shop" class="btn" style="width:100%">Continue exploring${arrow}</a>`;return}
@@ -2103,9 +2155,10 @@ function toggleWish(id,btn){const on=!isWish(id);if(on)S.wish.push(id);else S.wi
   $$(`.fav[data-id="${id}"],[data-wish="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',on));
   if(btn&&on){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   counts(true);toast(on?'Saved to your pieces':'Removed from saved',on?{label:'View',fn:()=>openDrawer('wish')}:null)}
-function addBag(id,q=1,quiet){const p=pById(id);if(!p||p.stock<=0||p.por){toast(p&&p.por?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
+function addBag(id,q=1,quiet,sz){const p=pById(id);if(!p||p.stock<=0||p.por){toast(p&&p.por?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
+  if(String(p.sizes||'').trim()&&!sz){toast(`Please choose a ${(p.sizeLabel||'size').toLowerCase()} on the piece page first.`);if(curP&&curP.id===id){const z=$('#pdp .psize');z&&z.scrollIntoView({block:'center'})}return false}
   const r=S.bag.find(x=>x.id===id),have=r?r.q:0;if(have+q>p.stock){toast(`Only ${p.stock} available.`);return false}
-  r?r.q+=q:S.bag.push({id,q});save();counts(true);if(!quiet)toast('Added to your bag',{label:'View bag',fn:()=>openDrawer('bag')});return true}
+  if(r){r.q+=q;if(sz)r.sz=sz}else S.bag.push(sz?{id,q,sz}:{id,q});save();counts(true);if(!quiet)toast('Added to your bag',{label:'View bag',fn:()=>openDrawer('bag')});return true}
 function flash(b){b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('done'),2200)}
 function dropRow(row,after){row.style.height=row.offsetHeight+'px';void row.offsetHeight;row.classList.add('rm');setTimeout(()=>{row.remove();after&&after()},RM?0:800)}
 drawer.addEventListener('click',e=>{
@@ -2293,7 +2346,7 @@ function wireHero(){heroState&&heroState.kill();heroState=null;const hs=$('#hs')
   apply(0);barRun();heroState={kill(){tw&&tw.kill();document.removeEventListener('visibilitychange',vis)}}}
 
 /* ---------- shop ---------- */
-const MULTI=['cat','price','metal','purity','gem','occ','col','tag'];
+const MULTI=['cat','price','metal','clr','purity','gem','gen','occ','col','tag'];
 function parseQ(qs){const p=new URLSearchParams(qs||''),Q={sort:p.get('sort')||'pop',stock:p.get('stock')||'',q:p.get('q')||'',min:p.get('min')||'',max:p.get('max')||''};MULTI.forEach(k=>{Q[k]=(p.get(k)||'').split(',').map(x=>x.trim()).filter(Boolean)});return Q}
 function buildQ(Q){const p=new URLSearchParams();MULTI.forEach(k=>Q[k].length&&p.set(k,Q[k].join(',')));if(Q.stock)p.set('stock','1');if(Q.q)p.set('q',Q.q);if(Q.min)p.set('min',Q.min);if(Q.max)p.set('max',Q.max);if(Q.sort&&Q.sort!=='pop')p.set('sort',Q.sort);return p.toString().replace(/%2C/g,',').replace(/\+/g,'%20')}
 let SQ=parseQ('');let shopLimit=12;
@@ -2303,6 +2356,8 @@ function matches(p,Q,skip){
   if(skip!=='price'&&(Q.price.length||Q.min||Q.max)){const pr=priceOf(p);if(pr==null)return false;if(Q.price.length&&!Q.price.some(b=>inBand(pr,b)))return false;if(Q.min&&pr<+Q.min)return false;if(Q.max&&pr>+Q.max)return false}
   if(skip!=='metal'&&Q.metal.length&&!Q.metal.includes(p.metal))return false;
   if(skip!=='purity'&&Q.purity.length&&!Q.purity.includes(p.purity))return false;
+  if(skip!=='clr'&&Q.clr.length&&!Q.clr.includes(p.colour))return false;
+  if(skip!=='gen'&&Q.gen.length&&!(Q.gen.includes(p.gender)||(p.gender==='Unisex'&&Q.gen.some(g=>g==='Women'||g==='Men'))))return false;
   if(skip!=='gem'&&Q.gem.length&&!p.gems.some(g=>Q.gem.includes(g)))return false;
   if(skip!=='occ'&&Q.occ.length&&!p.occ.some(o=>Q.occ.includes(o)))return false;
   if(skip!=='col'&&Q.col.length&&!Q.col.includes(p.col))return false;
@@ -2315,14 +2370,17 @@ const results=Q=>{const l=live().filter(p=>matches(p,Q));const s=Q.sort;
 const facet=(g,test)=>live().filter(p=>matches(p,SQ,g)&&test(p)).length;
 function optHtml(g,val,label,n,on){return `<label class="opt${n===0&&!on?' z':''}"><input type="checkbox" data-f="${g}" value="${esc(val)}" ${on?'checked':''}><span>${esc(label)}</span><em>${n}</em></label>`}
 function filtersHtml(){const L=live(),uniq=f=>[...new Set(L.flatMap(f).filter(Boolean))];
-  const grp=(t,body,open=true)=>`<details class="fg" ${open?'open':''}><summary>${t}</summary><div class="opts">${body}</div></details>`;
+  const grp=(t,body,open=true)=>body?`<details class="fg" ${open?'open':''}><summary>${t}</summary><div class="opts">${body}</div></details>`:'';
+  const clrs=COLOURS.filter(m=>L.some(p=>p.colour===m)),gens=GENDERS.filter(m=>L.some(p=>p.gender===m));
   const metals=METALS.filter(m=>L.some(p=>p.metal===m)),purs=PURITIES.filter(m=>L.some(p=>p.purity===m)),gems=GEMS.filter(m=>L.some(p=>p.gems.includes(m)));
   return `<h2>Filter by</h2>`+
    grp('Category',DB.cats.filter(c=>c.visible).map(c=>optHtml('cat',c.id,c.name,facet('cat',p=>p.cat===c.id),SQ.cat.includes(c.id))).join(''))+
    grp('Price',DB.bands.map(b=>optHtml('price',b.id,b.label,facet('price',p=>{const x=priceOf(p);return x!=null&&inBand(x,b.id)}),SQ.price.includes(b.id))).join('')+`<div class="prr"><div><label for="pMin">Min ₹</label><input id="pMin" inputmode="numeric" value="${esc(SQ.min)}" placeholder="0"></div><div><label for="pMax">Max ₹</label><input id="pMax" inputmode="numeric" value="${esc(SQ.max)}" placeholder="Any"></div><button type="button" data-prr>Go</button></div>`)+
    grp('Metal',metals.map(m=>optHtml('metal',m,m,facet('metal',p=>p.metal===m),SQ.metal.includes(m))).join(''))+
+   grp('Metal colour',clrs.map(m=>optHtml('clr',m,m,facet('clr',p=>p.colour===m),SQ.clr.includes(m))).join(''))+
    grp('Purity',purs.map(m=>optHtml('purity',m,m+(HALL[m]?` (${HALL[m]})`:''),facet('purity',p=>p.purity===m),SQ.purity.includes(m))).join(''),false)+
    grp('Gemstone',gems.map(m=>optHtml('gem',m,m,facet('gem',p=>p.gems.includes(m)),SQ.gem.includes(m))).join(''))+
+   grp('Gender',gens.map(m=>optHtml('gen',m,m,facet('gen',p=>p.gender===m),SQ.gen.includes(m))).join(''),false)+
    grp('Occasion',DB.occasions.filter(o=>o.visible).map(o=>optHtml('occ',o.id,o.name,facet('occ',p=>p.occ.includes(o.id)),SQ.occ.includes(o.id))).join(''),false)+
    grp('Collection',DB.collections.filter(c=>c.visible).map(c=>optHtml('col',c.id,c.name,facet('col',p=>p.col===c.id),SQ.col.includes(c.id))).join(''),false)+
    grp('Availability',`<label class="opt"><input type="checkbox" data-f="stock" value="1" ${SQ.stock?'checked':''}><span>In stock only</span><em>${facet('stock',p=>p.stock>0)}</em></label>`)}
@@ -2368,37 +2426,45 @@ function shopEvents(){
   $('#fOpen').addEventListener('click',()=>{$('#fBody').innerHTML=filtersHtml();openOv($('#fDrawer'))})}
 
 /* ---------- product page ---------- */
-let curP=null,gi=0,pqty=1;
+let curP=null,gi=0,pqty=1,psz='';
+const sizeList=p=>String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);
+const dimTxt=p=>p.height||p.width?[p.height&&p.height+' mm high',p.width&&p.width+' mm wide'].filter(Boolean).join(' × '):p.dims;
+function assureHtml(p){const b=[];if(p.bis)b.push(['BIS hallmarked',p.huid?'HUID '+p.huid:'Purity certified by BIS']);if(p.cert&&!/to be confirmed/i.test(p.cert))b.push(['Certified',p.cert]);if(+p.returnDays>0)b.push([p.returnDays+'-day returns','Return in original condition']);if(p.exchange)b.push(['Lifetime exchange','Exchange at the current gold value']);if(p.buyback)b.push(['Buyback','Sell it back to Triyaksh']);if(p.custom)b.push(['Can be customised','Ask about stones, size or metal']);if(p.mto)b.push(['Made to order',p.mto]);
+  return b.length?`<ul class="assure" aria-label="Assurances">${b.map(([t,d])=>`<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ul>`:''}
+function sizeHtml(p,sel){const L=sizeList(p);if(!L.length)return '';return `<div class="psize" role="group" aria-label="${esc(p.sizeLabel||'Size')}"><span class="label">${esc(p.sizeLabel||'Size')}${sel?': <b>'+esc(sel)+'</b>':' — choose one'}</span><div class="sz">${L.map(x=>`<button type="button" class="chip" data-size="${esc(x)}" aria-pressed="${x===sel}">${esc(x)}</button>`).join('')}</div></div>`}
 function breakupHtml(p){const c=calc(p);if(!c)return '';
   const row=(a,b,s)=>`<tr><td>${a}${s?`<small>${s}</small>`:''}</td><td>${b}</td></tr>`;
   if(c.fixed)return `<table>${row('Listed price (inclusive of GST)',inr(c.mrp))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table>`;
   return `<table>${row('Metal value',inr(c.metal),`${p.net} g × ${inr(c.rate)}/g (${esc(p.purity||p.metal)})`)}${row(`Making charges (${p.making}%)`,inr(c.making),'On metal value')}${row('Stone & diamond value',inr(c.stone))}${row('Subtotal',inr(c.sub))}${row(`GST (${DB.site.gst}%)`,inr(c.gst))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table><p class="fnote">Gold rate as set on ${esc(DB.rates.updated)}. ${esc(DB.rates.note)}</p>${p.sample?'<p class="smp">Sample figures — weights, making and stone value are placeholders until set in Admin › Pieces.</p>':''}`}
 const tbc=v=>v&&!/to be confirmed/i.test(v)?esc(v):'<span class="tbc">To be confirmed</span>';
 function specHtml(p){const dd=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'',tc=(a,v)=>`<dt>${a}</dt><dd class="${v&&!/to be confirmed/i.test(v)?'':'tbc'}">${v&&!/to be confirmed/i.test(v)?esc(v):'To be confirmed'}</dd>`;
-  const dm=p.diamond;return `<span class="spec-h">Piece</span><dl class="spec">${dd('Product code',esc(p.sku))}${dd('Category',esc(catName(p.cat)))}${dd('Collection',esc(colName(p.col)))}${dd('Occasion',esc(p.occ.map(occName).join(', ')))}${tc('Dimensions',p.dims)}</dl>
-${p.metal?`<span class="spec-h">Metal & purity</span><dl class="spec">${dd('Metal',esc(p.metal))}${dd('Purity',esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]+' hallmark standard':''))}${dd('Gross weight',p.gross?p.gross+' g':'')}${dd('Net metal weight',p.net?p.net+' g':'')}</dl>`:''}
-<span class="spec-h">Stones</span><dl class="spec">${dd('Stones',esc(p.gems.join(', ')))}${dd('Description',esc(p.stoneNote))}${dm?tc('Diamond weight',dm.ct)+tc('Clarity',dm.clarity)+tc('Colour',dm.colour):''}${tc('Certification',p.cert)}</dl>`}
-function renderPDP(id){const p=pById(id);const box=$('#pdp');
-  if(!p||(p.status!=='live'&&!adminPreview)){curP=null;document.title='Piece not found — Triyaksh Fine Jewellery';box.innerHTML=`<div style="grid-column:1/-1;padding:40px 0"><h1 class="d2">Piece not <em>found</em></h1><p class="lede" style="margin:16px 0 24px">This piece is no longer in the catalogue.</p><a class="btn" href="#shop">Back to the shop${arrow}</a></div>`;$('#pdBands').innerHTML='';return}
-  curP=p;gi=0;pqty=1;S.recent=[p.id,...(S.recent||[]).filter(x=>x!==p.id)].slice(0,8);save();
-  const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2?['low',`Only ${p.stock} left`]:['','In stock'];
-  const offers=DB.offers.filter(o=>o.active);
-  box.innerHTML=`<div class="pleft"><div class="gal"><div class="thumbs" id="thumbs" role="tablist" aria-label="Product images">${p.imgs.map((im,i)=>`<button class="thumb" role="tab" aria-current="${i===0}" aria-label="Image ${i+1}: ${esc(im.alt||'')}" data-g="${i}">${phHtml(im,'')}</button>`).join('')}</div>
+  const dm=p.diamond,sz=sizeList(p);return `<span class="spec-h">Piece</span><dl class="spec">${dd('Product code',esc(p.sku))}${dd('Jewellery type',esc(p.type))}${dd('Category',esc(catName(p.cat)))}${dd('Collection',esc(colName(p.col)))}${dd('Gender',esc(p.gender))}${dd('Occasion',esc(p.occ.map(occName).join(', ')))}${sz.length?dd(esc(p.sizeLabel||'Sizes'),esc(sz.join(', '))):''}${tc('Dimensions',dimTxt(p))}</dl>
+${p.metal||p.colour?`<span class="spec-h">Metal & purity</span><dl class="spec">${dd('Metal',esc(p.metal))}${dd('Metal colour',esc(p.colour))}${dd('Purity',p.purity?esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]+' hallmark standard':''):'')}${dd('Gross weight',p.gross?p.gross+' g':'')}${dd('Net metal weight',p.net?p.net+' g':'')}${p.metal?dd('BIS hallmark',p.bis?'Yes'+(p.huid?' · HUID '+esc(p.huid):''):''):''}</dl>`:''}
+<span class="spec-h">Stones</span><dl class="spec">${dd('Stones',esc(p.gems.join(', ')))}${dd('Description',esc(p.stoneNote))}${dd('Gemstone count',esc(p.gemCount))}${dd('Gemstone weight',p.gemWt?esc(p.gemWt)+' ct':'')}${dd('Gemstone shape',esc(p.gemShape))}${dm?tc('Diamond weight',dm.ct)+dd('Diamond count',esc(dm.count))+dd('Diamond shape',esc(dm.shape))+tc('Clarity',dm.clarity)+tc('Colour',dm.colour)+dd('Setting',esc(dm.setting)):''}${tc('Certification',p.cert)}</dl>`}
+/* product page markup, shared by the shop and the admin live preview */
+function pdpHtml(p){const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2?['low',`Only ${p.stock} left`]:['','In stock'];const offers=DB.offers.filter(o=>o.active);
+  return `<div class="pleft"><div class="gal"><div class="thumbs" id="thumbs" role="tablist" aria-label="Product images">${p.imgs.map((im,i)=>`<button class="thumb" role="tab" aria-current="${i===0}" aria-label="Image ${i+1}: ${esc(im.alt||'')}" data-g="${i}">${phHtml(im,'')}</button>`).join('')}</div>
 <div class="stage" id="stage" tabindex="0" aria-label="Product image. Hover to magnify, click or press Enter to zoom; arrow keys change image."><span class="stage-hint">Hover to magnify · click to zoom</span><div class="lens" id="lens" aria-hidden="true"><div class="lens-in" id="lensIn"></div></div>${p.imgs.map((im,i)=>phHtml(im,i===0?'on':'')).join('')}</div></div>
 <div class="more">${p.imgs.slice(1,3).map((im,i)=>phHtml(im,i?'s':'',' data-mask data-par')).join('')}</div><p class="pgal-note">${esc(DB.site.imageNote)}</p></div>
 <div class="pinfo"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><a href="#shop" class="ul">Jewellery</a><span>/</span><a href="#shop?cat=${p.cat}" class="ul">${esc(catName(p.cat))}</a></div>
 <p class="label">${esc(colName(p.col)||catName(p.cat))}${p.sample?'<span class="sample-pill">Sample</span>':''}</p><h1>${esc(p.name)}</h1><p class="psub">${esc(p.sub)}</p>
 <div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}`:'<b>Price on request</b>'}</div><p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>
 <p class="pdesc">${esc(p.desc)}</p>
-<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
+${sizeHtml(p,'')}<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
 ${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
 <div class="acts2">${p.por?'':`<button class="btn" type="button" id="buyBtn" ${p.stock<=0?'disabled':''}>Buy now${arrow}</button>`}${p.por?'':`<a class="btn wa" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">WhatsApp enquiry${arrow}</a>`}<button class="btn" type="button" data-appt="${p.id}">Book a viewing${arrow}</button><button class="btn" id="pWish" type="button" data-wish="${p.id}" aria-pressed="${isWish(p.id)}"><span>${isWish(p.id)?'Saved':'Save to wishlist'}</span></button><button class="btn" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}"><span class="cl">${isCmp(p.id)?'In compare':'Compare'}</span></button><button class="btn" type="button" data-share="${p.id}"><span>Share</span></button></div></div>
-<div class="pinchk"><label class="label" for="pinIn" style="display:block;margin-bottom:6px">Delivery availability</label><div class="row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"><button type="button" id="pinBtn">Check</button></div><p class="pinres" id="pinRes" role="status"></p></div>
+${assureHtml(p)}<div class="pinchk"><label class="label" for="pinIn" style="display:block;margin-bottom:6px">Delivery availability</label><div class="row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"><button type="button" id="pinBtn">Check</button></div><p class="pinres" id="pinRes" role="status"></p></div>
 ${c?`<button class="pbk-b" id="pbkB" aria-expanded="false" type="button">Price breakup<span class="pm"></span></button><div class="pbk" id="pbk"><div>${breakupHtml(p)}</div></div>`:''}
 ${offers.length?`<div class="offers" aria-label="Offers">${offers.map(o=>`<div><code>${esc(o.code)}</code><span>${esc(o.label)}</span></div>`).join('')}</div>`:''}
 <div class="acc" id="acc" style="margin-top:18px"><div class="acc-i"><button class="acc-b" aria-expanded="true">Product details<span class="pm"></span></button><div class="acc-p on"><div><div class="in">${specHtml(p)}</div></div></div></div>
 <div class="acc-i"><button class="acc-b" aria-expanded="false">Care<span class="pm"></span></button><div class="acc-p"><div><div class="in">${p.care?`<p>${esc(p.care)}</p>`:''}<p style="margin:0">General guidance for gold, diamonds and coloured stones is in the <a href="#help?tab=care" class="ul rest">care guides</a>.</p></div></div></div></div>
-<div class="acc-i"><button class="acc-b" aria-expanded="false">Delivery &amp; returns<span class="pm"></span></button><div class="acc-p"><div><div class="in"><p>${esc(DB.delivery.def.note)} · ${esc(DB.delivery.def.days)}.</p><p style="margin:0">${esc(DB.site.shipNote)} See <a href="#help?tab=shipping" class="ul rest">shipping &amp; returns</a>.</p></div></div></div></div></div></div>`;
+<div class="acc-i"><button class="acc-b" aria-expanded="false">Delivery &amp; returns<span class="pm"></span></button><div class="acc-p"><div><div class="in"><p>${esc(DB.delivery.def.note)} · ${esc(DB.delivery.def.days)}.</p><p style="margin:0">${esc(DB.site.shipNote)} See <a href="#help?tab=shipping" class="ul rest">shipping &amp; returns</a>.</p></div></div></div></div></div></div>`}
+function renderPDP(id){const p=pById(id);const box=$('#pdp');
+  if(!p||(p.status!=='live'&&!adminPreview)){curP=null;document.title='Piece not found — Triyaksh Fine Jewellery';box.innerHTML=`<div style="grid-column:1/-1;padding:40px 0"><h1 class="d2">Piece not <em>found</em></h1><p class="lede" style="margin:16px 0 24px">This piece is no longer in the catalogue.</p><a class="btn" href="#shop">Back to the shop${arrow}</a></div>`;$('#pdBands').innerHTML='';return}
+  curP=p;gi=0;pqty=1;psz='';S.recent=[p.id,...(S.recent||[]).filter(x=>x!==p.id)].slice(0,8);save();
+  const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2?['low',`Only ${p.stock} left`]:['','In stock'];
+  const offers=DB.offers.filter(o=>o.active);
+  box.innerHTML=pdpHtml(p);
   const sb=$('#stickyBuy');if(sb)sb.remove();
   document.body.insertAdjacentHTML('beforeend',`<div class="sticky-buy" id="stickyBuy"><div><b>${c?inr(c.total):'On request'}</b></div>${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire</a>`:`<button class="btn solid" type="button" id="stkAdd" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</div>`);
   prep(box);
@@ -2419,8 +2485,9 @@ function pdpEvents(){const box=$('#pdp');
   box.addEventListener('click',e=>{
     const th=e.target.closest('.thumb');if(th){setG(+th.dataset.g);return}
     const qd=e.target.closest('#pQ button');if(qd){const d=+qd.dataset.d,n=Math.max(1,Math.min(Math.min(9,curP.stock||1),pqty+d));if(n===pqty)return;roll($('#pQ .qv'),n,d>0?1:-1);pqty=n;return}
-    if(e.target.closest('#addBtn')){if(addBag(curP.id,pqty))flash($('#addBtn'));return}
-    if(e.target.closest('#buyBtn')){if(addBag(curP.id,pqty,true))location.hash='#checkout';return}
+    const szb=e.target.closest('[data-size]');if(szb){psz=szb.dataset.size;const w=szb.closest('.psize');w.outerHTML=sizeHtml(curP,psz);$$('#pdp [data-wa]').forEach(a=>a.href=waLink(waText(curP)+' — '+(curP.sizeLabel||'size')+' '+psz));return}
+    if(e.target.closest('#addBtn')){if(addBag(curP.id,pqty,false,psz))flash($('#addBtn'));return}
+    if(e.target.closest('#buyBtn')){if(addBag(curP.id,pqty,true,psz))location.hash='#checkout';return}
     if(e.target.closest('#pinBtn')){const r=checkPin($('#pinIn').value),el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok');if(!r.bad)try{localStorage.setItem('tfpin',$('#pinIn').value.trim())}catch(x){};return}
     const pb=e.target.closest('#pbkB');if(pb){const o=pb.getAttribute('aria-expanded')!=='true';pb.setAttribute('aria-expanded',o);$('#pbk').classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),700);return}
     const ab=e.target.closest('.acc-b');if(ab){const o=ab.getAttribute('aria-expanded')!=='true';ab.setAttribute('aria-expanded',o);ab.nextElementSibling.classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),750);return}
@@ -2472,11 +2539,12 @@ function openCompare(){
   b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><p class="label">Side by side</p><h2 id="cmpT" class="cmp-h">Compare pieces</h2>
 <div class="cmp-w"><table class="cmp" style="--n:${L.length}"><thead><tr><td></td>${L.map(p=>`<th scope="col"><a href="#product-${p.id}" data-close class="cmp-p"><div class="cmp-i">${phHtml(p.imgs[0],'')}</div><span class="cmp-n">${esc(p.name)}</span></a><button type="button" class="cmp-x" data-cmp-rm="${p.id}">Remove</button></th>`).join('')}</tr></thead><tbody>
 ${row('Price',p=>priceHtml(p)+(priced.length>1&&priceOf(p)===min?'<i class="cmp-low">Lowest</i>':''))}
-${row('Category',p=>esc(catName(p.cat)))}
-${row('Metal',p=>esc(p.metal||'None'))}
+${row('Type',p=>esc(p.type||catName(p.cat)))}
+${row('Metal',p=>esc([p.metal,p.colour&&!p.metal?p.colour+' metal':p.colour&&p.colour+' colour'].filter(Boolean).join(' · ')||'None'))}
 ${row('Purity',p=>p.purity?esc(p.purity)+(HALL[p.purity]?' · '+HALL[p.purity]:''):'None')}
 ${row('Net weight',p=>p.net?p.net+' g':'None')}
 ${row('Gemstones',p=>esc((p.gems||[]).join(', ')||'None'))}
+${row('Sizes',p=>sizeList(p).length?esc((p.sizeLabel||'Size')+': '+sizeList(p).join(', ')):'One size')}
 ${row('Occasions',p=>esc((p.occ||[]).map(occName).join(', ')||'None'))}
 ${row('Availability',avail)}
 </tbody><tfoot><tr><td></td>${L.map(p=>`<td>${p.por?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
@@ -2486,11 +2554,12 @@ $('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-ad
 /* ---------- gold-rate popover (header) ---------- */
 const rateBtn=$('#rateBtn');let ratePop=null;
 function closeRate(){if(!ratePop)return;ratePop.remove();ratePop=null;rateBtn.setAttribute('aria-expanded','false')}
+function ratesHtml(R){const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  return `<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`}
 function openRate(){
-  closeRate();const R=DB.rates||{};
-  const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  closeRate();
   ratePop=document.createElement('div');ratePop.className='ratepop';ratePop.setAttribute('role','dialog');ratePop.setAttribute('aria-label','Gold rates');
-  ratePop.innerHTML=`<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`;
+  ratePop.innerHTML=ratesHtml(DB.rates||{});
   document.body.append(ratePop);
   const r=rateBtn.getBoundingClientRect();ratePop.style.top=(r.bottom+8)+'px';ratePop.style.right=Math.max(12,innerWidth-r.right-8)+'px';
   rateBtn.setAttribute('aria-expanded','true')}
@@ -2521,6 +2590,29 @@ function seo(p){
 
 renderTray();
 
+/* ---------- live metal rates ----------
+   International spot prices (US$/troy oz) from gold-api.com, converted with the day's
+   USD→INR rate from open.er-api.com; xaus.com is the fallback. Indian market rates sit
+   above international spot (import duty, local premium), so the admin sets a premium %
+   once, checked against a bullion dealer or the IBJA rate. */
+const OZ_G=31.1034768;
+async function fetchSpot(){const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  try{const [au,ag,pt,fx]=await Promise.all([j('https://api.gold-api.com/price/XAU'),j('https://api.gold-api.com/price/XAG'),j('https://api.gold-api.com/price/XPT').catch(()=>null),j('https://open.er-api.com/v6/latest/USD')]);
+    const inr=fx&&fx.rates&&+fx.rates.INR;if(!(au.price>0&&ag.price>0&&inr>0))throw new Error('incomplete');
+    return {gold:au.price*inr/OZ_G,silver:ag.price*inr/OZ_G,plat:pt&&pt.price>0?pt.price*inr/OZ_G:0,usdInr:inr,usdOz:au.price,at:au.updatedAt||new Date().toISOString(),src:'gold-api.com · open.er-api.com'}}
+  catch(e){const x=await j('https://xaus.com/api/v1/spot?currency=INR&unit=gram');const inr=+x.fx_rate;if(!(x.xau&&x.xau.price>0&&inr>0))throw new Error('No live rate source answered');
+    return {gold:+x.xau.price,silver:x.silver_usd_oz>0?x.silver_usd_oz*inr/OZ_G:0,plat:0,usdInr:inr,usdOz:+x.spot_usd_oz,at:x.price_as_of||x.updated_at||new Date().toISOString(),src:'xaus.com'}}}
+/* per-gram shop rates from spot and the two premiums */
+function ratesFromSpot(sp,gp,spp){const g=sp.gold*(1+(+gp||0)/100),s=sp.silver*(1+(+spp||0)/100),pl=sp.plat*(1+(+spp||0)/100),r=Math.round;
+  const o={'24K':r(g),'22K':r(g*0.916),'18K':r(g*0.75),'14K':r(g*0.585)};if(s>0)o['925']=r(s*0.925);if(pl>0)o.Platinum=r(pl*0.95);return o}
+function spotLine(sp){if(!sp)return 'No live rates fetched yet.';const t=new Date(sp.at);
+  return `International spot ${isNaN(t)?'':'at '+t.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}: gold ${inr(sp.gold)}/g (US$${Math.round(sp.usdOz).toLocaleString('en-IN')}/oz)${sp.silver?' · silver '+inr(sp.silver)+'/g':''}${sp.plat?' · platinum '+inr(sp.plat)+'/g':''} · US$1 = ₹${(+sp.usdInr).toFixed(2)}. Source: ${sp.src}.`}
+/* once a day, when switched on in Admin › Pricing */
+async function autoRates(){const L=DB.rates.live;if(!L||!L.auto||L.gp===''||L.gp==null||L.last===today())return;
+  try{const sp=await fetchSpot();Object.assign(DB.rates,ratesFromSpot(sp,L.gp,L.sp),{updated:dfmt(today())});L.last=today();L.spot=sp;saveDB();
+    if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!p.por&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
+setTimeout(autoRates,1500);
+
 /* ================= v3 · pages, footer, motion, router ================= */
 const ph0=(i,c,a)=>phHtml(i,c,a);
 function pageHead(crumb,h1,lede){return `<div class="phead"><div class="wrap"><div><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>${crumb}</span></div><h1 class="d1" data-split>${h1}</h1></div>${lede?`<p class="lede" data-reveal>${esc(lede)}</p>`:''}</div></div>`}
@@ -2530,8 +2622,10 @@ const em2=(a,b)=>`<span class="ln">${a}</span><span class="ln"><em>${b}</em></sp
 function renderCollections(){$('#colPage').innerHTML=DB.collections.filter(c=>c.visible).map(c=>`<a class="coll" href="#shop?col=${c.id}" data-reveal>${phHtml(c.img,'')}<div class="coll-meta"><h3>${esc(c.name)}</h3><span class="label">${countIn(p=>p.col===c.id)} pieces</span></div><p class="muted" style="margin:6px 0 0;font-size:14px">${esc(c.blurb)}</p></a>`).join('');prep($('#colPage'))}
 
 /* story / craft / lookbook */
-function renderStory(){const S0=DB.cms.story;$('#storyBody').innerHTML=pageHead('Our Story',em2('Our','story'),S0.lede)+`<div class="wrap">${phHtml(S0.open,'wide-ph',' data-mask data-par')}</div><div class="band"><div class="wrap">${S0.chapters.map((c,i)=>`<div class="chap ${i%2?'b':'a'}">${phHtml(c.img,i%2?'':'s',' data-mask data-par')}<div class="txt"><p class="label" data-reveal>${esc(c.label)}</p><h2 class="d2" data-split><span class="ln">${titleHtml(c.title)}</span></h2><p data-reveal>${esc(c.body)}</p></div></div>`).join('')}<p class="quote" data-split><span class="ln">${esc(S0.quote)}</span></p><p class="label" style="text-align:center;margin-top:20px" data-reveal>${esc(S0.cite)}</p><p class="imgnote" style="text-align:center">${esc(DB.site.imageNote)}</p></div></div>`;prep($('#storyBody'))}
-function renderCraft(){const C=DB.cms.craft;$('#craftBody').innerHTML=pageHead('Craftsmanship',em2('The','craft'),C.lede)+`<div class="band" style="padding-top:0"><div class="wrap">${C.steps.map((s,i)=>`<div class="chap ${i%2?'b':'a'}">${phHtml(s.img,'d',' data-mask data-par')}<div class="txt"><p class="label" data-reveal>Stage ${i+1}</p><h2 class="d2" data-split><span class="ln">${titleHtml(s.t)}</span></h2><p data-reveal>${esc(s.d)}</p></div></div>`).join('')}<div style="text-align:center" data-reveal><a href="#stores" class="btn">Visit a boutique${arrow}</a></div></div></div>`;prep($('#craftBody'))}
+function storyHtml(){const S0=DB.cms.story;return pageHead('Our Story',em2('Our','story'),S0.lede)+`<div class="wrap">${phHtml(S0.open,'wide-ph',' data-mask data-par')}</div><div class="band"><div class="wrap">${S0.chapters.map((c,i)=>`<div class="chap ${i%2?'b':'a'}">${phHtml(c.img,i%2?'':'s',' data-mask data-par')}<div class="txt"><p class="label" data-reveal>${esc(c.label)}</p><h2 class="d2" data-split><span class="ln">${titleHtml(c.title)}</span></h2><p data-reveal>${esc(c.body)}</p></div></div>`).join('')}<p class="quote" data-split><span class="ln">${esc(S0.quote)}</span></p><p class="label" style="text-align:center;margin-top:20px" data-reveal>${esc(S0.cite)}</p><p class="imgnote" style="text-align:center">${esc(DB.site.imageNote)}</p></div></div>`}
+function renderStory(){$('#storyBody').innerHTML=storyHtml();prep($('#storyBody'))}
+function craftHtml(){const C=DB.cms.craft;return pageHead('Craftsmanship',em2('The','craft'),C.lede)+`<div class="band" style="padding-top:0"><div class="wrap">${C.steps.map((s,i)=>`<div class="chap ${i%2?'b':'a'}">${phHtml(s.img,'d',' data-mask data-par')}<div class="txt"><p class="label" data-reveal>Stage ${i+1}</p><h2 class="d2" data-split><span class="ln">${titleHtml(s.t)}</span></h2><p data-reveal>${esc(s.d)}</p></div></div>`).join('')}<div style="text-align:center" data-reveal><a href="#stores" class="btn">Visit a boutique${arrow}</a></div></div></div>`}
+function renderCraft(){$('#craftBody').innerHTML=craftHtml();prep($('#craftBody'))}
 function renderLook(){const cls=['p','sq','l','p','sq','l'];$('#lookBody').innerHTML=`<div class="lb-pin" id="lbPin"><div class="lb-track" id="lbTrack"><div class="lb-item lb-intro"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Lookbook</span></div><h1 class="d1" data-split>${em2('Look','book')}</h1><p class="lede" style="margin-top:20px">Close crops from the catalogue. Manage this gallery in Admin › Homepage.</p></div>${DB.gallery.map((g,i)=>`<figure class="lb-item ${cls[i%6]}" style="margin:0${i%3===1?';align-self:flex-start':i%3===2?';align-self:flex-end':''}">${phHtml(g.img,i%2?'s':'d')}<figcaption><span>${esc(g.cap||'Look '+(i+1))}</span></figcaption></figure>`).join('')}<div class="lb-item" style="padding:0 6vw"><a href="#shop" class="btn">Shop the pieces${arrow}</a></div></div></div>`;prep($('#lookBody'))}
 
 /* stores */
@@ -2548,22 +2642,25 @@ function renderStores(){const ST=DB.stores,box=$('#storesBody');if(!selStore||!S
   prep(box)}
 
 /* contact */
-function renderContact(){const s=DB.site,tb=v=>v?esc(v):'<span class="muted">To be added in Admin › Settings</span>',wa=String(s.whatsapp||'').replace(/\D/g,'');
-  $('#contactBody').innerHTML=`<div class="ct"><div><form class="form" id="ctForm" novalidate><div class="f"><label for="cn">Name</label><input id="cn" autocomplete="name" value="${esc((S.user||{}).name||'')}"></div><div class="f"><label for="ce">Email</label><input id="ce" type="email" autocomplete="email" value="${esc((S.user||{}).email||'')}"></div><div class="f full"><label for="ct">Topic</label><select id="ct"><option>A piece in the catalogue</option><option>Custom or bridal design</option><option>Gold rate or pricing</option><option>Repair or resizing</option><option>Something else</option></select></div><div class="f full"><label for="cm">Message</label><textarea id="cm" rows="5"></textarea></div><div class="full" style="grid-column:1/-1"><button class="btn solid" type="submit">Send message${arrow}</button></div></form><div class="done" id="ctDone" role="status"><h3 class="d3" style="margin:24px 0 10px">Thank you.</h3><p class="muted" style="margin:0">Saved as an enquiry in this browser’s admin. Prototype: nothing was emailed.</p></div></div>
+function contactHtml(){const s=DB.site,tb=v=>v?esc(v):'<span class="muted">To be added in Admin › Settings</span>',wa=String(s.whatsapp||'').replace(/\D/g,'');
+  return `<div class="ct"><div><form class="form" id="ctForm" novalidate><div class="f"><label for="cn">Name</label><input id="cn" autocomplete="name" value="${esc((S.user||{}).name||'')}"></div><div class="f"><label for="ce">Email</label><input id="ce" type="email" autocomplete="email" value="${esc((S.user||{}).email||'')}"></div><div class="f full"><label for="ct">Topic</label><select id="ct"><option>A piece in the catalogue</option><option>Custom or bridal design</option><option>Gold rate or pricing</option><option>Repair or resizing</option><option>Something else</option></select></div><div class="f full"><label for="cm">Message</label><textarea id="cm" rows="5"></textarea></div><div class="full" style="grid-column:1/-1"><button class="btn solid" type="submit">Send message${arrow}</button></div></form><div class="done" id="ctDone" role="status"><h3 class="d3" style="margin:24px 0 10px">Thank you.</h3><p class="muted" style="margin:0">Saved as an enquiry in this browser’s admin. Prototype: nothing was emailed.</p></div></div>
 <div><div class="info-b" style="border-top:0;padding-top:0"><h3>WhatsApp</h3><p style="margin-bottom:12px">${wa?'Message the boutique directly.':'WhatsApp number to be added in Admin › Settings.'}</p><a class="btn wa" data-wa="" target="_blank" rel="noopener" href="${esc(waLink('Hello Triyaksh, I have a question.'))}">Open WhatsApp${arrow}</a></div>
 <div class="info-b"><h3>Appointments</h3><p style="margin-bottom:12px">See pieces in person with a private viewing.</p><button class="btn" type="button" data-appt="">Book an appointment${arrow}</button></div>
 <div class="info-b"><h3>Contact details</h3><p>${tb(s.phone)}<br>${tb(s.email)}<br>${tb(s.address)}<br>${tb(s.hours)}</p></div>
-<div class="info-b"><h3>More help</h3><p><a class="ul rest" href="#help?tab=faq">FAQs</a> · <a class="ul rest" href="#help?tab=shipping">Shipping &amp; returns</a> · <a class="ul rest" href="#help?tab=care">Care guides</a> · <a class="ul rest" href="#stores">Find a boutique</a></p></div></div></div>`;
+<div class="info-b"><h3>More help</h3><p><a class="ul rest" href="#help?tab=faq">FAQs</a> · <a class="ul rest" href="#help?tab=shipping">Shipping &amp; returns</a> · <a class="ul rest" href="#help?tab=care">Care guides</a> · <a class="ul rest" href="#stores">Find a boutique</a></p></div></div></div>`}
+function renderContact(){$('#contactBody').innerHTML=contactHtml();
   $('#ctForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#cn'),m=$('#ce'),t=$('#cm');let ok=true;[[n,n.value.trim().length>1,'Please enter your name.'],[m,validEmail(m.value),'Please enter a valid email.'],[t,t.value.trim().length>4,'Please add a short message.']].forEach(([i,c,msg])=>{fieldErr(i,c?'':msg);if(!c&&ok){i.focus();ok=false}});if(!ok)return;
     logEnquiry('contact',{name:n.value.trim(),contact:m.value.trim(),msg:$('#ct').value+': '+t.value.trim()});$('#ctForm').hidden=true;$('#ctDone').classList.add('on')});
   prep($('#contactBody'))}
 
 /* help */
-function renderHelp(tab){tab=['faq','shipping','care'].includes(tab)?tab:'faq';
-  const tabs=[['faq','FAQs'],['shipping','Shipping & returns'],['care','Care guides']];let body='';
+function helpBodyHtml(tab){let body='';
   if(tab==='faq'){const g=[...new Set(DB.faqs.map(f=>f.grp))];body=`<div class="hlp">${g.map(x=>`<h2>${esc(x)}</h2><div class="acc">${DB.faqs.filter(f=>f.grp===x).map(f=>`<div class="acc-i"><button class="acc-b" aria-expanded="false">${esc(f.q)}<span class="pm"></span></button><div class="acc-p"><div><div class="in">${esc(f.a)}</div></div></div></div>`).join('')}</div>`).join('')}</div>`}
   else if(tab==='shipping'){body=`<div class="hlp"><h2>Delivery</h2><p class="muted">${esc(DB.delivery.def.note)} · ${esc(DB.delivery.def.days)}.</p><div class="pinchk"><label class="label" for="pinIn2" style="display:block;margin-bottom:6px">Check your PIN code</label><div class="row"><input id="pinIn2" inputmode="numeric" maxlength="6" placeholder="6-digit PIN code"><button type="button" id="pinBtn2">Check</button></div><p class="pinres" id="pinRes2" role="status"></p></div><h2>Shipping, insurance &amp; returns</h2><p class="muted">${esc(DB.site.shipNote)}</p><p class="muted">Each of these is an editable placeholder: Admin › Settings › Shipping note.</p></div>`}
   else body=`<div class="hlp" style="max-width:1000px"><div class="guides">${DB.guides.map(g=>`<article><h3>${esc(g.t)}</h3><p>${esc(g.body)}</p></article>`).join('')}</div></div>`;
+  return body}
+function renderHelp(tab){tab=['faq','shipping','care'].includes(tab)?tab:'faq';
+  const tabs=[['faq','FAQs'],['shipping','Shipping & returns'],['care','Care guides']];const body=helpBodyHtml(tab);
   $('#helpBody').innerHTML=`<div class="help-tabs" role="tablist">${tabs.map(([k,t])=>`<a class="chip" role="tab" href="#help?tab=${k}" aria-pressed="${k===tab}" aria-selected="${k===tab}">${t}</a>`).join('')}</div>${body}`;
   const b=$('#pinBtn2');if(b)b.onclick=()=>{const r=checkPin($('#pinIn2').value),el=$('#pinRes2');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok')};
   $$('.acc-b',$('#helpBody')).forEach(x=>x.addEventListener('click',()=>{const o=x.getAttribute('aria-expanded')!=='true';x.setAttribute('aria-expanded',o);x.nextElementSibling.classList.toggle('on',o)}));
@@ -2588,7 +2685,7 @@ function renderCheckout(){const L=bagLines(),box=$('#coBody');
     const t=bagTotals(),LL=bagLines();let c=S.user&&DB.customers.find(x=>x.id===S.user.id)||DB.customers.find(x=>x.email.toLowerCase()===g('coE').value.trim().toLowerCase());
     if(!c){c={id:uid('u'),name:g('coN').value.trim(),email:g('coE').value.trim(),phone:g('coP').value.trim(),city:g('coC').value.trim(),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||g('coP').value.trim();c.city=c.city||g('coC').value.trim()}
     const pay=PAYS.find(x=>x.id===($('input[name=pay]:checked')||{}).value)||PAYS[0];
-    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,items:LL.map(({r,p})=>({pid:p.id,q:r.q,price:priceOf(p)})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
+    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,items:LL.map(({r,p})=>Object.assign({pid:p.id,q:r.q,price:priceOf(p)},r.sz?{sz:r.sz}:{})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
     DB.orders.unshift(o);LL.forEach(({r,p})=>{p.stock=Math.max(0,p.stock-r.q)});saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};S.bag=[];S.offer='';save();counts(true);location.hash='#order-'+o.no});
   const sum=$('#coSum');sum.addEventListener('click',e=>{if(e.target.closest('#coCpnB')){S.offer=$('#coCpn').value.trim();save();sum.innerHTML=sumHtml();const t=bagTotals(),n=$('#coCpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}initSlots(sum)}});
   sum.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='coCpn'){e.preventDefault();$('#coCpnB').click()}});prep(box)}
@@ -2599,7 +2696,7 @@ function renderOrder(no){const o=DB.orders.find(x=>x.no===no),h=$('#okHead'),b=$
   if(!o){h.innerHTML='<h1 class="d2">Order not <em>found</em></h1>';b.innerHTML='<p class="lede" style="margin-bottom:20px">We could not find that order in this browser.</p><a class="btn" href="#shop">Back to the shop</a>';return}
   const c=DB.customers.find(x=>x.id===o.cid)||{};
   h.innerHTML=`<div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Order</span></div><h1 class="d2">Thank you${c.name?', <em>'+esc(c.name.split(' ')[0])+'</em>':''}.</h1><p class="lede" style="margin-top:14px">Order <b>${esc(o.no)}</b> was placed on ${dfmt(o.date)}. The boutique will confirm availability and next steps by phone or email.</p>`;
-  b.innerHTML=`<div class="ok-box"><ol class="tl" aria-label="Order progress" style="margin:0 0 36px">${tlHtml(o.status)}</ol>${o.items.map(i=>{const p=pById(i.pid);return p?`<div class="dr-row" style="animation:none">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">Qty ${i.q}</span></div><span>${inr((i.price||priceOf(p)||0)*i.q)}</span></div>`:''}).join('')}
+  b.innerHTML=`<div class="ok-box"><ol class="tl" aria-label="Order progress" style="margin:0 0 36px">${tlHtml(o.status)}</ol>${o.items.map(i=>{const p=pById(i.pid);return p?`<div class="dr-row" style="animation:none">${phHtml(p.imgs[0],'sm')}<div><a href="#product-${p.id}" class="dr-n">${esc(p.name)}</a><span class="label">Qty ${i.q}${i.sz?' · '+esc(p.sizeLabel||'Size')+' '+esc(i.sz):''}</span></div><span>${inr((i.price||priceOf(p)||0)*i.q)}</span></div>`:''}).join('')}
 <div class="dr-sum" style="margin:18px 0 28px"><div><span>Subtotal (incl. GST)</span><span>${inr(o.sub)}</span></div>${o.disc?`<div><span>Offer ${esc(o.offer)}</span><span>−${inr(o.disc)}</span></div>`:''}<div class="t"><span>Total</span><span>${inr(o.total)}</span></div></div>
 ${o.gift?`<div class="info-b"><h3>Gift note</h3><p>${o.gift.msg?esc(o.gift.msg):'Marked as a gift, no message.'}</p></div>`:''}<div class="info-b"><h3>Payment</h3><p>${esc(o.pay)} — prototype, no payment taken.</p></div><div class="info-b"><h3>Delivering to</h3><p>${esc(o.ship.name)}<br>${esc(o.ship.addr)}, ${esc(o.ship.city)}${o.ship.state?', '+esc(o.ship.state):''} — ${esc(o.ship.pin)}</p></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px"><a class="btn solid" href="#shop">Continue shopping${arrow}</a><a class="btn" href="#account?tab=orders">All orders${arrow}</a></div></div>`;prep(b);document.title='Order '+o.no+' — Triyaksh Fine Jewellery'}
 
@@ -2621,12 +2718,13 @@ function renderAccount(tab){if(tab)acTab=['orders','saved','details'].includes(t
   prep(box)}
 
 /* footer */
-function renderFooter(){const s=DB.site,wa=String(s.whatsapp||'').replace(/\D/g,'');const soc=s.social||{};
+function footerHtml(){const s=DB.site,wa=String(s.whatsapp||'').replace(/\D/g,'');const soc=s.social||{};
   const sv=(h,l,svg)=>`<a href="${soc[h]?esc(soc[h]):'#contact'}" ${soc[h]?'target="_blank" rel="noopener"':''} aria-label="${l}">${svg}</a>`;
-  $('#ftrGrid').innerHTML=`<div><h3 class="d3" style="max-width:14ch">New collections, private previews, nothing else.</h3><form class="nl" id="nl" novalidate><label for="nle" class="label" style="position:absolute;left:-9999px">Email address</label><input id="nle" type="email" placeholder="Your email address" autocomplete="email"><button type="submit" aria-label="Subscribe"><span class="arr"><svg><use href="#a"/></svg><svg><use href="#a"/></svg></span></button></form><p class="note" id="nlNote" role="status"></p></div>
+  return `<div><h3 class="d3" style="max-width:14ch">New collections, private previews, nothing else.</h3><form class="nl" id="nl" novalidate><label for="nle" class="label" style="position:absolute;left:-9999px">Email address</label><input id="nle" type="email" placeholder="Your email address" autocomplete="email"><button type="submit" aria-label="Subscribe"><span class="arr"><svg><use href="#a"/></svg><svg><use href="#a"/></svg></span></button></form><p class="note" id="nlNote" role="status"></p></div>
 <div><h4>Shop</h4><ul>${DB.nav.filter(n=>n.id!=='all').map(n=>`<li><a href="${navHref(n)}" class="ul">${esc(n.label)}</a></li>`).join('')}<li><a href="#collections" class="ul">Collections</a></li></ul></div>
 <div><h4>Client care</h4><ul><li><a href="#stores" class="ul">Stores &amp; appointments</a></li><li><a href="#contact" class="ul">Contact &amp; WhatsApp</a></li><li><a href="#help?tab=care" class="ul">Care guides</a></li><li><a href="#help?tab=faq" class="ul">FAQs</a></li><li><a href="#help?tab=shipping" class="ul">Shipping &amp; returns</a></li><li><a href="#account" class="ul">Your account</a></li><li><a href="#story" class="ul">Our story</a></li><li><a href="#admin" class="ul">Admin</a></li></ul></div>
-<div><h4>Boutique</h4><p class="loc">${esc(s.address||'Address to be added in Admin › Settings.')}<br>${esc(s.phone||'')}${s.phone?'<br>':''}${esc(s.email||'')}</p><div class="social" aria-label="Social links">${sv('instagram','Instagram','<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg>')}${sv('pinterest','Pinterest','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M11 8.500c3.200-.8 5 1.600 4.200 4-.7 2-2.800 2.400-3.700 1.400M10.500 10.500L8.800 17.500"/></svg>')}<a href="${esc(waLink('Hello Triyaksh'))}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.200-4.100A8 8 0 1 1 8.300 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .8c-1-.4-1.800-1.200-2.200-2.200l.8-1-1-2z"/></svg></a></div></div>`;
+<div><h4>Boutique</h4><p class="loc">${esc(s.address||'Address to be added in Admin › Settings.')}<br>${esc(s.phone||'')}${s.phone?'<br>':''}${esc(s.email||'')}</p><div class="social" aria-label="Social links">${sv('instagram','Instagram','<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg>')}${sv('pinterest','Pinterest','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M11 8.500c3.200-.8 5 1.600 4.200 4-.7 2-2.800 2.400-3.700 1.400M10.500 10.500L8.800 17.500"/></svg>')}<a href="${esc(waLink('Hello Triyaksh'))}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.200-4.100A8 8 0 1 1 8.300 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.500-2-1-1 .8c-1-.4-1.800-1.200-2.200-2.200l.8-1-1-2z"/></svg></a></div></div>`}
+function renderFooter(){const s=DB.site;$('#ftrGrid').innerHTML=footerHtml();
   $('#ftrCopy').textContent='© 2026 '+s.name;
   const m=$('#ftrMark');m.innerHTML=[...'TRIYAKSH'].map(c=>`<span>${c}</span>`).join('');
   $('#nl').addEventListener('submit',e=>{e.preventDefault();const v=$('#nle').value;$('#nlNote').textContent=validEmail(v)?'Prototype — in production this subscribes you. Nothing was sent.':'Please enter a valid email.'})}
@@ -2803,22 +2901,27 @@ function bindFields(root,w,h){h=h||{};
     h.click&&h.click(e,w,h.redraw)}}
 
 /* ---------- drawer form engine ---------- */
-function edReset(title){const body=$('#edBody'),foot=$('#edFoot');body.oninput=body.onchange=body.onclick=null;$('#edT').textContent=title;return[body,foot]}
-function openForm(o){const w=clone(o.data),[body,foot]=edReset(o.title);
-  const draw=()=>{const sc=body.scrollTop;body.innerHTML=o.groups(w).map(g=>`<section class="fgrp"><h3>${g.h}</h3>${g.html?(typeof g.html==='function'?g.html(w):g.html):`<div class="ef">${g.f.map(f=>fld(f,w)).join('')}</div>`}</section>`).join('')+'<input type="file" accept="image/*" hidden data-file>';initSlots(body);o.onChange&&o.onChange(w,body);body.scrollTop=sc};
-  draw();
+let edPvc=null;
+function edReset(title){const body=$('#edBody'),foot=$('#edFoot');body.oninput=body.onchange=body.onclick=null;$('#edT').textContent=title;if(edPvc&&edPvc.ro)edPvc.ro.disconnect();edPvc=null;$('#edPv').innerHTML='';$('#eDrawer').classList.remove('pv-on');return[body,foot]}
+function edPreview(render){$('#eDrawer').classList.add('pv-on');edPvc=pvMount($('#edPv'),render);return edPvc}
+function openForm(o){const w=clone(o.data),[body,foot]=edReset(o.title);let pvc=null;
+  const onCh=(w2,root,p)=>{o.onChange&&o.onChange(w2,root,p);pvc&&pvc.update()};
+  const draw=()=>{const sc=body.scrollTop;body.innerHTML=o.groups(w).map(g=>`<section class="fgrp"><h3>${g.h}</h3>${g.html?(typeof g.html==='function'?g.html(w):g.html):`<div class="ef">${g.f.map(f=>fld(f,w)).join('')}</div>`}</section>`).join('')+'<input type="file" accept="image/*" hidden data-file>';initSlots(body);onCh(w,body);body.scrollTop=sc};
+  draw();if(o.preview)pvc=edPreview(()=>o.preview(w));
   const save=()=>{let ok=true,first=null;
     o.groups(w).forEach(g=>(g.f||[]).forEach(f=>{if(!f.req)return;const v=getP(w,f.k),inp=$(`[data-p="${f.k}"]`,body);if(!inp)return;const bad=v==null||String(v).trim()==='';fieldErr(inp,bad?'Required.':'');if(bad){ok=false;first=first||inp}}));
     if(!ok){first&&first.focus();toast('Please fill in the required fields');return}
     const v=o.validate&&o.validate(w);if(v){const inp=v.k&&$(`[data-p="${v.k}"]`,body);inp&&(fieldErr(inp,v.msg),inp.focus());toast(v.msg);return}
     if(o.onSave(w)===false)return;closeOv($('#eDrawer'))};
-  bindFields(body,w,{redraw:draw,redrawOn:o.redrawOn,onChange:o.onChange,click:o.click,save});
+  bindFields(body,w,{redraw:draw,redrawOn:o.redrawOn,onChange:onCh,click:(e,w2,r)=>{o.click&&o.click(e,w2,r);pvc&&pvc.update()},save});
   foot.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" type="button" id="edSave">${o.saveLabel||'Save'}</button><button class="btn" type="button" data-close>Cancel</button></div>${o.onDelete?'<button class="btn dng sb" type="button" id="edDel">Delete</button>':'<span></span>'}`;
   $('#edSave').onclick=save;if(o.onDelete)$('#edDel').onclick=()=>o.onDelete(w);
   openOv($('#eDrawer'))}
-function inlineForm(pane,fields,data,save,label,extra){const w=clone(data);
-  const draw=()=>{pane.innerHTML=`<div class="ef" style="max-width:860px">${fields(w).map(f=>fld(f,w)).join('')}</div>${extra?extra(w):''}<input type="file" accept="image/*" hidden data-file><div class="sticky-save"><button class="btn solid" type="button" data-save>${label||'Save changes'}</button></div>`;initSlots(pane)};
-  draw();bindFields(pane,w,{redraw:draw,save:()=>save(w),click:extra&&extra.click});return w}
+function inlineForm(pane,fields,data,save,label,extra,preview){const w=clone(data);let pvc=null,form=pane;
+  if(preview){pane.innerHTML='<div class="lpv-split"><div class="lpv-form"></div><div class="lpv-side"></div></div>';form=$('.lpv-form',pane)}
+  const draw=()=>{const ex=extra?extra(w):'',top=extra&&extra.top;form.innerHTML=`${top?ex:''}<div class="ef" style="max-width:860px">${fields(w).map(f=>fld(f,w)).join('')}</div>${top?'':ex}<input type="file" accept="image/*" hidden data-file><div class="sticky-save"><button class="btn solid" type="button" data-save>${label||'Save changes'}</button></div>`;initSlots(form);pvc&&pvc.update()};
+  draw();if(preview)pvc=pvMount($('.lpv-side',pane),()=>preview(w));
+  bindFields(form,w,{redraw:draw,save:()=>save(w),onChange:()=>pvc&&pvc.update(),click:extra&&extra.click});return w}
 
 /* ---------- generic CRUD lists ---------- */
 const CF={};let crudRedraw=()=>{};
@@ -2854,7 +2957,7 @@ CF.offers={label:'offer',arr:()=>DB.offers,vis:'active',visL:'Active',title:o=>e
 function crudHtml(k){const c=CF[k],arr=c.arr();
   return `<div class="a-tools"><button class="btn solid sb" type="button" data-add="${k}">Add ${c.label}</button></div>`+(arr.length?arr.map((o,i)=>`<div class="sec-row">${c.move?`<div class="mv"><button type="button" data-mvc="${k}|${i}|-1" aria-label="Move up"${i?'':' disabled'}>▲</button><button type="button" data-mvc="${k}|${i}|1" aria-label="Move down"${i<arr.length-1?'':' disabled'}>▼</button></div>`:'<span></span>'}<div class="nm" style="display:flex;gap:14px;align-items:center;min-width:0">${c.img&&c.img(o)?thumb(c.img(o)):''}<div style="min-width:0"><b>${c.title(o)}</b><small>${c.sub(o)}</small></div></div><div class="acts">${c.vis?`<label class="mchips"><input type="checkbox" data-visc="${k}|${i}"${o[c.vis]?' checked':''}><span>${c.visL||'Shown'}</span></label>`:''}<button class="rowbtn" type="button" data-editc="${k}|${i}">Edit</button><button class="rowbtn" type="button" data-delc="${k}|${i}" style="color:var(--bad)">Delete</button></div></div>`).join(''):'<p class="muted">Nothing here yet.</p>')}
 function openCrud(k,i){const c=CF[k],arr=c.arr(),isNew=i==null,data=isNew?c.blank():arr[i];
-  openForm({title:(isNew?'Add ':'Edit ')+c.label,data,groups:()=>[{h:c.label[0].toUpperCase()+c.label.slice(1),f:c.fields()}],
+  openForm({title:(isNew?'Add ':'Edit ')+c.label,data,groups:()=>[{h:c.label[0].toUpperCase()+c.label.slice(1),f:c.fields()}],preview:PVS[k]&&(w=>PVS[k](w,i,isNew)),
     validate:w=>c.validate&&c.validate(w,isNew),
     onSave:w=>{c.prep&&c.prep(w);if(isNew){w.id=uniq(c.idFrom?c.idFrom(w):(w.name||w.label||w.code||w.t||w.q||w.cap||k),arr);arr.push(w)}else arr[i]=w;if(!after(c.label[0].toUpperCase()+c.label.slice(1)+' saved'))return false;crudRedraw()},
     onDelete:isNew?null:()=>delCrud(k,i)})}
@@ -2896,13 +2999,13 @@ const csvCell=v=>{let s=v==null?'':String(v);if(/^[=+\-@]/.test(s)&&!/^-?\d+(\.\
 const toCsv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 function exportCsv(kind){
   let rows,name;
-  if(kind==='p'){name='pieces';rows=[['SKU','Name','Category','Collection','Status','Metal','Purity','Gross weight (g)','Net weight (g)','Making (%)','Stone value (INR)','Discount (%)','Fixed price (INR)','Shop price incl. GST (INR)','Stock','Gemstones','Occasions','Sample']].concat(DB.products.map(p=>[p.sku,p.name,catName(p.cat),colName(p.col),p.status,p.metal,p.purity,p.gross,p.net,p.making,p.stone,p.disc,p.fixed,p.por?'On request':Math.round(priceOf(p)),p.stock,(p.gems||[]).join('; '),(p.occ||[]).map(occName).join('; '),p.sample?'yes':'']))}
-  else if(kind==='o'){name='orders';rows=[['Order','Date','Status','Customer','Email','Phone','Items','Subtotal (INR)','Discount (INR)','Offer','Total (INR)','Payment','City','State','PIN','Gift','Gift message','Sample','Internal note']].concat(DB.orders.map(o=>{const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{};return [o.no,o.date,ORDER_LBL[o.status],c.name||s.name,c.email||s.email,c.phone||s.phone,o.items.map(i=>(pById(i.pid)||{name:'Removed piece'}).name+' x'+i.q).join('; '),Math.round(o.sub),Math.round(o.disc||0),o.offer,Math.round(o.total),o.pay,s.city,s.state,s.pin,o.gift?'yes':'',o.gift?o.gift.msg:'',o.sample?'yes':'',o.note]}))}
+  if(kind==='p'){name='pieces';rows=[['SKU','Name','Category','Collection','Status','Metal','Purity','Gross weight (g)','Net weight (g)','Making (%)','Stone value (INR)','Discount (%)','Fixed price (INR)','Shop price incl. GST (INR)','Stock','Gemstones','Occasions','Type','Gender','Metal colour','Sizes','BIS hallmark','HUID','Return days','Lifetime exchange','Sample']].concat(DB.products.map(p=>[p.sku,p.name,catName(p.cat),colName(p.col),p.status,p.metal,p.purity,p.gross,p.net,p.making,p.stone,p.disc,p.fixed,p.por?'On request':Math.round(priceOf(p)),p.stock,(p.gems||[]).join('; '),(p.occ||[]).map(occName).join('; '),p.type,p.gender,p.colour,p.sizes,p.bis?'yes':'',p.huid,p.returnDays,p.exchange?'yes':'',p.sample?'yes':'']))}
+  else if(kind==='o'){name='orders';rows=[['Order','Date','Status','Customer','Email','Phone','Items','Subtotal (INR)','Discount (INR)','Offer','Total (INR)','Payment','City','State','PIN','Gift','Gift message','Sample','Internal note']].concat(DB.orders.map(o=>{const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{};return [o.no,o.date,ORDER_LBL[o.status],c.name||s.name,c.email||s.email,c.phone||s.phone,o.items.map(i=>(pById(i.pid)||{name:'Removed piece'}).name+(i.sz?' (size '+i.sz+')':'')+' x'+i.q).join('; '),Math.round(o.sub),Math.round(o.disc||0),o.offer,Math.round(o.total),o.pay,s.city,s.state,s.pin,o.gift?'yes':'',o.gift?o.gift.msg:'',o.sample?'yes':'',o.note]}))}
   else{name='customers';rows=[['Name','Email','Phone','City','Joined','Orders','Spent (INR)']].concat(DB.customers.map(c=>{const O=DB.orders.filter(o=>o.cid===c.id&&o.status!=='cancelled');return [c.name,c.email,c.phone,c.city,c.joined,O.length,Math.round(O.reduce((a,o)=>a+o.total,0))]}))}
   dl('triyaksh-'+name+'-'+today()+'.csv',toCsv(rows),'text/csv;charset=utf-8');toast(rows.length-1+' row'+(rows.length===2?'':'s')+' exported')}
 function printSlip(o){
   const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{},gift=!!o.gift;
-  const rows=o.items.map(i=>{const p=pById(i.pid);return `<tr><td>${esc(p?p.name:'Removed piece')}<br><small>${esc(p?p.sku:'')}</small></td><td class="q">${i.q}</td>${gift?'':`<td class="r">${inr((i.price||(p?priceOf(p):0)||0)*i.q)}</td>`}</tr>`}).join('');
+  const rows=o.items.map(i=>{const p=pById(i.pid);return `<tr><td>${esc(p?p.name:'Removed piece')}<br><small>${esc(p?p.sku:'')}${i.sz?' · '+esc((p&&p.sizeLabel)||'Size')+' '+esc(i.sz):''}</small></td><td class="q">${i.q}</td>${gift?'':`<td class="r">${inr((i.price||(p?priceOf(p):0)||0)*i.q)}</td>`}</tr>`}).join('');
   $('#printArea').innerHTML=`<div class="slip"><header><div class="sl-mark">TRIYAKSH<small>FINE JEWELLERY</small></div><div class="sl-t"><b>Packing slip</b><br>Order ${esc(o.no)}<br>${dfmt(o.date)}</div></header>
 <section class="sl-two"><div><h4>Deliver to</h4><p>${esc(s.name||c.name||'')}<br>${esc(s.addr||'')}<br>${esc([s.city,s.state].filter(Boolean).join(', '))} ${esc(s.pin||'')}<br>${esc(s.phone||c.phone||'')}</p></div><div><h4>Payment</h4><p>${esc(o.pay||'')}</p>${o.sample?'<p><b>Sample order</b></p>':''}</div></section>
 <table><thead><tr><th>Piece</th><th class="q">Qty</th>${gift?'':'<th class="r">Amount</th>'}</tr></thead><tbody>${rows}</tbody></table>
@@ -2930,17 +3033,19 @@ function calcHtml(w){const c=calc(w);if(!c)return 'Price on request — no price
   return (w.metal?r(`Metal · ${+w.net||0} g × ${inr(c.rate)}/g`,inr(c.metal))+r(`Making · ${+w.making||0}%`,inr(c.making)):'')+r('Stones',inr(c.stone))+r(`GST · ${DB.site.gst}%`,inr(c.gst))+(c.fixed?r('Fixed price override',inr(c.mrp)):'')+(c.disc?r(`Discount · ${c.disc}%`,'−'+inr(c.mrp-c.total)):'')+`<div class="t"><span>Shop price</span><span>${inr(c.total)}</span></div>`}
 function openProduct(id,dupOf){const isNew=!id,src=dupOf?pById(dupOf):null;
   const data=isNew?(src?Object.assign(clone(src),{sku:src.sku+'-COPY',name:src.name+' (copy)',status:'draft',sales:0}):NEWP()):pById(id);
-  openForm({title:isNew?'Add piece':'Edit piece',data,redrawOn:['gems','por'],
+  openForm({title:isNew?'Add piece':'Edit piece',data,redrawOn:['gems','por','sizeLabel'],preview:PVS.product,
     groups:w=>[
       {h:'Basics',f:[{k:'name',l:'Name',req:1,full:1},{k:'sub',l:'One-line description',full:1},{k:'sku',l:'SKU',req:1},{k:'status',l:'Status',t:'select',o:[['live','Live — visible in the shop'],['draft','Draft — hidden'],['archived','Archived — hidden']]},{k:'cat',l:'Category',t:'select',o:()=>DB.cats.map(c=>[c.id,c.name])},{k:'col',l:'Collection',t:'select',o:()=>[['','None'],...DB.collections.map(c=>[c.id,c.name])]}]},
       {h:'Attributes',f:[{k:'metal',l:'Metal',t:'select',o:()=>[['','None — loose stones'],...METALS]},{k:'purity',l:'Purity',t:'select',o:()=>[['','—'],...PURITIES.map(x=>[x,x+' · hallmark '+HALL[x]])]},{k:'gems',l:'Gemstones',t:'multi',o:GEMS,full:1},{k:'occ',l:'Occasions',t:'multi',o:()=>DB.occasions.map(o=>[o.id,o.name]),full:1},{k:'tags',l:'Shop tags',t:'multi',o:[['new','New arrival'],['trending','Trending'],['bridal','Bridal'],['gift','Gift']],full:1}]},
       {h:'Pricing',f:[{k:'por',l:'Price on request',t:'toggle',on:'Hide the price; customers enquire instead',full:1},...(w.por?[]:[{k:'gross',l:'Gross weight (g)',t:'number'},{k:'net',l:'Net metal weight (g)',t:'number'},{k:'making',l:'Making charge (% of metal)',t:'number'},{k:'stone',l:'Stone value (₹)',t:'number'},{k:'disc',l:'Discount (%)',t:'number'},{k:'fixed',l:'Fixed price override (₹)',t:'number',hint:'0 = calculate from weight and rate.'}]),{k:'__calc',l:'Price preview',t:'text',full:1}]},
+      {h:'Design & fit',f:[{k:'type',l:'Jewellery type',hint:'e.g. Drop earrings, Halo ring, Link bracelet.'},{k:'gender',l:'Gender',t:'select',o:()=>[['','Not set'],...GENDERS]},{k:'colour',l:'Metal colour',t:'select',o:()=>[['','Not set'],...COLOURS]},{k:'sizeLabel',l:'Size type',t:'select',o:()=>[['','No sizes'],...SIZE_LABELS]},...(w.sizeLabel?[{k:'sizes',l:'Available sizes',full:1,hint:'Comma separated, e.g. <code>10, 12, 14, 16</code>. Customers must pick one before adding to bag.'}]:[]),{k:'height',l:'Height (mm)',t:'number'},{k:'width',l:'Width (mm)',t:'number'}]},
+      {h:'Assurance & services',f:[{k:'bis',l:'BIS hallmark',t:'toggle',on:'Hallmarked by the Bureau of Indian Standards'},{k:'huid',l:'HUID',hint:'6-character hallmark unique ID.'},{k:'returnDays',l:'Return window (days)',t:'number',step:1,hint:'0 or empty = no returns shown.'},{k:'mto',l:'Made to order',hint:'Lead time, e.g. <code>Ready in 3–4 weeks</code>.'},{k:'exchange',l:'Lifetime exchange',t:'toggle',on:'Offer lifetime exchange'},{k:'buyback',l:'Buyback',t:'toggle',on:'Offer buyback'},{k:'custom',l:'Customisable',t:'toggle',on:'Can be customised on request'}]},
       {h:'Inventory',f:[{k:'stock',l:'Units in stock',t:'number',step:1},{k:'sales',l:'Popularity score',t:'number',step:1,hint:'Used by “Popular” sorting.'}]},
-      {h:'Details',f:[{k:'desc',l:'Description',t:'textarea',rows:4,full:1},{k:'stoneNote',l:'Stones, in a line'},{k:'dims',l:'Dimensions'},{k:'cert',l:'Certification'},...(w.gems.includes('Diamond')?[{k:'diamond.ct',l:'Diamond weight (ct)'},{k:'diamond.clarity',l:'Diamond clarity'},{k:'diamond.colour',l:'Diamond colour'}]:[]),{k:'care',l:'Care note (optional)',t:'textarea',rows:3,full:1},{k:'sample',l:'Sample data',t:'toggle',on:'Label this piece “sample” in the shop',full:1}]},
+      {h:'Details',f:[{k:'desc',l:'Description',t:'textarea',rows:4,full:1},{k:'stoneNote',l:'Stones, in a line'},{k:'dims',l:'Dimensions'},{k:'cert',l:'Certification'},{k:'gemCount',l:'Gemstone count',t:'number',step:1},{k:'gemWt',l:'Gemstone weight (ct)',t:'number'},{k:'gemShape',l:'Gemstone shape',hint:'e.g. Pear, Oval, Emerald cut.'},...(w.gems.includes('Diamond')?[{k:'diamond.ct',l:'Diamond weight (ct)'},{k:'diamond.count',l:'Diamond count',t:'number',step:1},{k:'diamond.shape',l:'Diamond shape'},{k:'diamond.clarity',l:'Diamond clarity'},{k:'diamond.colour',l:'Diamond colour'},{k:'diamond.setting',l:'Setting',hint:'e.g. Prong, Pavé, Bezel.'}]:[]),{k:'care',l:'Care note (optional)',t:'textarea',rows:3,full:1},{k:'sample',l:'Sample data',t:'toggle',on:'Label this piece “sample” in the shop',full:1}]},
       {h:'Images',f:[{k:'imgs',l:'Photographs',t:'images',min:1,max:8,full:1}]}],
     onChange:(w,root)=>{const f=$('#ef-__calc',root);if(f&&!f.dataset.done){f.closest('.f').innerHTML=`<span class="lab">Price preview</span><div class="calc" id="calcBox"></div>`}const b=$('#calcBox',root);if(b)b.innerHTML=calcHtml(w)},
     validate:w=>{if(DB.products.some(x=>x.sku.toLowerCase()===String(w.sku).trim().toLowerCase()&&x.id!==w.id))return{k:'sku',msg:'That SKU is already used.'};if(w.status==='live'&&!(w.imgs||[]).some(i=>i.src))return{msg:'Add at least one photograph before setting a piece live.'}},
-    onSave:w=>{['gross','net','making','stone','disc','fixed','sales'].forEach(k=>w[k]=Math.max(0,+w[k]||0));w.stock=Math.max(0,Math.round(+w.stock||0));w.sku=String(w.sku).trim();if(w.disc>100)w.disc=100;if(!w.gems.includes('Diamond'))w.diamond=null;else w.diamond=w.diamond||{};if(!w.metal){w.purity=''}
+    onSave:w=>{['gross','net','making','stone','disc','fixed','sales'].forEach(k=>w[k]=Math.max(0,+w[k]||0));w.stock=Math.max(0,Math.round(+w.stock||0));if(!w.sizeLabel)w.sizes='';w.sizes=String(w.sizes||'').split(',').map(x=>x.trim()).filter(Boolean).join(', ');w.huid=String(w.huid||'').trim().toUpperCase();w.sku=String(w.sku).trim();if(w.disc>100)w.disc=100;if(!w.gems.includes('Diamond'))w.diamond=null;else w.diamond=w.diamond||{};if(!w.metal){w.purity=''}
       if(isNew){w.id=uniq(w.name,DB.products);w.created=today();DB.products.unshift(w)}else{const i=DB.products.findIndex(x=>x.id===w.id);DB.products[i]=w}
       if(!after(isNew?'Piece added':'Piece saved'))return false;crudRedraw()},
     onDelete:isNew?null:()=>delProduct(id)})}
@@ -2965,7 +3070,17 @@ views.pricing={t:'Pricing & offers',tabs:[['rates','Rates & GST'],['bulk','Bulk 
   if(tab==='offers'){crudRedraw=()=>views.pricing.draw($('#aPane'),'offers');p.innerHTML=crudHtml('offers')+'<p class="fnote" style="margin-top:20px">Customers apply a code in the bag or at checkout. Percentage offers can have a maximum; every offer can have a minimum order.</p>';return}
   if(tab==='bulk'){p.innerHTML=`<div style="max-width:620px"><p class="muted" style="margin:0 0 20px">Change many pieces at once. Archived pieces and price-on-request pieces are skipped.</p><div class="ef"><div class="f"><label for="bkS">Apply to</label><select id="bkS"><option value="">All pieces</option>${DB.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="f"><label for="bkF">Set</label><select id="bkF"><option value="making">Making charge (%)</option><option value="disc">Discount (%)</option></select></div><div class="f"><label for="bkV">New value</label><input id="bkV" type="number" min="0" max="100" step="any" inputmode="decimal" value="12"></div></div><div class="sticky-save"><button class="btn solid" type="button" id="bkGo">Apply to pieces</button></div></div>`;return}
   const R=DB.rates,rows=PURITIES.map(k=>[k,k==='925'?'Silver 925 (per g)':k+' gold (per g)']).concat([['Platinum','Platinum (per g)']]);
-  inlineForm(p,()=>[...rows.map(([k,l])=>({k:'r.'+k,l:l+' · ₹',t:'number'})),{k:'gst',l:'GST on jewellery (%)',t:'number'},{k:'note',l:'Rate note shown in the shop',full:1}],{r:Object.fromEntries(rows.map(([k])=>[k,R[k]||0])),gst:DB.site.gst,note:R.note},w=>{rows.forEach(([k])=>R[k]=+w.r[k]||0);DB.site.gst=Math.max(0,+w.gst||0);R.note=w.note;R.updated=dfmt(today());const n=DB.products.filter(x=>!x.por&&x.metal).length;if(after(`Rates updated — ${n} pieces repriced`))views.pricing.draw($('#aPane'),'rates')},'Update rates',()=>`<p class="fnote" style="margin-top:18px">Last updated ${esc(R.updated)}. Every gold, platinum and silver piece reprices from these rates immediately. Seeded rates are indicative only.</p>`)},
+  const LV=DB.rates.live;
+  inlineForm(p,w=>[{k:'gp',l:'Gold premium over international spot (%)',t:'number',hint:'Import duty and local premium. Set it so 24K matches your bullion dealer or the IBJA rate.'},{k:'sp',l:'Silver & platinum premium (%)',t:'number'},{k:'auto',l:'Daily update',t:'toggle',on:'Fetch live rates and apply them once a day',full:1},...rows.map(([k,l])=>({k:'r.'+k,l:l+' · ₹',t:'number'})),{k:'gst',l:'GST on jewellery (%)',t:'number'},{k:'note',l:'Rate note shown in the shop',full:1}],
+    {r:Object.fromEntries(rows.map(([k])=>[k,R[k]||0])),gst:DB.site.gst,note:R.note,gp:LV.gp,sp:LV.sp,auto:!!LV.auto,spot:LV.spot,fetched:false},
+    w=>{if(w.auto&&(w.gp===''||w.gp==null)){toast('Set the gold premium before switching on the daily update');return}
+      rows.forEach(([k])=>R[k]=+w.r[k]||0);DB.site.gst=Math.max(0,+w.gst||0);R.note=w.note;R.updated=dfmt(today());
+      Object.assign(LV,{gp:w.gp===''?'':+w.gp,sp:w.sp===''?'':+w.sp,auto:!!w.auto,spot:w.spot||LV.spot,last:w.fetched?today():LV.last});
+      const n=DB.products.filter(x=>!x.por&&x.metal).length;if(after(`Rates updated — ${n} pieces repriced`))views.pricing.draw($('#aPane'),'rates')},'Update rates',
+    Object.assign(w=>`<div class="live-r"><h3 class="a-h" style="margin:0 0 6px">Live market rates</h3><p class="muted" style="margin:0 0 12px">${esc(spotLine(w.spot))}</p><div class="a-tools"><button class="btn solid sb" type="button" data-live>Fetch live rates</button>${w.fetched?'<span class="pill ok">Filled in — check the preview, then Update rates</span>':''}</div></div><p class="fnote" style="margin-top:18px">Last updated ${esc(R.updated)}${LV.auto?' · updates daily':''}. Every gold, platinum and silver piece reprices from these rates. Rates and settings are saved in this browser.</p>`,
+      {click:(e,w,redraw)=>{const b=e.target.closest('[data-live]');if(!b)return;b.disabled=true;b.textContent='Fetching…';
+        fetchSpot().then(sp=>{w.spot=sp;w.fetched=true;Object.assign(w.r,ratesFromSpot(sp,w.gp,w.sp));redraw();toast((w.gp===''||w.gp==null)?'Live spot rates filled in — add the premium for Indian market rates':'Live rates filled in')})
+          .catch(err=>{b.disabled=false;b.textContent='Fetch live rates';toast('Could not reach the live rate service — try again shortly')})},top:1}),PVS.rates)},
   ev(e,tab){if(tab==='offers')return crudEv(e);if(e.target.closest('#bkGo')){const s=$('#bkS').value,f=$('#bkF').value,v=Math.max(0,Math.min(100,+$('#bkV').value||0)),L=DB.products.filter(x=>x.status!=='archived'&&!x.por&&(!s||x.cat===s));
     confirmBox('Change '+L.length+' pieces?',`Set ${f==='making'?'making charge':'discount'} to ${v}% on ${L.length} piece${L.length===1?'':'s'}${s?' in '+catName(s):''}.`,'Apply',()=>{L.forEach(x=>x[f]=v);after(`${L.length} pieces updated`)})}},
   ch(e,tab){}};
@@ -2981,19 +3096,19 @@ views.homepage={t:'Homepage',tabs:[['sections','Sections'],['banners','Hero bann
   ev(e,tab){if(tab!=='sections')return crudEv(e);const d=e.target.closest('[data-hmv],[data-hedit],[data-hvis]');if(!d)return;
     if(d.dataset.hmv){const[i,dir]=d.dataset.hmv.split('|').map(Number),j=i+dir;[DB.home[i],DB.home[j]]=[DB.home[j],DB.home[i]];after();views.homepage.draw($('#aPane'),tab)}
     else if(d.dataset.hvis){DB.home[+d.dataset.hvis].visible=d.checked;after('Saved')}
-    else{const i=+d.dataset.hedit,s=DB.home[i];openForm({title:'Edit section',data:s,groups:w=>[{h:'Section',f:[{k:'title',l:'Title',req:1,full:1,hint:'Wrap a word in &lt;em&gt;…&lt;/em&gt; for italics.'},{k:'sub',l:'Sub-heading',full:1},...(s.type==='campaign'?[{k:'ref',l:'Campaign shown',t:'select',o:()=>DB.campaigns.map(c=>[c.id,plain(c.title)])}]:[]),{k:'visible',l:'Visible',t:'toggle',on:'Show on the homepage'}]},...(['hero','campaign','philosophy','craft','story','gallery','trust'].includes(s.type)?[{h:'Where its content lives',html:`<p class="muted" style="margin:0">${({hero:'Hero banners tab',campaign:'Campaigns tab',philosophy:'Content › Philosophy',craft:'Content › Craft',story:'Content › Story',gallery:'Gallery tab',trust:'Trust points tab'})[s.type]}.</p>`}]:[])],onSave:w=>{DB.home[i]=w;if(!after('Section saved'))return false;views.homepage.draw($('#aPane'),tab)}})}}};
+    else{const i=+d.dataset.hedit,s=DB.home[i];openForm({title:'Edit section',data:s,preview:PVS.homeSection,groups:w=>[{h:'Section',f:[{k:'title',l:'Title',req:1,full:1,hint:'Wrap a word in &lt;em&gt;…&lt;/em&gt; for italics.'},{k:'sub',l:'Sub-heading',full:1},...(s.type==='campaign'?[{k:'ref',l:'Campaign shown',t:'select',o:()=>DB.campaigns.map(c=>[c.id,plain(c.title)])}]:[]),{k:'visible',l:'Visible',t:'toggle',on:'Show on the homepage'}]},...(['hero','campaign','philosophy','craft','story','gallery','trust'].includes(s.type)?[{h:'Where its content lives',html:`<p class="muted" style="margin:0">${({hero:'Hero banners tab',campaign:'Campaigns tab',philosophy:'Content › Philosophy',craft:'Content › Craft',story:'Content › Story',gallery:'Gallery tab',trust:'Trust points tab'})[s.type]}.</p>`}]:[])],onSave:w=>{DB.home[i]=w;if(!after('Section saved'))return false;views.homepage.draw($('#aPane'),tab)}})}}};
 
 /* content */
 views.content={t:'Content',tabs:[['announce','Announcement'],['philosophy','Philosophy'],['story','Our story'],['craft','Craftsmanship'],['stores','Stores'],['faqs','FAQs'],['guides','Care guides']],draw(p,tab){
   crudRedraw=()=>views.content.draw($('#aPane'),tab);
-  if(tab==='announce'){inlineForm(p,()=>[{k:'on',l:'Announcement bar',t:'toggle',on:'Show above the header',full:1},{k:'text',l:'Message',full:1},{k:'cta',l:'Link label'},{k:'link',l:'Link',hint:'e.g. <code>#shop?occ=wedding</code>'}],DB.announce,w=>{Object.assign(DB.announce,w);after('Announcement saved')});return}
-  if(tab==='philosophy'){inlineForm(p,()=>[{k:'philosophy',l:'Philosophy statement',t:'textarea',rows:5,full:1,hint:'Shown word by word on the homepage as the visitor scrolls.'}],{philosophy:DB.cms.philosophy},w=>{DB.cms.philosophy=w.philosophy;after('Saved')});return}
+  if(tab==='announce'){inlineForm(p,()=>[{k:'on',l:'Announcement bar',t:'toggle',on:'Show above the header',full:1},{k:'text',l:'Message',full:1},{k:'cta',l:'Link label'},{k:'link',l:'Link',hint:'e.g. <code>#shop?occ=wedding</code>'}],DB.announce,w=>{Object.assign(DB.announce,w);after('Announcement saved')},null,null,PVS.announce);return}
+  if(tab==='philosophy'){inlineForm(p,()=>[{k:'philosophy',l:'Philosophy statement',t:'textarea',rows:5,full:1,hint:'Shown word by word on the homepage as the visitor scrolls.'}],{philosophy:DB.cms.philosophy},w=>{DB.cms.philosophy=w.philosophy;after('Saved')},null,null,PVS.philosophy);return}
   if(tab==='story'||tab==='craft'){const S0=DB.cms[tab],isS=tab==='story';
     p.innerHTML=`<p class="muted" style="margin:0 0 18px;max-width:620px">${esc(S0.lede)}</p><div class="a-tools"><button class="btn solid sb" type="button" data-edstory>Edit ${isS?'story page':'craftsmanship page'}</button><a class="btn sb" href="#${isS?'story':'craft'}">View page${arrow}</a></div><div class="media-g">${(isS?[S0.open,...S0.chapters.map(c=>c.img)]:S0.steps.map(s=>s.img)).map(i=>`<figure>${phHtml(i,'')}</figure>`).join('')}</div>`;initSlots(p);return}
   p.innerHTML=crudHtml(tab)},
   ev(e,tab){if(e.target.closest('[data-edstory]')){editStory(tab);return}if(!['story','craft','announce','philosophy'].includes(tab))return crudEv(e)}};
 function editStory(tab){const isS=tab==='story',key=isS?'chapters':'steps',blank=()=>isS?{id:uid('s'),label:'Chapter',title:'New <em>chapter</em>',body:'',img:blankImg()}:{t:'New stage',d:'',img:blankImg()};
-  openForm({title:isS?'Edit our story':'Edit craftsmanship',data:DB.cms[tab],
+  openForm({title:isS?'Edit our story':'Edit craftsmanship',data:DB.cms[tab],preview:PVS[tab],
     groups:w=>[{h:'Intro',f:[{k:'lede',l:'Introduction',t:'textarea',rows:3,full:1},...(isS?[{k:'open',l:'Opening image',t:'image',full:1},{k:'quote',l:'Pull quote',full:1},{k:'cite',l:'Quote credit',full:1}]:[])]},
       ...w[key].map((c,i)=>({h:(isS?'Chapter ':'Stage ')+(i+1),f:isS?[{k:`${key}.${i}.label`,l:'Label'},{k:`${key}.${i}.title`,l:'Title',hint:'Wrap a word in &lt;em&gt;…&lt;/em&gt; for italics.'},{k:`${key}.${i}.body`,l:'Text',t:'textarea',rows:4,full:1},{k:`${key}.${i}.img`,l:'Image',t:'image',full:1}]:[{k:`${key}.${i}.t`,l:'Stage name'},{k:`${key}.${i}.d`,l:'Description',t:'textarea',rows:3,full:1},{k:`${key}.${i}.img`,l:'Image',t:'image',full:1}],})),
       {h:'Add or remove',html:w=>`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sb" type="button" data-addx>Add ${isS?'chapter':'stage'}</button>${w[key].length>2?`<button class="btn sb dng" type="button" data-rmx>Remove last</button>`:''}</div>`}],
@@ -3016,6 +3131,7 @@ function openOrder(id){const o=DB.orders.find(x=>x.id===id);if(!o)return;const c
   const commit=(st)=>{setOrderStatus(o,st);o.note=$('#osN').value.trim();if(after('Order '+o.no+' updated')){closeOv($('#eDrawer'));views[aView].draw($('#aPane'),AT[aView])}};
   $('#osSave').onclick=()=>commit($('#osS').value);$('#osPrint').onclick=()=>printSlip(o);if(nxt)$('#osAdv').onclick=()=>commit(nxt);
   $('#osDel').onclick=()=>confirmBox('Delete order '+o.no+'?','The order record is removed. Stock is not changed.','Delete order',()=>{DB.orders=DB.orders.filter(x=>x.id!==o.id);closeOv($('#eDrawer'));after('Order deleted');views[aView].draw($('#aPane'),AT[aView])},true);
+  edPreview(()=>PVS.order(o));
   openOv($('#eDrawer'))}
 
 /* customers */
@@ -3023,7 +3139,7 @@ const custOrders=id=>DB.orders.filter(o=>o.cid===id);
 function custTable(){const q=AF.c.q.toLowerCase(),L=DB.customers.filter(c=>!q||(c.name+c.email+c.city).toLowerCase().includes(q));
   $('#cTbl').innerHTML=L.length?`<div class="tbl-w"><table class="tbl v3"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Joined</th><th>Orders</th><th>Spent</th></tr></thead><tbody>${L.map((c,i)=>{const O=custOrders(c.id).filter(o=>o.status!=='cancelled');return `<tr data-cust="${c.id}" tabindex="0" style="--i:${Math.min(i,12)}"><td><b>${esc(c.name)}</b></td><td>${esc(c.email)}</td><td>${esc(c.phone||'—')}</td><td>${esc(c.city||'—')}</td><td>${dfmt(c.joined)}</td><td>${O.length}</td><td>${inr(O.reduce((a,o)=>a+o.total,0))}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No customers match.</p>'}
 function openCustomer(id){const isNew=!id,data=isNew?{name:'',email:'',phone:'',city:'',joined:today()}:DB.customers.find(c=>c.id===id);
-  openForm({title:isNew?'Add customer':'Edit customer',data,groups:w=>[{h:'Details',f:[{k:'name',l:'Full name',req:1},{k:'email',l:'Email',req:1,type:'email'},{k:'phone',l:'Phone',type:'tel'},{k:'city',l:'City'},{k:'joined',l:'Joined',type:'date'}]},...(isNew?[]:[{h:'Orders',html:`<p style="margin:0">${custOrders(id).map(o=>`${esc(o.no)} · ${ORDER_LBL[o.status]} · ${inr(o.total)}`).join('<br>')||'<span class="muted">No orders.</span>'}</p>`}])],
+  openForm({title:isNew?'Add customer':'Edit customer',data,preview:PVS.customer,groups:w=>[{h:'Details',f:[{k:'name',l:'Full name',req:1},{k:'email',l:'Email',req:1,type:'email'},{k:'phone',l:'Phone',type:'tel'},{k:'city',l:'City'},{k:'joined',l:'Joined',type:'date'}]},...(isNew?[]:[{h:'Orders',html:`<p style="margin:0">${custOrders(id).map(o=>`${esc(o.no)} · ${ORDER_LBL[o.status]} · ${inr(o.total)}`).join('<br>')||'<span class="muted">No orders.</span>'}</p>`}])],
     validate:w=>{if(!validEmail(w.email))return{k:'email',msg:'Enter a valid email.'};if(DB.customers.some(c=>c.email.toLowerCase()===w.email.trim().toLowerCase()&&c.id!==w.id))return{k:'email',msg:'A customer with this email already exists.'}},
     onSave:w=>{w.email=w.email.trim();w.name=w.name.trim();if(isNew){w.id=uid('u');DB.customers.push(w)}else DB.customers[DB.customers.findIndex(c=>c.id===w.id)]=w;if(!after('Customer saved'))return false;custTable()},
     onDelete:isNew?null:()=>confirmBox('Delete this customer?','Their orders stay in Orders, shown as “Guest”.','Delete',()=>{DB.customers=DB.customers.filter(c=>c.id!==id);if(S.user&&S.user.id===id){S.user=null;save()}closeOv($('#eDrawer'));after('Customer deleted');custTable()},true)})}
@@ -3047,10 +3163,10 @@ views.media={t:'Media',act:()=>'<button class="btn solid sb" type="button" data-
 
 /* settings */
 views.settings={t:'Settings',tabs:[['site','Site details'],['delivery','Delivery'],['backup','Backup & data']],draw(p,tab){
-  if(tab==='site'){inlineForm(p,()=>[{k:'name',l:'Brand name',req:1},{k:'tagline',l:'Tagline'},{k:'whatsapp',l:'WhatsApp number',mode:'numeric',hint:'Digits with country code, no + — e.g. <code>919812345678</code>. Used by every WhatsApp button.'},{k:'phone',l:'Phone',type:'tel'},{k:'email',l:'Email',type:'email'},{k:'hours',l:'Opening hours'},{k:'address',l:'Head-office address',t:'textarea',rows:3,full:1},{k:'shipNote',l:'Shipping & returns note',t:'textarea',rows:3,full:1,hint:'Shown on Help › Shipping & returns. Replace with the real policy.'},{k:'imageNote',l:'Image note',t:'textarea',rows:2,full:1,hint:'Shown under story imagery. Clear it once real photography is in place.'},{k:'social.instagram',l:'Instagram URL',type:'url'},{k:'social.pinterest',l:'Pinterest URL',type:'url'},{k:'social.facebook',l:'Facebook URL',type:'url'}],DB.site,w=>{if(!String(w.name).trim()){toast('Brand name is required');return}const g=DB.site.gst;Object.assign(DB.site,w,{gst:g});after('Site details saved')});return}
+  if(tab==='site'){inlineForm(p,()=>[{k:'name',l:'Brand name',req:1},{k:'tagline',l:'Tagline'},{k:'whatsapp',l:'WhatsApp number',mode:'numeric',hint:'Digits with country code, no + — e.g. <code>919812345678</code>. Used by every WhatsApp button.'},{k:'phone',l:'Phone',type:'tel'},{k:'email',l:'Email',type:'email'},{k:'hours',l:'Opening hours'},{k:'address',l:'Head-office address',t:'textarea',rows:3,full:1},{k:'shipNote',l:'Shipping & returns note',t:'textarea',rows:3,full:1,hint:'Shown on Help › Shipping & returns. Replace with the real policy.'},{k:'imageNote',l:'Image note',t:'textarea',rows:2,full:1,hint:'Shown under story imagery. Clear it once real photography is in place.'},{k:'social.instagram',l:'Instagram URL',type:'url'},{k:'social.pinterest',l:'Pinterest URL',type:'url'},{k:'social.facebook',l:'Facebook URL',type:'url'}],DB.site,w=>{if(!String(w.name).trim()){toast('Brand name is required');return}const g=DB.site.gst;Object.assign(DB.site,w,{gst:g});after('Site details saved')},null,null,PVS.site);return}
   if(tab==='delivery'){const D=DB.delivery;
     inlineForm(p,w=>[{k:'def.days',l:'Standard delivery time'},{k:'def.note',l:'Standard delivery note'},{k:'blockedTxt',l:'Unserviceable PIN first digits',hint:'Comma separated. Indian PIN codes never start with 0 or 9.'},...w.rules.flatMap((r,i)=>[{k:`rules.${i}.p`,l:`Rule ${i+1} · PIN starts with`,mode:'numeric'},{k:`rules.${i}.days`,l:'Delivery time'},{k:`rules.${i}.note`,l:'Note',full:1}])],{def:clone(D.def),rules:clone(D.rules),blockedTxt:D.blocked.join(',')},w=>{D.def=w.def;D.rules=w.rules.filter(r=>String(r.p||'').trim()).map(r=>({p:String(r.p).trim(),days:r.days||D.def.days,note:r.note||''}));D.blocked=String(w.blockedTxt).split(',').map(x=>x.trim()).filter(Boolean);after('Delivery rules saved');views.settings.draw($('#aPane'),'delivery')},'Save delivery rules',
-      Object.assign(w=>`<div class="a-tools" style="margin-top:16px"><button class="btn sb" type="button" data-addr>Add a PIN rule</button>${w.rules.length?'<button class="btn sb dng" type="button" data-rmr>Remove last rule</button>':''}</div>`,{click:(e,w,redraw)=>{if(e.target.closest('[data-addr]')){w.rules.push({p:'',days:'',note:''});redraw()}else if(e.target.closest('[data-rmr]')){w.rules.pop();redraw()}}}));return}
+      Object.assign(w=>`<div class="a-tools" style="margin-top:16px"><button class="btn sb" type="button" data-addr>Add a PIN rule</button>${w.rules.length?'<button class="btn sb dng" type="button" data-rmr>Remove last rule</button>':''}</div>`,{click:(e,w,redraw)=>{if(e.target.closest('[data-addr]')){w.rules.push({p:'',days:'',note:''});redraw()}else if(e.target.closest('[data-rmr]')){w.rules.pop();redraw()}}}),PVS.delivery);return}
   const sz=new Blob([JSON.stringify(DB)]).size,pc=Math.min(1,sz/5e6);
   p.innerHTML=`<div style="max-width:620px"><h2 class="a-h">Browser storage</h2><div class="store-meter"><i style="transform:scaleX(${pc.toFixed(3)})"></i></div><p class="muted" style="margin:6px 0 28px">${(sz/1024).toFixed(0)} KB of roughly 5 MB used. Uploaded images are the main cost.</p>
 <h2 class="a-h">Backup</h2><p class="muted" style="margin:0 0 14px">Download everything — catalogue, orders, customers, content and uploaded images — as one JSON file, or load one back in.</p><div class="a-tools"><button class="btn solid sb" type="button" id="bkExp">Export data</button><button class="btn sb" type="button" id="bkImp">Import data</button><input type="file" accept="application/json,.json" hidden id="bkFile"></div>
@@ -3080,6 +3196,109 @@ aBody.addEventListener('input',e=>{const V=views[aView];V.inp&&V.inp(e,AT[aView]
 aBody.addEventListener('change',e=>{const V=views[aView];V.ch&&V.ch(e,AT[aView])});
 aBody.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('tr[data-edit],tr[data-order],tr[data-cust]');if(r&&e.target===r)r.click()}});
 aTopAct.addEventListener('click',e=>{if(e.target.closest('[data-new]'))openProduct();if(e.target.closest('[data-newc]'))openCustomer();if(e.target.closest('[data-mup]'))$('#mFile').click()});
+
+/* ================= admin · live preview =================
+   Every edit form shows the storefront as it will look with the unsaved changes.
+   Previews are drawn with the shop's own templates (heroHtml, SEC, pdpHtml, storyHtml…)
+   inside an isolated iframe that carries the site's stylesheet, so phone and desktop
+   media queries respond to the real width. Nothing is saved until the form is saved. */
+const PV={dev:(()=>{let v=null;try{v=localStorage.getItem('tfpvd')}catch(e){}return v||(innerWidth<700?'mob':'desk')})(),css:null,links:null};
+const PV_W={desk:1280,mob:390};
+const PV_FIX=`html,body{margin:0;background:var(--ivory);overflow:hidden}
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+[data-reveal],[data-split],.w>span,.ln,.wd,[data-mask],[data-par],.ph,.ph-in,.mega li a{opacity:1!important;transform:none!important;clip-path:none!important;visibility:visible!important}
+.ph-in{inset:0!important}a,button,input,select,textarea,label{pointer-events:none!important}
+.hdr{position:relative!important;transform:none!important}.mega{position:relative!important;top:0!important}
+.pv-cap{font:600 11px/1 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6B655E;padding:22px var(--pad) 10px;margin:0}
+.pv-ratepop{position:static!important;margin:24px var(--pad);max-width:340px}
+.pdp{margin-top:0!important;padding-top:8px!important}`;
+function pvAssets(){if(PV.css==null){PV.css=$$('style').map(s=>s.textContent).join('\n');PV.links=$$('link[rel=stylesheet]').map(l=>`<link rel="stylesheet" href="${esc(l.href)}">`).join('')}}
+/* turn lazy image slots into ready-to-paint ones (the iframe runs no scripts) */
+function pvPrep(html){const d=document.createElement('div');d.innerHTML=html;
+  $$('.ph',d).forEach(p=>{if(p.querySelector(':scope>.ph-in'))return;const s=p.dataset.src;
+    p.insertAdjacentHTML('afterbegin',`<span class="ph-in"><i class="ph-img"${s?` style="background-image:url(&quot;${esc(s)}&quot;)"`:''}></i></span>`);if(s)p.classList.add('loaded')});
+  return d.innerHTML}
+/* run a storefront template against a patched copy of DB, then put DB back */
+function withDB(patch,fn){const saved={};const set=(k,v)=>{if(!(k in saved))saved[k]=DB[k];DB[k]=v};
+  try{patch(set);return fn()}finally{Object.keys(saved).forEach(k=>DB[k]=saved[k])}}
+const listWith=(arr,i,w,isNew)=>{const c=arr.slice();if(isNew||i==null)c.push(w);else c[i]=w;return c};
+const secOf=type=>DB.home.find(s=>s.type===type)||{title:'',sub:''};
+const pvCap=t=>`<p class="pv-cap">${esc(t)}</p>`;
+/* the site header, with the announcement, menu row or an open mega-menu swapped in */
+function pvHeader(o={}){const h=$('#hdr').cloneNode(true);h.classList.remove('scrolled','hide');
+  const a=$('#ann',h),A=o.ann||DB.announce;
+  if(A.on&&A.text){a.style.display='';h.classList.add('has-ann');a.innerHTML=annHtml(A)}else{a.style.display='none';h.classList.remove('has-ann')}
+  if(o.nav){const r=$('#navrow',h);if(r)r.innerHTML=o.nav.map(n=>`<a href="${navHref(n)}" aria-expanded="${o.mega&&n===o.mega?'true':'false'}">${esc(n.label)}</a>`).join('')}
+  const m=$('#mega',h);if(m){if(o.mega){m.classList.add('open');$('#megaIn',m).innerHTML=megaHtml(o.mega)}else m.classList.remove('open')}
+  return h.outerHTML}
+
+/* ---------- the panel ---------- */
+function pvMount(host,render){host.innerHTML=`<div class="lpv" data-lpv><div class="lpv-h"><span class="lpv-t">Live preview</span><span class="lpv-note" data-pvnote></span><div class="lpv-dev" role="group" aria-label="Preview size"><button type="button" data-pvd="desk">Desktop</button><button type="button" data-pvd="mob">Phone</button></div><a class="lpv-open" data-pvlink target="_blank" rel="noopener" hidden>Open page ↗</a><button type="button" class="lpv-tg" data-pvt aria-expanded="true">Hide</button></div><div class="lpv-stage" data-pvstage><iframe title="Live preview of the shop" tabindex="-1"></iframe></div></div>`;
+  const el=host.firstElementChild,ctl={el,render,t:0,ready:false,dev:null};
+  ctl.update=()=>{clearTimeout(ctl.t);ctl.t=setTimeout(()=>pvDraw(ctl),140)};
+  el.addEventListener('click',e=>{const d=e.target.closest('[data-pvd]');
+    if(d){e.stopPropagation();PV.dev=d.dataset.pvd;try{localStorage.setItem('tfpvd',PV.dev)}catch(x){}pvDraw(ctl);return}
+    const t=e.target.closest('[data-pvt]');if(t){e.stopPropagation();const min=el.classList.toggle('min');t.textContent=min?'Show':'Hide';t.setAttribute('aria-expanded',String(!min));if(!min)pvFit(ctl)}});
+  if('ResizeObserver' in window){let lw=0;ctl.ro=new ResizeObserver(()=>{const w=el.clientWidth;if(w!==lw){lw=w;pvFit(ctl)}});ctl.ro.observe(el)}
+  pvDraw(ctl);return ctl}
+function pvDraw(ctl){if(!ctl.el.isConnected)return;pvAssets();let r;
+  try{r=ctl.render()||{}}catch(e){console.error(e);r={html:'<p style="padding:32px;font:15px Manrope,sans-serif">The preview could not be drawn for this change.</p>'}}
+  const el=ctl.el,dev=PV.dev;el.classList.toggle('mob',dev==='mob');
+  $$('[data-pvd]',el).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pvd===dev)));
+  const n=$('[data-pvnote]',el);n.textContent=r.note||'';n.classList.toggle('warn',!!r.warn);
+  const l=$('[data-pvlink]',el);if(r.link){l.hidden=false;l.href=r.link}else l.hidden=true;
+  ctl.V=PV_W[dev];ctl.fixed=r.h==='screen'?(dev==='mob'?760:800):(r.h||0);
+  const ifr=$('iframe',el),body=pvPrep(r.html||'');
+  if(ctl.ready&&ctl.dev===dev){try{const d=ifr.contentDocument;d.body.className=r.cls||'';d.body.innerHTML=body;pvFit(ctl);return}catch(e){}}
+  ctl.dev=dev;ctl.ready=false;ifr.style.width=ctl.V+'px';
+  ifr.onload=()=>{ctl.ready=true;pvFit(ctl);try{ifr.contentDocument.fonts.ready.then(()=>pvFit(ctl))}catch(e){}setTimeout(()=>pvFit(ctl),500)};
+  ifr.srcdoc=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=${ctl.V}">${PV.links}<style>${PV.css}</style><style>${PV_FIX}</style></head><body class="${esc(r.cls||'')}">${body}</body></html>`}
+function pvFit(ctl){const el=ctl.el;if(!el.isConnected||el.classList.contains('min'))return;const st=$('[data-pvstage]',el),ifr=$('iframe',st);
+  const avail=el.clientWidth-(ctl.dev==='mob'?12:2);if(avail<=0)return;const sc=Math.min(1,avail/ctl.V);let H=ctl.fixed;
+  if(!H){try{const d=ifr.contentDocument;if(!d||!d.body)return;ifr.style.height='40px';H=Math.min(4000,Math.max(80,d.documentElement.scrollHeight))}catch(e){H=640}}
+  ifr.style.height=H+'px';ifr.style.transform=`scale(${sc})`;st.style.height=Math.ceil(H*sc)+'px';st.style.width=ctl.dev==='mob'?Math.ceil(ctl.V*sc)+'px':''}
+
+/* ---------- what each editor previews ---------- */
+const pvHidden=(on,what)=>on?'':`Hidden — ${what} is not shown in the shop until it is switched on.`;
+function pvHelp(tab,inner){return `<div class="phead"><div class="wrap"><div class="crumbs"><span>Help</span></div></div></div><div class="wrap">${inner}</div>`}
+function pvOpenAcc(html,q){const d=document.createElement('div');d.innerHTML=html;const b=$$('.acc-b',d).find(x=>x.textContent.trim()===String(q||'').trim());if(b){b.setAttribute('aria-expanded','true');b.nextElementSibling.classList.add('on');b.closest('.acc-i').style.outline='2px solid var(--champ)'}return d.innerHTML}
+const PVS={
+  banners:(w,i,isNew)=>({html:withDB(s=>s('banners',[Object.assign({},w,{visible:true})]),heroHtml),h:'screen',note:pvHidden(w.visible,'this banner'),warn:!w.visible,link:'#home'}),
+  campaigns:w=>({html:withDB(s=>s('campaigns',[Object.assign({},w,{id:'__pv',visible:true})]),()=>SEC.campaign({ref:'__pv'})),note:pvHidden(w.visible,'this campaign')||'Shown wherever a homepage campaign section points to it.',warn:!w.visible,link:'#home'}),
+  trust:(w,i,n)=>({html:withDB(s=>s('trust',listWith(DB.trust,i,w,n)),()=>SEC.trust(secOf('trust'))),link:'#home'}),
+  gallery:(w,i,n)=>{const L=listWith(DB.gallery,i,w,n),k=n?L.length-1:i;return {html:withDB(s=>s('gallery',k>5?[w,...L.filter(x=>x!==w)]:L),()=>SEC.gallery(secOf('gallery'))),note:k>5?'The homepage shows the first six; this image is shown first here so you can see it.':'',link:'#lookbook'}},
+  cats:(w,i,n)=>({html:withDB(s=>s('cats',listWith(DB.cats,i,Object.assign({},w,{visible:true}),n)),()=>SEC.categories(secOf('categories'))),note:pvHidden(w.visible,'this category'),warn:!w.visible,link:'#home'}),
+  collections:(w,i,n)=>({html:withDB(s=>s('collections',listWith(DB.collections,i,Object.assign({},w,{visible:true}),n)),()=>SEC.collections(secOf('collections'))),note:pvHidden(w.visible,'this collection'),warn:!w.visible,link:'#collections'}),
+  occasions:(w,i,n)=>{const L=listWith(DB.occasions,i,Object.assign({},w,{visible:true}),n);return {html:withDB(s=>s('occasions',L),()=>pvHeader({nav:DB.nav,mega:DB.nav[0]})+(w.id==='wedding'?SEC.bridal(secOf('bridal')):'')),note:(pvHidden(w.visible,'this occasion')||'The menu lists the first five occasions.'),warn:!w.visible,link:'#shop?occ='+(w.id||'')}},
+  bands:(w,i,n)=>({html:withDB(s=>s('bands',listWith(DB.bands,i,w,n)),()=>pvHeader({nav:DB.nav,mega:DB.nav[0]})),note:'Price bands appear in the menu and as a shop filter.',link:'#shop'}),
+  nav:(w,i,n)=>{const L=listWith(DB.nav,i,w,n);return {html:pvHeader({nav:L,mega:w}),note:'Menu as it opens on desktop. Phones show the labels in the slide-out menu.',link:navHref(w)}},
+  stores:(w,i,n)=>{const ST=listWith(DB.stores,i,w,n);return {html:`<div class="wrap" style="padding-top:28px"><div class="stores"><div><div class="st-list">${ST.map(s=>`<div class="st" aria-current="${s===w}"><h3>${esc(s.name)}</h3><p>${esc(s.city)} · ${esc(s.hours||'Hours to be supplied')}</p>${s.placeholder?'<span class="tagp">PLACEHOLDER — EDIT IN ADMIN</span>':''}</div>`).join('')}</div></div><div><div class="st-d"><p class="label">Selected boutique</p><h3 class="d3">${esc(w.name||'Boutique name')}</h3><p style="margin:0">${esc(w.addr||'')}${w.pin?' — '+esc(w.pin):''}<br>${esc(w.city||'')}</p><p class="muted" style="margin:0">${esc(w.hours||'Hours to be supplied')}${w.phone?' · '+esc(w.phone):''}</p><div class="row"><a class="btn solid sb">Book an appointment${arrow}</a><a class="btn sb">Directions${arrow}</a>${w.phone?'<a class="btn sb">Call</a>':''}</div></div></div></div></div>`,link:'#stores'}},
+  faqs:(w,i,n)=>({html:pvOpenAcc(withDB(s=>s('faqs',listWith(DB.faqs,i,w,n)),()=>pvHelp('faq',helpBodyHtml('faq'))),w.q),note:'The question you are editing is shown open and outlined.',link:'#help?tab=faq'}),
+  guides:(w,i,n)=>({html:withDB(s=>s('guides',listWith(DB.guides,i,w,n)),()=>pvHelp('care',helpBodyHtml('care'))),link:'#help?tab=care'}),
+  offers:w=>{const o=Object.assign({},w,{id:'__pv',active:true,value:+w.value||0,cap:+w.cap||0,min:+w.min||0}),code=String(w.code||'CODE').trim()||'CODE';
+    const rows=withDB(s=>s('offers',[Object.assign(o,{code})]),()=>[50000,200000,600000].map(v=>{const r=offerAmt(code,v);return `<div><span>Order of ${inr(v)}</span><span>${r.ok?'−'+inr(r.amt)+' → '+inr(v-r.amt):r.min?'Needs '+inr(r.min)+' or more':'Not applied'}</span></div>`}).join(''));
+    return {html:`${pvCap('On a piece page')}<div class="wrap"><div class="offers"><div><code>${esc(code)}</code><span>${esc(w.label||'')}</span></div></div></div>${pvCap('In the bag, at different order values')}<div class="wrap"><div class="dr-sum" style="max-width:520px">${rows}</div></div>`,note:w.active?'':'Switched off — customers cannot use this code yet.',warn:!w.active}},
+  product:w=>{const p=Object.assign({},w,{id:w.id||'__pv',imgs:(w.imgs||[]).filter(i=>i&&i.src).length?w.imgs.filter(i=>i&&i.src):[blankImg()],gems:w.gems||[],occ:w.occ||[],tags:w.tags||[]});
+    const html=withDB(s=>s('products',[p,...DB.products.filter(x=>x.id!==p.id)]),()=>`${pvCap('Shop card')}<div class="wrap"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,320px))">${card(p)}</div></div>${pvCap('Piece page')}<div class="wrap"><div class="pdp">${pdpHtml(p)}</div></div>`);
+    return {html,note:p.status==='live'?'':(p.status==='draft'?'Draft':'Archived')+' — hidden from the shop until its status is Live.',warn:p.status!=='live',link:w.id?'#product-'+w.id:''}},
+  homeSection:w=>{const f=SEC[w.type];if(!f)return {html:''};const html=w.type==='hero'?heroHtml():withDB(s=>s('home',DB.home.map(x=>x.id===w.id?w:x)),()=>f(w));return {html,h:w.type==='hero'?'screen':0,note:pvHidden(w.visible,'this section'),warn:!w.visible,link:'#home'}},
+  story:w=>({html:withDB(s=>s('cms',Object.assign({},DB.cms,{story:w})),storyHtml),link:'#story'}),
+  craft:w=>({html:withDB(s=>s('cms',Object.assign({},DB.cms,{craft:w})),craftHtml),link:'#craft'}),
+  announce:w=>({html:pvHeader({ann:w})+'<div style="height:140px"></div>',note:w.on?'':'Switched off — the bar is hidden.',warn:!w.on,link:'#home'}),
+  philosophy:w=>({html:withDB(s=>s('cms',Object.assign({},DB.cms,{philosophy:w.philosophy})),()=>SEC.philosophy(secOf('philosophy'))),link:'#home'}),
+  site:w=>{const site=Object.assign({},DB.site,w,{social:Object.assign({},DB.site.social,w.social||{})});
+    return {html:withDB(s=>s('site',site),()=>`${pvCap('Contact page')}<div class="wrap">${contactHtml()}</div>${pvCap('Footer')}<footer class="ftr"><div class="wrap ftr-in"><div class="ftr-grid">${footerHtml()}</div><div class="ftr-base"><span>© 2026 ${esc(site.name)}</span></div></div></footer>`),link:'#contact'}},
+  delivery:w=>{const D={def:w.def,rules:(w.rules||[]).filter(r=>String(r.p||'').trim()).map(r=>({p:String(r.p).trim(),days:r.days||w.def.days,note:r.note||''})),blocked:String(w.blockedTxt||'').split(',').map(x=>x.trim()).filter(Boolean)};
+    const pins=['302001','110001','400001','560001','700001',...D.rules.map(r=>(r.p+'000000').slice(0,6))].filter((x,i,a)=>a.indexOf(x)===i);
+    return {html:withDB(s=>s('delivery',D),()=>pvHelp('shipping',helpBodyHtml('shipping'))+`${pvCap('What customers see for these PIN codes')}<div class="wrap" style="padding-bottom:28px">${pins.map(v=>{const r=checkPin(v);return `<p class="pinres ${r.bad?'no':'ok'}" style="margin:0 0 6px">${esc(r.msg)}</p>`}).join('')}</div>`),link:'#help?tab=shipping'}},
+  rates:w=>{const R=Object.assign({},DB.rates,w.r,{updated:dfmt(today()),note:w.note});const L=DB.products.filter(p=>!p.por&&p.metal&&p.status!=='archived').slice(0,8);
+    const rows=L.map(p=>{const before=priceOf(p),after=withDB(s=>{s('rates',R);s('site',Object.assign({},DB.site,{gst:+w.gst||0}))},()=>priceOf(p));return `<div><span>${esc(p.name)}</span><span>${inr(before)} → <b>${inr(after)}</b></span></div>`}).join('');
+    return {html:`${pvCap('Gold rate button in the header')}<div class="ratepop pv-ratepop">${ratesHtml(R)}</div>${pvCap('Prices in the shop')}<div class="wrap" style="padding-bottom:28px">${rows?`<div class="dr-sum" style="max-width:620px">${rows}</div>`:'<p class="muted">Every piece is price on request, so no shop prices change. Pieces priced by weight reprice from these rates.</p>'}</div>`}},
+  customer:w=>({html:`${pvCap('On their order page and packing slip')}<div class="wrap" style="padding-bottom:28px;max-width:640px"><div class="info-b"><h3>Delivering to</h3><p>${esc(w.name||'Customer name')}<br>${esc(w.city||'City')}</p></div><div class="info-b"><h3>Contact</h3><p>${esc(w.email||'')}${w.phone?'<br>'+esc(w.phone):''}</p></div></div>`}),
+  order:o=>{const h=$('#okHead'),b=$('#okBody'),ph=h.innerHTML,pb=b.innerHTML,t=document.title;let html='';
+    try{renderOrder(o.no);html=`<div class="phead" style="padding-bottom:36px"><div class="wrap">${h.innerHTML}</div></div><div class="wrap">${b.innerHTML}</div>`}finally{h.innerHTML=ph;b.innerHTML=pb;document.title=t}
+    return {html,note:'The customer’s order page. It updates when you change the status.',link:'#order-'+o.no}}
+};
 
 }
 </script>
