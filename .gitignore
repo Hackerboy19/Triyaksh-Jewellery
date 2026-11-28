@@ -1,0 +1,9 @@
+# build by-products
+dist/bundle.js
+# test artefacts
+tests/out/
+tests/node_modules/
+tests/package-lock.json
+__pycache__/
+*.pyc
+.DS_Store

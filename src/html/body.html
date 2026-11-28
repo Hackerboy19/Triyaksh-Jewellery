@@ -1,0 +1,159 @@
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="a" viewBox="0 0 22 10"><path d="M0 5h21M17 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+</svg>
+
+<div id="loader" role="status" aria-label="Loading Triyaksh Fine Jewellery"><div class="ld"><div class="ld-mark" aria-hidden="true"></div><div class="ld-sub" aria-hidden="true">FINE JEWELLERY</div><div class="ld-line" aria-hidden="true"><b></b></div><div class="ld-pct" aria-hidden="true">0</div></div></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<div class="veil" id="veil" aria-hidden="true"><div class="mark">TRIYAKSH</div></div>
+
+<a href="#main" class="sr" id="skip">Skip to content</a>
+<header class="hdr" id="hdr">
+  <div class="ann" id="ann" role="region" aria-label="Announcement"></div>
+  <div class="wrap hdr-in">
+    <div class="hdr-l" style="display:flex;align-items:center;gap:8px;justify-self:start">
+      <button class="mbtn" id="mbtn" aria-expanded="false" aria-controls="menu"><span class="burger"><i></i><i></i></span><span class="t">Menu</span></button>
+      <button class="spill d-only" id="sPill" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Search rings, earrings, necklaces…</button>
+    </div>
+    <a href="#home" class="mark" aria-label="Triyaksh Fine Jewellery, home">TRIYAKSH<small>FINE JEWELLERY</small></a>
+    <div class="hdr-r">
+      <button class="ib m-only" id="sBtn" type="button" aria-label="Search" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+      <a href="#stores" class="tx d-only"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg>Stores</a>
+      <button class="ib" id="uBtn" type="button" aria-label="Account" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg></button>
+      <button class="ib" id="wBtn" type="button" aria-label="Saved pieces" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg><b class="bdg" id="wBdg">0</b></button>
+      <button class="ib" id="bBtn" type="button" aria-label="Bag" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.500a3 3 0 0 1 6 0V8"/></svg><b class="bdg" id="bBdg">0</b></button>
+    </div>
+  </div>
+  <nav class="navrow" id="navrow" aria-label="Shop by"></nav>
+  <div class="mega v3" id="mega" aria-label="Shop menu"><div class="mega-in m4" id="megaIn"></div></div>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu-in">
+    <div><nav id="menuNav" aria-label="Menu"></nav><div class="sub" id="menuSub" style="display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:26px"></div></div>
+    <div class="menu-media" id="menuMedia" aria-hidden="true"></div>
+    <div class="menu-foot" id="menuFoot"></div>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+<section data-page="home" hidden><h1 class="sr">Triyaksh Fine Jewellery</h1><div id="homeBody"></div></section>
+
+<section data-page="shop" hidden>
+  <div class="wrap">
+    <div class="phead" style="padding-bottom:24px"><div class="crumbs" id="shCrumbs"></div>
+      <div class="shop-top"><div><h1 id="shTitle">All Jewellery</h1><p class="lede" id="shLede"></p></div></div>
+      <div id="shBanner"></div>
+    </div>
+    <div class="shop">
+      <aside class="fl" id="flSide" aria-label="Filters"></aside>
+      <div>
+        <div class="tb"><span class="ct" id="shCount" aria-live="polite"></span>
+          <div class="tb-r"><button class="fbtn" id="fOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters<span id="fN"></span></button>
+            <div class="sel"><label class="sr" for="shSort">Sort by</label><select id="shSort"><option value="pop">Popularity</option><option value="new">Newest</option><option value="asc">Price: low to high</option><option value="desc">Price: high to low</option></select></div></div></div>
+        <div class="afl" id="shAfl"></div>
+        <div class="grid" id="shGrid"></div>
+        <div id="shSim"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-page="product" hidden>
+  <div class="wrap"><div class="pdp" id="pdp"></div></div>
+  <div class="band" id="pdBands" style="padding-top:clamp(56px,7vw,100px)"></div>
+</section>
+
+<section data-page="collections" hidden>
+  <div class="phead"><div class="wrap">
+    <div><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Collections</span></div>
+    <h1 class="d1" data-split><span class="ln">Curated</span><span class="ln"><em>collections</em></span></h1></div>
+    <p class="lede" data-reveal>Pieces grouped by Triyaksh — edited, not exhaustive. Collections are managed in Admin › Catalogue.</p>
+  </div></div>
+  <div class="wrap" style="padding-bottom:clamp(64px,8vw,120px)"><div class="col-grid" id="colPage"></div></div>
+</section>
+
+<section data-page="story" hidden><div id="storyBody"></div></section>
+<section data-page="craft" hidden><div id="craftBody"></div></section>
+<section data-page="lookbook" hidden><div id="lookBody"></div></section>
+<section data-page="stores" hidden><div class="phead"><div class="wrap"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Stores</span></div><h1 class="d1" data-split><span class="ln">Find a</span><span class="ln"><em>boutique</em></span></h1><p class="lede" data-reveal style="margin-top:16px">Search by city or PIN code, then book a private viewing.</p></div></div><div class="wrap" id="storesBody"></div></section>
+<section data-page="contact" hidden><div class="phead"><div class="wrap"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Contact</span></div><h1 class="d1" data-split><span class="ln">Get in</span><span class="ln"><em>touch</em></span></h1></div></div><div class="wrap" id="contactBody" style="padding-bottom:clamp(64px,8vw,120px)"></div></section>
+<section data-page="help" hidden><div class="phead"><div class="wrap"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Help</span></div><h1 class="d1" data-split><span class="ln">Help &amp;</span><span class="ln"><em>care</em></span></h1></div></div><div class="wrap" id="helpBody"></div></section>
+<section data-page="checkout" hidden><div class="phead" style="padding-bottom:36px"><div class="wrap"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Checkout</span></div><h1 class="d2">Checkout</h1></div></div><div class="wrap" id="coBody"></div></section>
+<section data-page="order" hidden><div class="phead" style="padding-bottom:36px"><div class="wrap" id="okHead"></div></div><div class="wrap" id="okBody"></div></section>
+<section data-page="account" hidden><div class="phead" style="padding-bottom:36px"><div class="wrap"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><span>Account</span></div><h1 class="d2" id="acTitle">Your account</h1></div></div><div class="wrap" id="acBody"></div></section>
+
+<section data-page="admin" hidden class="adm" id="adm">
+  <aside class="a-side" aria-label="Admin navigation">
+    <div class="a-brand"><span class="mk" aria-hidden="true">T</span><span class="a-lbl">TRIYAKSH<small>ADMIN</small></span></div>
+    <nav class="a-nav" id="aNav" aria-label="Admin sections"></nav>
+    <div class="a-foot">
+      <a href="#home" class="al" title="View storefront"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg><span class="a-lbl">View storefront</span></a>
+      <button type="button" id="aCol" aria-expanded="true" title="Collapse sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg><span class="a-lbl">Collapse</span></button>
+    </div>
+  </aside>
+  <div class="a-main">
+    <div class="a-top"><div><p class="label">Prototype · data is saved in this browser only</p><h1 class="d3" id="aTitle" style="margin-top:6px">Overview</h1></div><div id="aTopAct"></div></div>
+    <div class="a-view on" id="aBody"></div>
+  </div>
+</section>
+@@SYSTEM@@
+</main>
+
+<footer class="ftr" id="ftr">
+  <div class="wrap ftr-in">
+    <div class="ftr-line" aria-hidden="true"></div>
+    <div class="ftr-grid" id="ftrGrid"></div>
+    <div class="ftr-mark" id="ftrMark" aria-hidden="true">TRIYAKSH</div>
+    <div class="ftr-base"><span id="ftrCopy"></span><nav aria-label="Legal"><a href="#help?tab=shipping" class="ul">Shipping &amp; returns</a><a href="#help?tab=faq" class="ul">FAQs</a><a href="#system" class="ul">Design specs</a></nav></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search pieces" aria-hidden="true">
+  <div class="s-in">
+    <div class="s-top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="sInput" type="search" placeholder="Search pieces, metals, stones" autocomplete="off" aria-label="Search pieces" data-autofocus>
+      <button class="rnd" data-close aria-label="Close search"><svg viewBox="0 0 12 12" style="width:12px"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" fill="none"/></svg></button>
+    </div>
+    <div class="s-sug" id="sSug"></div>
+    <p class="label" id="sLbl" style="margin:28px 0 0" aria-live="polite">Suggested pieces</p>
+    <div class="s-res" id="sRes"></div>
+  </div>
+</div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Bag and saved pieces" aria-hidden="true">
+  <div class="dr-head">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="bag" aria-selected="true">Bag<span id="bagN">0</span></button>
+      <button role="tab" data-tab="wish" aria-selected="false">Saved<span id="wishN">0</span></button>
+      <i class="tab-ind"></i>
+    </div>
+    <button class="rnd" data-close aria-label="Close" style="width:44px;height:44px"><svg viewBox="0 0 12 12" style="width:12px"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" fill="none"/></svg></button>
+  </div>
+  <div class="dr-body"><div id="pBag"></div><div id="pWish" hidden></div></div>
+  <div class="dr-foot" id="drFoot"></div>
+</aside>
+
+<aside class="drawer" id="fDrawer" role="dialog" aria-modal="true" aria-label="Filters" aria-hidden="true">
+  <div class="dr-head"><h2>Filters</h2><button class="rnd" data-close aria-label="Close filters" style="width:44px;height:44px"><svg viewBox="0 0 12 12" style="width:12px"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" fill="none"/></svg></button></div>
+  <div class="dr-body" id="fBody"></div>
+  <div class="dr-foot"><button class="btn solid" type="button" data-close id="fApply" style="justify-content:space-between"><span id="fApplyL">Show results</span><span class="arr"><svg><use href="#a"/></svg><svg><use href="#a"/></svg></span></button></div>
+</aside>
+
+<div class="modal" id="mQuick" role="dialog" aria-modal="true" aria-label="Quick view" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box wide" id="qvBox"></div></div>
+<div class="modal" id="mAppt" role="dialog" aria-modal="true" aria-labelledby="apT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box" id="apBox"></div></div>
+<div class="modal" id="mAuth" role="dialog" aria-modal="true" aria-labelledby="auT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box" id="auBox"></div></div>
+<div class="modal" id="mConfirm" role="dialog" aria-modal="true" aria-labelledby="cfT" aria-hidden="true"><div class="m-scrim" data-close></div><div class="m-box" id="cfBox" style="width:min(460px,100%)"></div></div>
+
+<aside class="drawer wide" id="eDrawer" role="dialog" aria-modal="true" aria-labelledby="edT" aria-hidden="true">
+  <div class="dr-head"><h2 id="edT">Edit</h2><button class="rnd" data-close aria-label="Close" style="width:44px;height:44px"><svg viewBox="0 0 12 12" style="width:12px"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" fill="none"/></svg></button></div>
+  <div class="dr-body" id="edBody"></div>
+  <div class="dr-foot" id="edFoot" style="grid-template-columns:1fr auto;align-items:center"></div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<button class="btt" id="btt" aria-label="Back to top"><svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="25"/><circle class="pg" id="bttP" cx="26" cy="26" r="25" pathLength="1"/></svg><svg class="upa" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 13V1M2 6l5-5 5 5" stroke-width="1"/></svg></button>

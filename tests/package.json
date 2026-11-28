@@ -1,0 +1,6 @@
+{
+  "name": "triyaksh-e2e-support",
+  "private": true,
+  "description": "Serves GSAP locally so the end-to-end checks run offline",
+  "devDependencies": { "gsap": "3.12.5" }
+}

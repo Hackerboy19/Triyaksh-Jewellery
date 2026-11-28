@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Assemble the single-file site: src/ -> dist/index.html (+ dist/bundle.js for `node --check`)."""
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+SRC = ROOT / 'src'
+read = lambda p: (SRC / p).read_text()
+
+STYLES = ['styles/base.css', 'styles/commerce-admin.css', 'styles/overrides.css']
+# order matters: data layer first, router/boot last-but-one, admin last
+SCRIPTS = ['js/data.js', 'js/core.js', 'js/home-shop-product.js', 'js/pages-router.js', 'js/admin.js']
+
+head = read('html/head.html')          # doctype, meta, fonts, opens <style>
+tail_head = read('html/scripts.html')  # GSAP tags, js-class script, </head>
+body = read('html/body.html').replace('@@SYSTEM@@', read('html/system.html'))
+js = '\n'.join(read(f) for f in SCRIPTS)
+
+css = '\n'.join(read(f) for f in STYLES)
+out = (head + '\n' + css
+       + '\n</style>\n' + tail_head + '\n' + body
+       + '\n<script>\n{\n' + js + '\n}\n</script>\n</body>\n</html>\n')
+
+dist = ROOT / 'dist'
+dist.mkdir(exist_ok=True)
+(dist / 'index.html').write_text(out)
+(dist / 'bundle.js').write_text('{\n' + js + '\n}')
+print(f'dist/index.html  {len(out) // 1024} KB')

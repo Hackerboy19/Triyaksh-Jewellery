@@ -1,0 +1,63 @@
+import asyncio,sys
+from h import *
+async def main():
+    async with async_playwright() as p:
+        b,ctx,pg,errs=await new(p,'desk')
+        await pg.goto(URL+'#shop'); await pg.wait_for_timeout(5200)
+        # filters: click Earrings checkbox
+        opts=await pg.evaluate("[...document.querySelectorAll('#flSide .opt')].map(o=>o.innerText.replace(/\\n/g,' '))")
+        print('filter opts:',opts[:14])
+        await pg.click('#flSide .opt:has-text("Earrings")'); await pg.wait_for_timeout(1200)
+        print('after cat filter: hash',await pg.evaluate("location.hash"),'cards',await pg.evaluate("document.querySelectorAll('#shGrid .card').length"),'count',await pg.inner_text('#shCount'))
+        print('chips:',await pg.evaluate("[...document.querySelectorAll('#shAfl .chip')].map(c=>c.innerText)"))
+        # clear
+        await pg.evaluate("location.hash='#shop'"); await pg.wait_for_timeout(1500)
+        # sort
+        await pg.select_option('#shSort','desc'); await pg.wait_for_timeout(1200)
+        print('sorted names:',await pg.evaluate("[...document.querySelectorAll('#shGrid .card-name')].map(c=>c.innerText)"))
+        print('prices:',await pg.evaluate("[...document.querySelectorAll('#shGrid .card-price')].map(c=>c.innerText)"))
+        # quick view
+        await pg.hover('#shGrid .card:nth-child(2)'); await pg.wait_for_timeout(500)
+        await pg.click('#shGrid .card:nth-child(2) .quick'); await pg.wait_for_timeout(1000)
+        print('quick view open:',await pg.evaluate("document.getElementById('mQuick').classList.contains('open')"),'|',(await pg.inner_text('#qvBox')).replace('\\n',' | ')[:200])
+        await pg.screenshot(path=D+'quick.png')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(700)
+        print('quick closed:',not await pg.evaluate("document.getElementById('mQuick').classList.contains('open')"))
+        await pg.click('#shGrid .card:nth-child(1) .fav'); await pg.wait_for_timeout(500)
+        print('wish badge',await pg.inner_text('#wBdg'))
+        # product
+        await pg.click('#shGrid .card:nth-child(1) .cinfo'); await pg.wait_for_timeout(3500)
+        print('hash',await pg.evaluate("location.hash"),'title',await pg.evaluate("document.title"))
+        print('thumbs',await pg.evaluate("document.querySelectorAll('#pdp .thumb').length"))
+        await pg.click('#pdp .thumb:nth-child(3)'); await pg.wait_for_timeout(900)
+        await pg.click('#pbkB'); await pg.wait_for_timeout(900)
+        print('breakup open:',await pg.evaluate("document.getElementById('pbk').classList.contains('on')"),(await pg.inner_text('#pbk'))[:300].replace('\n',' | '))
+        await pg.fill('#pinIn','560001'); await pg.click('#pinBtn'); await pg.wait_for_timeout(400)
+        print('pin ok:',await pg.inner_text('#pinRes'))
+        await pg.fill('#pinIn','912345'); await pg.click('#pinBtn'); await pg.wait_for_timeout(400)
+        print('pin bad:',await pg.inner_text('#pinRes'))
+        await pg.screenshot(path=D+'pdp2.png')
+        await pg.click('#addBtn'); await pg.wait_for_timeout(1200)
+        print('bag badge',await pg.inner_text('#bBdg'))
+        await pg.click('#bBtn'); await pg.wait_for_timeout(1000)
+        print('drawer rows',await pg.evaluate("document.querySelectorAll('#pBag .dr-row').length"))
+        await pg.fill('#cpnIn','WELCOME5'); await pg.click('#cpnBtn'); await pg.wait_for_timeout(500)
+        print('coupon:',await pg.inner_text('#cpnN'),'|',(await pg.inner_text('.dr-sum')).replace('\n',' '))
+        await pg.screenshot(path=D+'drawer.png')
+        await pg.click('#drFoot a[href="#checkout"]'); await pg.wait_for_timeout(3000)
+        print('on',await pg.evaluate("location.hash"))
+        # invalid submit
+        await pg.click('#coForm button[type=submit]'); await pg.wait_for_timeout(500)
+        print('invalid fields:',await pg.evaluate("document.querySelectorAll('#coForm .f.bad').length"))
+        await pg.fill('#coE','test@example.com'); await pg.fill('#coP','9876543210'); await pg.fill('#coN','Test Buyer'); await pg.fill('#coA','12 Test Street'); await pg.fill('#coC','Jaipur'); await pg.fill('#coS','Rajasthan'); await pg.fill('#coZ','302001')
+        await pg.screenshot(path=D+'checkout.png')
+        await pg.click('#coForm button[type=submit]'); await pg.wait_for_timeout(3500)
+        print('after order hash',await pg.evaluate("location.hash"),'|',(await pg.inner_text('#okHead')).replace('\n',' ')[:160])
+        await pg.screenshot(path=D+'order.png')
+        print('bag after',await pg.inner_text('#bBdg'))
+        # account
+        await pg.evaluate("location.hash='#account'"); await pg.wait_for_timeout(2500)
+        print('account:',(await pg.inner_text('#acBody')).replace('\n',' | ')[:300])
+        print('ERRS',errs)
+        await b.close()
+asyncio.run(main())

@@ -1,0 +1,33 @@
+/* ---------- v3 additions ---------- */
+.a-h{font:500 14px/1.4 var(--sans);letter-spacing:.02em;margin:0 0 12px;color:var(--mute)}
+.a-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;align-items:start}
+.a-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.a-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lab{font:500 12.5px/1.4 var(--sans);color:var(--mute);display:block}
+.thm .ph,.imf .pre .ph,.media-g .ph{position:absolute;inset:0;aspect-ratio:auto;width:100%;height:100%}
+.media-g figure{position:relative}.media-g .ph{position:relative;aspect-ratio:4/5;inset:auto}
+.imf .pre[hidden]{display:none}
+.imf .pv{cursor:crosshair}
+.imf .pv .ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.a-main code,.ef code{font:12px ui-monospace,Menlo,monospace;background:var(--sand);padding:1px 5px}
+.ef .f .mchips{margin-top:2px}
+@media(max-width:900px){.a-two{grid-template-columns:minmax(0,1fr)}}
+.sec-row .acts{flex-direction:row;flex-wrap:wrap;margin:0;justify-content:flex-end}
+.sec-row .nm{min-width:0}
+.sec-row .nm small{display:block;overflow-wrap:anywhere}
+@media(max-width:560px){.sec-row{grid-template-columns:auto minmax(0,1fr)}.sec-row .acts{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:700px){.ann{flex-direction:column;gap:3px;padding:8px 48px}.ann a{align-self:center}}
+.tabs2 button{flex:none}
+@media(max-width:560px){.kpi .n{font-size:clamp(26px,8.5vw,34px)}.kpi{padding:16px}}
+
+/* mobile admin: don't let the grid stretch the top bar when the page is short */
+@media(max-width:820px){
+  .adm{grid-template-rows:auto minmax(0,1fr)}
+  .a-side{align-self:start}
+}
+@media(max-width:520px){
+  #edFoot{grid-template-columns:1fr!important}
+  #edFoot>div{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+  #edFoot .btn{padding-left:12px;padding-right:12px;justify-content:center;min-width:0}
+  #edFoot>.btn{justify-self:stretch}
+}
