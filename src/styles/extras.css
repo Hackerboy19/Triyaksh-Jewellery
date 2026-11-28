@@ -163,3 +163,13 @@
 .assure b{font:600 13px/1.3 var(--sans);color:var(--char)}
 .assure span{font-size:12.5px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
 .live-r{border:1px solid var(--line);background:#F1ECE3;padding:16px 18px;margin:0 0 22px}
+
+/* ---------- state-wise prices ---------- */
+.stsel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.stsel select{font:500 13px var(--sans);color:var(--char);background:transparent;border:0;border-bottom:1px solid var(--char);padding:6px 22px 6px 2px;min-height:36px;max-width:100%;cursor:pointer;appearance:auto}
+.stsel.in-pop{display:flex;margin:4px 0 12px}
+.stsel.in-pop select{flex:1;min-width:0}
+.st-tbl input{width:100%;max-width:140px;font:15px var(--sans);min-height:40px;border:1px solid var(--line);background:var(--ivory);padding:0 10px}
+.st-tbl td{vertical-align:middle}
+@media(max-width:560px){.stsel{display:flex;flex-wrap:wrap}.stsel select{flex:1}}
+.st-tbl{min-width:0!important}.st-tbl th:first-child{width:46%}.st-tbl input{max-width:120px}

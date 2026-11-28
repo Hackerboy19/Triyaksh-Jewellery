@@ -21,6 +21,7 @@ CHECKS = [
     ('enhancements.py', []),
     ('previews.py', []),
     ('details_rates.py', []),
+    ('state_prices.py', []),
 ]
 bad = 0
 for script, args in CHECKS:

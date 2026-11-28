@@ -134,7 +134,7 @@ function shopEvents(){
   $('#fOpen').addEventListener('click',()=>{$('#fBody').innerHTML=filtersHtml();openOv($('#fDrawer'))})}
 
 /* ---------- product page ---------- */
-let curP=null,gi=0,pqty=1,psz='';
+let curP=null,gi=0,pqty=1,psz='',pinEcho='';
 const sizeList=p=>String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);
 const dimTxt=p=>p.height||p.width?[p.height&&p.height+' mm high',p.width&&p.width+' mm wide'].filter(Boolean).join(' × '):p.dims;
 function assureHtml(p){const b=[];if(p.bis)b.push(['BIS hallmarked',p.huid?'HUID '+p.huid:'Purity certified by BIS']);if(p.cert&&!/to be confirmed/i.test(p.cert))b.push(['Certified',p.cert]);if(+p.returnDays>0)b.push([p.returnDays+'-day returns','Return in original condition']);if(p.exchange)b.push(['Lifetime exchange','Exchange at the current gold value']);if(p.buyback)b.push(['Buyback','Sell it back to Triyaksh']);if(p.custom)b.push(['Can be customised','Ask about stones, size or metal']);if(p.mto)b.push(['Made to order',p.mto]);
@@ -143,7 +143,7 @@ function sizeHtml(p,sel){const L=sizeList(p);if(!L.length)return '';return `<div
 function breakupHtml(p){const c=calc(p);if(!c)return '';
   const row=(a,b,s)=>`<tr><td>${a}${s?`<small>${s}</small>`:''}</td><td>${b}</td></tr>`;
   if(c.fixed)return `<table>${row('Listed price (inclusive of GST)',inr(c.mrp))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table>`;
-  return `<table>${row('Metal value',inr(c.metal),`${p.net} g × ${inr(c.rate)}/g (${esc(p.purity||p.metal)})`)}${row(`Making charges (${p.making}%)`,inr(c.making),'On metal value')}${row('Stone & diamond value',inr(c.stone))}${row('Subtotal',inr(c.sub))}${row(`GST (${DB.site.gst}%)`,inr(c.gst))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table><p class="fnote">Gold rate as set on ${esc(DB.rates.updated)}. ${esc(DB.rates.note)}</p>${p.sample?'<p class="smp">Sample figures — weights, making and stone value are placeholders until set in Admin › Pieces.</p>':''}`}
+  return `<table>${row('Metal value',inr(c.metal),`${p.net} g × ${inr(c.rate)}/g (${esc(p.purity||p.metal)})`)}${row(`Making charges (${p.making}%)`,inr(c.making),'On metal value')}${row('Stone & diamond value',inr(c.stone))}${row('Subtotal',inr(c.sub))}${row(`GST (${DB.site.gst}%)`,inr(c.gst))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table><p class="fnote">${stateNow()?esc(stateNow())+' rate, ':statesOn()?'India rate, ':'Gold rate '}as set on ${esc(DB.rates.updated)}. ${esc(DB.rates.note)}</p>${p.sample?'<p class="smp">Sample figures — weights, making and stone value are placeholders until set in Admin › Pieces.</p>':''}`}
 const tbc=v=>v&&!/to be confirmed/i.test(v)?esc(v):'<span class="tbc">To be confirmed</span>';
 function specHtml(p){const dd=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'',tc=(a,v)=>`<dt>${a}</dt><dd class="${v&&!/to be confirmed/i.test(v)?'':'tbc'}">${v&&!/to be confirmed/i.test(v)?esc(v):'To be confirmed'}</dd>`;
   const dm=p.diamond,sz=sizeList(p);return `<span class="spec-h">Piece</span><dl class="spec">${dd('Product code',esc(p.sku))}${dd('Jewellery type',esc(p.type))}${dd('Category',esc(catName(p.cat)))}${dd('Collection',esc(colName(p.col)))}${dd('Gender',esc(p.gender))}${dd('Occasion',esc(p.occ.map(occName).join(', ')))}${sz.length?dd(esc(p.sizeLabel||'Sizes'),esc(sz.join(', '))):''}${tc('Dimensions',dimTxt(p))}</dl>
@@ -156,7 +156,7 @@ function pdpHtml(p){const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2
 <div class="more">${p.imgs.slice(1,3).map((im,i)=>phHtml(im,i?'s':'',' data-mask data-par')).join('')}</div><p class="pgal-note">${esc(DB.site.imageNote)}</p></div>
 <div class="pinfo"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><a href="#shop" class="ul">Jewellery</a><span>/</span><a href="#shop?cat=${p.cat}" class="ul">${esc(catName(p.cat))}</a></div>
 <p class="label">${esc(colName(p.col)||catName(p.cat))}${p.sample?'<span class="sample-pill">Sample</span>':''}</p><h1>${esc(p.name)}</h1><p class="psub">${esc(p.sub)}</p>
-<div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}`:'<b>Price on request</b>'}</div><p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>
+<div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}`:'<b>Price on request</b>'}</div><p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>${c&&!c.fixed&&p.metal?stateSel('on-pdp'):''}
 <p class="pdesc">${esc(p.desc)}</p>
 ${sizeHtml(p,'')}<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
 ${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
@@ -182,7 +182,7 @@ function renderPDP(id){const p=pById(id);const box=$('#pdp');
   const rec=(S.recent||[]).filter(x=>x!==p.id).map(pById).filter(x=>x&&x.status==='live').slice(0,5);
   $('#pdBands').innerHTML=`<div class="wrap"><div class="sec-head sm"><h2 class="d3" data-split><span class="ln">Similar <em>pieces</em></span></h2></div><div class="track" id="related" tabindex="0" aria-label="Similar pieces">${rel.map(card).join('')}</div>${rec.length?`<div class="sec-head sm" style="margin-top:80px"><h2 class="d3" data-split><span class="ln">Recently <em>viewed</em></span></h2></div><div class="track" id="recent" tabindex="0" aria-label="Recently viewed">${rec.map(card).join('')}</div>`:''}</div>`;
   prep($('#pdBands'));$$('.track',$('#pdBands')).forEach(wireTrack);
-  const bw=$('#pinIn');try{const lp=localStorage.getItem('tfpin');if(lp){bw.value=lp}}catch(e){}
+  const bw=$('#pinIn');try{const lp=localStorage.getItem('tfpin');if(lp){bw.value=lp;if(pinEcho===lp){const r=checkPin(lp),el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok')}}}catch(e){}pinEcho='';
   document.title=p.name+' — Triyaksh Fine Jewellery';seo(p)}
 let adminPreview=false;
 const framesOf=()=>$$('#stage>.ph'),thumbsOf=()=>$$('#thumbs .thumb');
@@ -196,7 +196,7 @@ function pdpEvents(){const box=$('#pdp');
     const szb=e.target.closest('[data-size]');if(szb){psz=szb.dataset.size;const w=szb.closest('.psize');w.outerHTML=sizeHtml(curP,psz);$$('#pdp [data-wa]').forEach(a=>a.href=waLink(waText(curP)+' — '+(curP.sizeLabel||'size')+' '+psz));return}
     if(e.target.closest('#addBtn')){if(addBag(curP.id,pqty,false,psz))flash($('#addBtn'));return}
     if(e.target.closest('#buyBtn')){if(addBag(curP.id,pqty,true,psz))location.hash='#checkout';return}
-    if(e.target.closest('#pinBtn')){const r=checkPin($('#pinIn').value),el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok');if(!r.bad)try{localStorage.setItem('tfpin',$('#pinIn').value.trim())}catch(x){};return}
+    if(e.target.closest('#pinBtn')){const pv=$('#pinIn').value,r=checkPin(pv);if(!r.bad&&statesOn()&&!S.state){const ps=pinState(pv);if(ps){try{localStorage.setItem('tfpin',pv.trim())}catch(x){}pinEcho=pv.trim();if(setShopState(ps,true)){toast('Prices shown for '+ps+' — from your PIN code');return}pinEcho=''}}const el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok');if(!r.bad)try{localStorage.setItem('tfpin',$('#pinIn').value.trim())}catch(x){};return}
     const pb=e.target.closest('#pbkB');if(pb){const o=pb.getAttribute('aria-expanded')!=='true';pb.setAttribute('aria-expanded',o);$('#pbk').classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),700);return}
     const ab=e.target.closest('.acc-b');if(ab){const o=ab.getAttribute('aria-expanded')!=='true';ab.setAttribute('aria-expanded',o);ab.nextElementSibling.classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),750);return}
     if(e.target.closest('#stage')&&!e.target.closest('.lens'))$('#stage').classList.toggle('zoom')});

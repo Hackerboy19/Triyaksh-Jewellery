@@ -15,6 +15,13 @@ const GEMS=['Diamond','Emerald','Ruby','Tanzanite','Sapphire','Pearl','Other'];
 const GENDERS=['Women','Men','Kids','Unisex'];
 const COLOURS=['Yellow','White','Rose','Two-tone','Tri-tone'];
 const SIZE_LABELS=['Ring size','Bangle size','Chain length','Bracelet length'];
+const STATES=['Andaman & Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra & Nagar Haveli and Daman & Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu & Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
+const PUR_FR={'24K':1,'22K':.916,'18K':.75,'14K':.585};
+/* state from a PIN code: postal circles by first three, then first two digits (a suggestion the customer can change) */
+const PIN3={'160':'Chandigarh','194':'Ladakh','403':'Goa','605':'Puducherry','737':'Sikkim','744':'Andaman & Nicobar Islands','790':'Arunachal Pradesh','791':'Arunachal Pradesh','792':'Arunachal Pradesh','793':'Meghalaya','794':'Meghalaya','795':'Manipur','796':'Mizoram','797':'Nagaland','798':'Nagaland','799':'Tripura','246':'Uttarakhand','248':'Uttarakhand','249':'Uttarakhand','263':'Uttarakhand','814':'Jharkhand','815':'Jharkhand','816':'Jharkhand','822':'Jharkhand','825':'Jharkhand','826':'Jharkhand','827':'Jharkhand','828':'Jharkhand','829':'Jharkhand','831':'Jharkhand','832':'Jharkhand','833':'Jharkhand','834':'Jharkhand','835':'Jharkhand'};
+const PIN2=[[11,11,'Delhi'],[12,13,'Haryana'],[14,16,'Punjab'],[17,17,'Himachal Pradesh'],[18,19,'Jammu & Kashmir'],[20,28,'Uttar Pradesh'],[30,34,'Rajasthan'],[36,39,'Gujarat'],[40,44,'Maharashtra'],[45,48,'Madhya Pradesh'],[49,49,'Chhattisgarh'],[50,50,'Telangana'],[51,53,'Andhra Pradesh'],[56,59,'Karnataka'],[60,64,'Tamil Nadu'],[67,69,'Kerala'],[70,74,'West Bengal'],[75,77,'Odisha'],[78,78,'Assam'],[80,85,'Bihar']];
+function pinState(v){v=String(v||'').trim();if(!/^\d{6}$/.test(v))return '';if(PIN3[v.slice(0,3)])return PIN3[v.slice(0,3)];const n=+v.slice(0,2),r=PIN2.find(([a,b])=>n>=a&&n<=b);return r?r[2]:''}
+const matchState=t=>STATES.find(x=>x.toLowerCase()===String(t||'').trim().toLowerCase())||'';
 const ORDER_FLOW=['pending','confirmed','crafting','dispatched','delivered'];
 const ORDER_LBL={pending:'Received',confirmed:'Confirmed',crafting:'Being prepared',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'};
 
@@ -239,10 +246,11 @@ function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}c
 /* fill in fields added after a piece was saved */
 const PDEF={type:'',gender:'',colour:'',sizeLabel:'',sizes:'',height:'',width:'',gemCount:'',gemWt:'',gemShape:'',bis:false,huid:'',returnDays:'',exchange:false,buyback:false,custom:false,mto:''};
 DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
+DB.rates.states=Object.assign({on:false,def:'',adj:{}},DB.rates.states||{});
 DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
 try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
-const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[]};
+const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[],state:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 S.bag=(S.bag||[]).filter(x=>DB.products.some(p=>p.id===x.id));S.wish=(S.wish||[]).filter(id=>DB.products.some(p=>p.id===id));S.cmp=(S.cmp||[]).filter(id=>DB.products.some(p=>p.id===id));
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
@@ -251,7 +259,12 @@ const uid=p=>p+Math.random().toString(36).slice(2,8);
 /* ---------- money & pricing ---------- */
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const lakh=n=>n>=100000?'₹'+(n/100000).toFixed(n%100000?2:0).replace(/\.?0+$/,'')+' lakh':inr(n);
-function rateOf(p){if(!p.metal)return 0;if(p.metal==='Platinum')return +DB.rates.Platinum||0;if(p.metal==='Silver')return +DB.rates['925']||0;return +DB.rates[p.purity]||0}
+/* India (national) rate, plus the shopper's state difference when state prices are on */
+function stateNow(){const R=DB.rates.states;if(!R||!R.on)return '';let st='';try{st=S.state}catch(e){}return (st&&STATES.includes(st))?st:(R.def||'')}
+function stateAdj(k,st){const R=DB.rates.states;st=st===undefined?stateNow():st;const a=st&&R&&R.on&&R.adj&&R.adj[st];if(!a)return 0;
+  if(k==='925')return (+a.s||0)*.925;if(k==='Platinum')return 0;return (+a.g||0)*(PUR_FR[k]||0)}
+const rateKey=p=>!p.metal?'':p.metal==='Platinum'?'Platinum':p.metal==='Silver'?'925':p.purity;
+function rateOf(p){const k=rateKey(p);if(!k)return 0;const b=+DB.rates[k]||0;return b?b+stateAdj(k):0}
 function calc(p){
   if(p.por)return null;
   const rate=rateOf(p),metal=p.net*rate,making=metal*(p.making/100),stone=+p.stone||0,sub=metal+making+stone,gst=sub*(DB.site.gst/100),mrp=p.fixed>0?+p.fixed:sub+gst;

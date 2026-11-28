@@ -46,8 +46,10 @@ $('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-ad
 /* ---------- gold-rate popover (header) ---------- */
 const rateBtn=$('#rateBtn');let ratePop=null;
 function closeRate(){if(!ratePop)return;ratePop.remove();ratePop=null;rateBtn.setAttribute('aria-expanded','false')}
-function ratesHtml(R){const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
-  return `<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`}
+const statesOn=()=>!!(DB.rates.states&&DB.rates.states.on);
+function stateSel(cls){const st=stateNow();return statesOn()?`<label class="stsel ${cls||''}"><span>Prices for</span><select data-state aria-label="Show prices for a state"><option value="">India (national rate)</option>${STATES.map(n=>`<option${n===st?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
+function ratesHtml(R,st){st=st===undefined?stateNow():st;const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  return `<p class="label">${st?esc(st)+' rates':statesOn()?'India rates':'Indicative rates'}</p>${stateSel('in-pop')}<dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr((+R[k])+stateAdj(k,st))}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`}
 function openRate(){
   closeRate();
   ratePop=document.createElement('div');ratePop.className='ratepop';ratePop.setAttribute('role','dialog');ratePop.setAttribute('aria-label','Gold rates');
@@ -57,6 +59,11 @@ function openRate(){
   rateBtn.setAttribute('aria-expanded','true')}
 rateBtn.addEventListener('click',e=>{e.stopPropagation();ratePop?closeRate():openRate()});
 document.addEventListener('click',e=>{if(ratePop&&!e.target.closest('.ratepop,#rateBtn'))closeRate()});
+/* shopper picks a state: every weight-priced piece reprices with that state's rate */
+function setShopState(st,quiet){st=STATES.includes(st)?st:'';if((S.state||'')===st)return false;S.state=st;save();
+  const pop=!!ratePop;if(typeof cur!=='undefined'&&cur!=='admin'&&cur!=='checkout'){curKey='';route()}if(pop)openRate();
+  if(!quiet)toast(st?'Prices shown for '+st:'Prices shown at the India rate');return true}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-state]');if(s&&!e.target.closest('#adm'))setShopState(s.value)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ratePop){closeRate();rateBtn.focus()}});
 addEventListener('scroll',closeRate,{passive:true});addEventListener('resize',closeRate);
 

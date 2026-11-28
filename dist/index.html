@@ -1399,6 +1399,16 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 .assure span{font-size:12.5px;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
 .live-r{border:1px solid var(--line);background:#F1ECE3;padding:16px 18px;margin:0 0 22px}
 
+/* ---------- state-wise prices ---------- */
+.stsel{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.stsel select{font:500 13px var(--sans);color:var(--char);background:transparent;border:0;border-bottom:1px solid var(--char);padding:6px 22px 6px 2px;min-height:36px;max-width:100%;cursor:pointer;appearance:auto}
+.stsel.in-pop{display:flex;margin:4px 0 12px}
+.stsel.in-pop select{flex:1;min-width:0}
+.st-tbl input{width:100%;max-width:140px;font:15px var(--sans);min-height:40px;border:1px solid var(--line);background:var(--ivory);padding:0 10px}
+.st-tbl td{vertical-align:middle}
+@media(max-width:560px){.stsel{display:flex;flex-wrap:wrap}.stsel select{flex:1}}
+.st-tbl{min-width:0!important}.st-tbl th:first-child{width:46%}.st-tbl input{max-width:120px}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1718,6 +1728,13 @@ const GEMS=['Diamond','Emerald','Ruby','Tanzanite','Sapphire','Pearl','Other'];
 const GENDERS=['Women','Men','Kids','Unisex'];
 const COLOURS=['Yellow','White','Rose','Two-tone','Tri-tone'];
 const SIZE_LABELS=['Ring size','Bangle size','Chain length','Bracelet length'];
+const STATES=['Andaman & Nicobar Islands','Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Dadra & Nagar Haveli and Daman & Diu','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu & Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Lakshadweep','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal'];
+const PUR_FR={'24K':1,'22K':.916,'18K':.75,'14K':.585};
+/* state from a PIN code: postal circles by first three, then first two digits (a suggestion the customer can change) */
+const PIN3={'160':'Chandigarh','194':'Ladakh','403':'Goa','605':'Puducherry','737':'Sikkim','744':'Andaman & Nicobar Islands','790':'Arunachal Pradesh','791':'Arunachal Pradesh','792':'Arunachal Pradesh','793':'Meghalaya','794':'Meghalaya','795':'Manipur','796':'Mizoram','797':'Nagaland','798':'Nagaland','799':'Tripura','246':'Uttarakhand','248':'Uttarakhand','249':'Uttarakhand','263':'Uttarakhand','814':'Jharkhand','815':'Jharkhand','816':'Jharkhand','822':'Jharkhand','825':'Jharkhand','826':'Jharkhand','827':'Jharkhand','828':'Jharkhand','829':'Jharkhand','831':'Jharkhand','832':'Jharkhand','833':'Jharkhand','834':'Jharkhand','835':'Jharkhand'};
+const PIN2=[[11,11,'Delhi'],[12,13,'Haryana'],[14,16,'Punjab'],[17,17,'Himachal Pradesh'],[18,19,'Jammu & Kashmir'],[20,28,'Uttar Pradesh'],[30,34,'Rajasthan'],[36,39,'Gujarat'],[40,44,'Maharashtra'],[45,48,'Madhya Pradesh'],[49,49,'Chhattisgarh'],[50,50,'Telangana'],[51,53,'Andhra Pradesh'],[56,59,'Karnataka'],[60,64,'Tamil Nadu'],[67,69,'Kerala'],[70,74,'West Bengal'],[75,77,'Odisha'],[78,78,'Assam'],[80,85,'Bihar']];
+function pinState(v){v=String(v||'').trim();if(!/^\d{6}$/.test(v))return '';if(PIN3[v.slice(0,3)])return PIN3[v.slice(0,3)];const n=+v.slice(0,2),r=PIN2.find(([a,b])=>n>=a&&n<=b);return r?r[2]:''}
+const matchState=t=>STATES.find(x=>x.toLowerCase()===String(t||'').trim().toLowerCase())||'';
 const ORDER_FLOW=['pending','confirmed','crafting','dispatched','delivered'];
 const ORDER_LBL={pending:'Received',confirmed:'Confirmed',crafting:'Being prepared',dispatched:'Dispatched',delivered:'Delivered',cancelled:'Cancelled'};
 
@@ -1942,10 +1959,11 @@ function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}c
 /* fill in fields added after a piece was saved */
 const PDEF={type:'',gender:'',colour:'',sizeLabel:'',sizes:'',height:'',width:'',gemCount:'',gemWt:'',gemShape:'',bis:false,huid:'',returnDays:'',exchange:false,buyback:false,custom:false,mto:''};
 DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
+DB.rates.states=Object.assign({on:false,def:'',adj:{}},DB.rates.states||{});
 DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
 try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
-const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[]};
+const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[],state:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 S.bag=(S.bag||[]).filter(x=>DB.products.some(p=>p.id===x.id));S.wish=(S.wish||[]).filter(id=>DB.products.some(p=>p.id===id));S.cmp=(S.cmp||[]).filter(id=>DB.products.some(p=>p.id===id));
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
@@ -1954,7 +1972,12 @@ const uid=p=>p+Math.random().toString(36).slice(2,8);
 /* ---------- money & pricing ---------- */
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const lakh=n=>n>=100000?'₹'+(n/100000).toFixed(n%100000?2:0).replace(/\.?0+$/,'')+' lakh':inr(n);
-function rateOf(p){if(!p.metal)return 0;if(p.metal==='Platinum')return +DB.rates.Platinum||0;if(p.metal==='Silver')return +DB.rates['925']||0;return +DB.rates[p.purity]||0}
+/* India (national) rate, plus the shopper's state difference when state prices are on */
+function stateNow(){const R=DB.rates.states;if(!R||!R.on)return '';let st='';try{st=S.state}catch(e){}return (st&&STATES.includes(st))?st:(R.def||'')}
+function stateAdj(k,st){const R=DB.rates.states;st=st===undefined?stateNow():st;const a=st&&R&&R.on&&R.adj&&R.adj[st];if(!a)return 0;
+  if(k==='925')return (+a.s||0)*.925;if(k==='Platinum')return 0;return (+a.g||0)*(PUR_FR[k]||0)}
+const rateKey=p=>!p.metal?'':p.metal==='Platinum'?'Platinum':p.metal==='Silver'?'925':p.purity;
+function rateOf(p){const k=rateKey(p);if(!k)return 0;const b=+DB.rates[k]||0;return b?b+stateAdj(k):0}
 function calc(p){
   if(p.por)return null;
   const rate=rateOf(p),metal=p.net*rate,making=metal*(p.making/100),stone=+p.stone||0,sub=metal+making+stone,gst=sub*(DB.site.gst/100),mrp=p.fixed>0?+p.fixed:sub+gst;
@@ -2426,7 +2449,7 @@ function shopEvents(){
   $('#fOpen').addEventListener('click',()=>{$('#fBody').innerHTML=filtersHtml();openOv($('#fDrawer'))})}
 
 /* ---------- product page ---------- */
-let curP=null,gi=0,pqty=1,psz='';
+let curP=null,gi=0,pqty=1,psz='',pinEcho='';
 const sizeList=p=>String(p.sizes||'').split(',').map(x=>x.trim()).filter(Boolean);
 const dimTxt=p=>p.height||p.width?[p.height&&p.height+' mm high',p.width&&p.width+' mm wide'].filter(Boolean).join(' × '):p.dims;
 function assureHtml(p){const b=[];if(p.bis)b.push(['BIS hallmarked',p.huid?'HUID '+p.huid:'Purity certified by BIS']);if(p.cert&&!/to be confirmed/i.test(p.cert))b.push(['Certified',p.cert]);if(+p.returnDays>0)b.push([p.returnDays+'-day returns','Return in original condition']);if(p.exchange)b.push(['Lifetime exchange','Exchange at the current gold value']);if(p.buyback)b.push(['Buyback','Sell it back to Triyaksh']);if(p.custom)b.push(['Can be customised','Ask about stones, size or metal']);if(p.mto)b.push(['Made to order',p.mto]);
@@ -2435,7 +2458,7 @@ function sizeHtml(p,sel){const L=sizeList(p);if(!L.length)return '';return `<div
 function breakupHtml(p){const c=calc(p);if(!c)return '';
   const row=(a,b,s)=>`<tr><td>${a}${s?`<small>${s}</small>`:''}</td><td>${b}</td></tr>`;
   if(c.fixed)return `<table>${row('Listed price (inclusive of GST)',inr(c.mrp))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table>`;
-  return `<table>${row('Metal value',inr(c.metal),`${p.net} g × ${inr(c.rate)}/g (${esc(p.purity||p.metal)})`)}${row(`Making charges (${p.making}%)`,inr(c.making),'On metal value')}${row('Stone & diamond value',inr(c.stone))}${row('Subtotal',inr(c.sub))}${row(`GST (${DB.site.gst}%)`,inr(c.gst))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table><p class="fnote">Gold rate as set on ${esc(DB.rates.updated)}. ${esc(DB.rates.note)}</p>${p.sample?'<p class="smp">Sample figures — weights, making and stone value are placeholders until set in Admin › Pieces.</p>':''}`}
+  return `<table>${row('Metal value',inr(c.metal),`${p.net} g × ${inr(c.rate)}/g (${esc(p.purity||p.metal)})`)}${row(`Making charges (${p.making}%)`,inr(c.making),'On metal value')}${row('Stone & diamond value',inr(c.stone))}${row('Subtotal',inr(c.sub))}${row(`GST (${DB.site.gst}%)`,inr(c.gst))}${c.disc?row(`Discount (${c.disc}%)`,'−'+inr(c.mrp-c.sale)):''}<tr class="tot"><td>Total</td><td>${inr(c.total)}</td></tr></table><p class="fnote">${stateNow()?esc(stateNow())+' rate, ':statesOn()?'India rate, ':'Gold rate '}as set on ${esc(DB.rates.updated)}. ${esc(DB.rates.note)}</p>${p.sample?'<p class="smp">Sample figures — weights, making and stone value are placeholders until set in Admin › Pieces.</p>':''}`}
 const tbc=v=>v&&!/to be confirmed/i.test(v)?esc(v):'<span class="tbc">To be confirmed</span>';
 function specHtml(p){const dd=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'',tc=(a,v)=>`<dt>${a}</dt><dd class="${v&&!/to be confirmed/i.test(v)?'':'tbc'}">${v&&!/to be confirmed/i.test(v)?esc(v):'To be confirmed'}</dd>`;
   const dm=p.diamond,sz=sizeList(p);return `<span class="spec-h">Piece</span><dl class="spec">${dd('Product code',esc(p.sku))}${dd('Jewellery type',esc(p.type))}${dd('Category',esc(catName(p.cat)))}${dd('Collection',esc(colName(p.col)))}${dd('Gender',esc(p.gender))}${dd('Occasion',esc(p.occ.map(occName).join(', ')))}${sz.length?dd(esc(p.sizeLabel||'Sizes'),esc(sz.join(', '))):''}${tc('Dimensions',dimTxt(p))}</dl>
@@ -2448,7 +2471,7 @@ function pdpHtml(p){const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2
 <div class="more">${p.imgs.slice(1,3).map((im,i)=>phHtml(im,i?'s':'',' data-mask data-par')).join('')}</div><p class="pgal-note">${esc(DB.site.imageNote)}</p></div>
 <div class="pinfo"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><a href="#shop" class="ul">Jewellery</a><span>/</span><a href="#shop?cat=${p.cat}" class="ul">${esc(catName(p.cat))}</a></div>
 <p class="label">${esc(colName(p.col)||catName(p.cat))}${p.sample?'<span class="sample-pill">Sample</span>':''}</p><h1>${esc(p.name)}</h1><p class="psub">${esc(p.sub)}</p>
-<div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}`:'<b>Price on request</b>'}</div><p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>
+<div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}`:'<b>Price on request</b>'}</div><p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>${c&&!c.fixed&&p.metal?stateSel('on-pdp'):''}
 <p class="pdesc">${esc(p.desc)}</p>
 ${sizeHtml(p,'')}<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
 ${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
@@ -2474,7 +2497,7 @@ function renderPDP(id){const p=pById(id);const box=$('#pdp');
   const rec=(S.recent||[]).filter(x=>x!==p.id).map(pById).filter(x=>x&&x.status==='live').slice(0,5);
   $('#pdBands').innerHTML=`<div class="wrap"><div class="sec-head sm"><h2 class="d3" data-split><span class="ln">Similar <em>pieces</em></span></h2></div><div class="track" id="related" tabindex="0" aria-label="Similar pieces">${rel.map(card).join('')}</div>${rec.length?`<div class="sec-head sm" style="margin-top:80px"><h2 class="d3" data-split><span class="ln">Recently <em>viewed</em></span></h2></div><div class="track" id="recent" tabindex="0" aria-label="Recently viewed">${rec.map(card).join('')}</div>`:''}</div>`;
   prep($('#pdBands'));$$('.track',$('#pdBands')).forEach(wireTrack);
-  const bw=$('#pinIn');try{const lp=localStorage.getItem('tfpin');if(lp){bw.value=lp}}catch(e){}
+  const bw=$('#pinIn');try{const lp=localStorage.getItem('tfpin');if(lp){bw.value=lp;if(pinEcho===lp){const r=checkPin(lp),el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok')}}}catch(e){}pinEcho='';
   document.title=p.name+' — Triyaksh Fine Jewellery';seo(p)}
 let adminPreview=false;
 const framesOf=()=>$$('#stage>.ph'),thumbsOf=()=>$$('#thumbs .thumb');
@@ -2488,7 +2511,7 @@ function pdpEvents(){const box=$('#pdp');
     const szb=e.target.closest('[data-size]');if(szb){psz=szb.dataset.size;const w=szb.closest('.psize');w.outerHTML=sizeHtml(curP,psz);$$('#pdp [data-wa]').forEach(a=>a.href=waLink(waText(curP)+' — '+(curP.sizeLabel||'size')+' '+psz));return}
     if(e.target.closest('#addBtn')){if(addBag(curP.id,pqty,false,psz))flash($('#addBtn'));return}
     if(e.target.closest('#buyBtn')){if(addBag(curP.id,pqty,true,psz))location.hash='#checkout';return}
-    if(e.target.closest('#pinBtn')){const r=checkPin($('#pinIn').value),el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok');if(!r.bad)try{localStorage.setItem('tfpin',$('#pinIn').value.trim())}catch(x){};return}
+    if(e.target.closest('#pinBtn')){const pv=$('#pinIn').value,r=checkPin(pv);if(!r.bad&&statesOn()&&!S.state){const ps=pinState(pv);if(ps){try{localStorage.setItem('tfpin',pv.trim())}catch(x){}pinEcho=pv.trim();if(setShopState(ps,true)){toast('Prices shown for '+ps+' — from your PIN code');return}pinEcho=''}}const el=$('#pinRes');el.textContent=r.msg;el.className='pinres '+(r.bad?'no':'ok');if(!r.bad)try{localStorage.setItem('tfpin',$('#pinIn').value.trim())}catch(x){};return}
     const pb=e.target.closest('#pbkB');if(pb){const o=pb.getAttribute('aria-expanded')!=='true';pb.setAttribute('aria-expanded',o);$('#pbk').classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),700);return}
     const ab=e.target.closest('.acc-b');if(ab){const o=ab.getAttribute('aria-expanded')!=='true';ab.setAttribute('aria-expanded',o);ab.nextElementSibling.classList.toggle('on',o);if(G)setTimeout(()=>ScrollTrigger.refresh(),750);return}
     if(e.target.closest('#stage')&&!e.target.closest('.lens'))$('#stage').classList.toggle('zoom')});
@@ -2554,8 +2577,10 @@ $('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-ad
 /* ---------- gold-rate popover (header) ---------- */
 const rateBtn=$('#rateBtn');let ratePop=null;
 function closeRate(){if(!ratePop)return;ratePop.remove();ratePop=null;rateBtn.setAttribute('aria-expanded','false')}
-function ratesHtml(R){const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
-  return `<p class="label">Indicative rates</p><dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr(R[k])}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`}
+const statesOn=()=>!!(DB.rates.states&&DB.rates.states.on);
+function stateSel(cls){const st=stateNow();return statesOn()?`<label class="stsel ${cls||''}"><span>Prices for</span><select data-state aria-label="Show prices for a state"><option value="">India (national rate)</option>${STATES.map(n=>`<option${n===st?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`:''}
+function ratesHtml(R,st){st=st===undefined?stateNow():st;const rows=[['24K','24 karat gold'],['22K','22 karat gold'],['18K','18 karat gold'],['14K','14 karat gold'],['925','Silver 925']].filter(([k])=>+R[k]>0);
+  return `<p class="label">${st?esc(st)+' rates':statesOn()?'India rates':'Indicative rates'}</p>${stateSel('in-pop')}<dl>${rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${inr((+R[k])+stateAdj(k,st))}<small> / g</small></dd></div>`).join('')}</dl><p class="rp-n">Updated ${esc(R.updated||'')}. The price on each piece is worked out from the day’s rate for its purity.</p>`}
 function openRate(){
   closeRate();
   ratePop=document.createElement('div');ratePop.className='ratepop';ratePop.setAttribute('role','dialog');ratePop.setAttribute('aria-label','Gold rates');
@@ -2565,6 +2590,11 @@ function openRate(){
   rateBtn.setAttribute('aria-expanded','true')}
 rateBtn.addEventListener('click',e=>{e.stopPropagation();ratePop?closeRate():openRate()});
 document.addEventListener('click',e=>{if(ratePop&&!e.target.closest('.ratepop,#rateBtn'))closeRate()});
+/* shopper picks a state: every weight-priced piece reprices with that state's rate */
+function setShopState(st,quiet){st=STATES.includes(st)?st:'';if((S.state||'')===st)return false;S.state=st;save();
+  const pop=!!ratePop;if(typeof cur!=='undefined'&&cur!=='admin'&&cur!=='checkout'){curKey='';route()}if(pop)openRate();
+  if(!quiet)toast(st?'Prices shown for '+st:'Prices shown at the India rate');return true}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-state]');if(s&&!e.target.closest('#adm'))setShopState(s.value)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ratePop){closeRate();rateBtn.focus()}});
 addEventListener('scroll',closeRate,{passive:true});addEventListener('resize',closeRate);
 
@@ -2668,14 +2698,14 @@ function renderHelp(tab){tab=['faq','shipping','care'].includes(tab)?tab:'faq';
 
 /* checkout */
 const PAYS=[{id:'boutique',t:'Reserve now, pay at the boutique',d:'The boutique confirms availability and holds the piece for you.'},{id:'transfer',t:'Bank transfer or UPI after confirmation',d:'Payment details are shared once the order is confirmed.'},{id:'online',t:'Pay online by card or UPI',d:'Not enabled in this prototype.',dis:true}];
-function sumHtml(){const L=bagLines(),t=bagTotals();return `<h2 style="margin:0 0 14px;font:500 14px var(--sans);color:var(--mute)">Order summary</h2>${L.map(({r,p})=>`<div class="dr-row">${phHtml(p.imgs[0],'sm')}<div><span class="dr-n">${esc(p.name)}</span><span class="label">Qty ${r.q} · ${esc(specLine(p))}</span></div><span>${p.por?'On request':inr(priceOf(p)*r.q)}</span></div>`).join('')}
+function sumHtml(){const L=bagLines(),t=bagTotals();return `<h2 style="margin:0 0 14px;font:500 14px var(--sans);color:var(--mute)">Order summary</h2>${statesOn()&&L.some(({p})=>!p.por&&p.metal&&!(+p.fixed>0))?`<p class="fnote" style="margin:-6px 0 14px">Prices at the ${esc(stateNow()||'India')} rate. Enter your state below to update them.</p>`:''}${L.map(({r,p})=>`<div class="dr-row">${phHtml(p.imgs[0],'sm')}<div><span class="dr-n">${esc(p.name)}</span><span class="label">Qty ${r.q} · ${esc(specLine(p))}</span></div><span>${p.por?'On request':inr(priceOf(p)*r.q)}</span></div>`).join('')}
 <div class="cpn" style="margin-top:18px"><label class="sr" for="coCpn">Offer code</label><input id="coCpn" placeholder="Offer code" value="${esc(S.offer||'')}"><button type="button" id="coCpnB">Apply</button></div><p class="cpn-n" id="coCpnN" aria-live="polite"></p>
 <div class="dr-sum" style="margin-top:8px"><div><span>Subtotal (incl. GST)</span><span>${inr(t.sub)}</span></div>${t.disc?`<div><span>Offer ${esc(S.offer.toUpperCase())}</span><span>−${inr(t.disc)}</span></div>`:''}<div><span>Delivery</span><span>${esc(DB.delivery.def.note.includes('sample')?'To be confirmed':'Included')}</span></div><div class="t"><span>Total</span><span>${inr(t.total)}</span></div></div>`}
 function renderCheckout(){const L=bagLines(),box=$('#coBody');
   if(!L.length){box.innerHTML=`<div style="padding-bottom:96px"><p class="lede" style="margin-bottom:20px">Your bag is empty.</p><a class="btn" href="#shop">Continue shopping${arrow}</a></div>`;return}
   const u=S.user||{};
   box.innerHTML=`<div class="co"><form id="coForm" novalidate><h2>Contact</h2><div class="form"><div class="f"><label for="coE">Email</label><input id="coE" type="email" autocomplete="email" value="${esc(u.email||'')}"></div><div class="f"><label for="coP">Phone</label><input id="coP" type="tel" autocomplete="tel" value="${esc(u.phone||'')}"></div></div>
-<h2>Shipping address</h2><div class="form"><div class="f full"><label for="coN">Full name</label><input id="coN" autocomplete="name" value="${esc(u.name||'')}"></div><div class="f full"><label for="coA">Address</label><input id="coA" autocomplete="street-address"></div><div class="f"><label for="coC">City</label><input id="coC" autocomplete="address-level2"></div><div class="f"><label for="coS">State</label><input id="coS" autocomplete="address-level1"></div><div class="f"><label for="coZ">PIN code</label><input id="coZ" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="${esc((()=>{try{return localStorage.getItem('tfpin')||''}catch(e){return ''}})())}"></div></div>
+<h2>Shipping address</h2><div class="form"><div class="f full"><label for="coN">Full name</label><input id="coN" autocomplete="name" value="${esc(u.name||'')}"></div><div class="f full"><label for="coA">Address</label><input id="coA" autocomplete="street-address"></div><div class="f"><label for="coC">City</label><input id="coC" autocomplete="address-level2"></div><div class="f"><label for="coS">State</label><input id="coS" autocomplete="address-level1" list="stList"><datalist id="stList">${STATES.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div><div class="f"><label for="coZ">PIN code</label><input id="coZ" inputmode="numeric" maxlength="6" autocomplete="postal-code" value="${esc((()=>{try{return localStorage.getItem('tfpin')||''}catch(e){return ''}})())}"></div></div>
 <h2>Gifting</h2><div class="form"><label class="chk"><input type="checkbox" id="coGift"><span>This is a gift. Add a note, and leave prices off the packing slip.</span></label><div class="f full" id="coGiftW" hidden><label for="coGiftM">Gift message</label><textarea id="coGiftM" maxlength="240" rows="3" placeholder="Up to 240 characters"></textarea></div></div>
 <h2>Payment</h2><div class="form"><div class="pay" role="radiogroup" aria-label="Payment method">${PAYS.map((x,i)=>`<label class="${x.dis?'dis':''}"><input type="radio" name="pay" value="${x.id}" ${i===0?'checked':''} ${x.dis?'disabled':''}><span><b>${x.t}</b><small>${x.d}</small></span></label>`).join('')}</div></div>
 <p class="fnote" style="margin:18px 0">Prototype — no payment is taken and nothing leaves this browser. Placing an order creates it in Admin › Orders.</p><button class="btn solid" type="submit" style="min-width:260px;justify-content:space-between">Place order${arrow}</button></form><aside class="sum" id="coSum">${sumHtml()}</aside></div>`;
@@ -2685,9 +2715,9 @@ function renderCheckout(){const L=bagLines(),box=$('#coBody');
     const t=bagTotals(),LL=bagLines();let c=S.user&&DB.customers.find(x=>x.id===S.user.id)||DB.customers.find(x=>x.email.toLowerCase()===g('coE').value.trim().toLowerCase());
     if(!c){c={id:uid('u'),name:g('coN').value.trim(),email:g('coE').value.trim(),phone:g('coP').value.trim(),city:g('coC').value.trim(),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||g('coP').value.trim();c.city=c.city||g('coC').value.trim()}
     const pay=PAYS.find(x=>x.id===($('input[name=pay]:checked')||{}).value)||PAYS[0];
-    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,items:LL.map(({r,p})=>Object.assign({pid:p.id,q:r.q,price:priceOf(p)},r.sz?{sz:r.sz}:{})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
+    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,priceState:stateNow()||(statesOn()?'India':''),items:LL.map(({r,p})=>Object.assign({pid:p.id,q:r.q,price:priceOf(p)},r.sz?{sz:r.sz}:{})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
     DB.orders.unshift(o);LL.forEach(({r,p})=>{p.stock=Math.max(0,p.stock-r.q)});saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};S.bag=[];S.offer='';save();counts(true);location.hash='#order-'+o.no});
-  const sum=$('#coSum');sum.addEventListener('click',e=>{if(e.target.closest('#coCpnB')){S.offer=$('#coCpn').value.trim();save();sum.innerHTML=sumHtml();const t=bagTotals(),n=$('#coCpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}initSlots(sum)}});
+  const sum=$('#coSum');$('#coS').addEventListener('change',()=>{const m=matchState($('#coS').value);if(!m)return;$('#coS').value=m;if(statesOn()&&setShopState(m,true)){sum.innerHTML=sumHtml();toast('Prices updated for '+m)}});sum.addEventListener('click',e=>{if(e.target.closest('#coCpnB')){S.offer=$('#coCpn').value.trim();save();sum.innerHTML=sumHtml();const t=bagTotals(),n=$('#coCpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}initSlots(sum)}});
   sum.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='coCpn'){e.preventDefault();$('#coCpnB').click()}});prep(box)}
 
 /* order confirmation */
@@ -3003,6 +3033,7 @@ function exportCsv(kind){
   else if(kind==='o'){name='orders';rows=[['Order','Date','Status','Customer','Email','Phone','Items','Subtotal (INR)','Discount (INR)','Offer','Total (INR)','Payment','City','State','PIN','Gift','Gift message','Sample','Internal note']].concat(DB.orders.map(o=>{const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{};return [o.no,o.date,ORDER_LBL[o.status],c.name||s.name,c.email||s.email,c.phone||s.phone,o.items.map(i=>(pById(i.pid)||{name:'Removed piece'}).name+(i.sz?' (size '+i.sz+')':'')+' x'+i.q).join('; '),Math.round(o.sub),Math.round(o.disc||0),o.offer,Math.round(o.total),o.pay,s.city,s.state,s.pin,o.gift?'yes':'',o.gift?o.gift.msg:'',o.sample?'yes':'',o.note]}))}
   else{name='customers';rows=[['Name','Email','Phone','City','Joined','Orders','Spent (INR)']].concat(DB.customers.map(c=>{const O=DB.orders.filter(o=>o.cid===c.id&&o.status!=='cancelled');return [c.name,c.email,c.phone,c.city,c.joined,O.length,Math.round(O.reduce((a,o)=>a+o.total,0))]}))}
   dl('triyaksh-'+name+'-'+today()+'.csv',toCsv(rows),'text/csv;charset=utf-8');toast(rows.length-1+' row'+(rows.length===2?'':'s')+' exported')}
+const priceStateLine=o=>o.priceState?`Priced at the ${esc(o.priceState)} rate`:'';
 function printSlip(o){
   const c=DB.customers.find(x=>x.id===o.cid)||{},s=o.ship||{},gift=!!o.gift;
   const rows=o.items.map(i=>{const p=pById(i.pid);return `<tr><td>${esc(p?p.name:'Removed piece')}<br><small>${esc(p?p.sku:'')}${i.sz?' · '+esc((p&&p.sizeLabel)||'Size')+' '+esc(i.sz):''}</small></td><td class="q">${i.q}</td>${gift?'':`<td class="r">${inr((i.price||(p?priceOf(p):0)||0)*i.q)}</td>`}</tr>`}).join('');
@@ -3066,7 +3097,14 @@ views.inventory={t:'Inventory',draw(p){const f=AF.i;
 function setStock(id,n){const p=pById(id);if(!p)return;p.stock=n;saveDB();const r=$(`[data-row="${id}"]`);if(r){$('input',r).value=n;const l=$('[data-lbl]',r);l.className='stk-l '+stockCls(p);l.textContent=stockLbl(p)}}
 
 /* pricing & offers */
-views.pricing={t:'Pricing & offers',tabs:[['rates','Rates & GST'],['bulk','Bulk changes'],['offers','Offers']],draw(p,tab){
+views.pricing={t:'Pricing & offers',tabs:[['rates','Rates & GST'],['states','State prices'],['bulk','Bulk changes'],['offers','Offers']],draw(p,tab){
+  if(tab==='states'){const SR=DB.rates.states,num=v=>v===''||v==null?'':+v;
+    inlineForm(p,()=>[{k:'on',l:'State-wise prices',t:'toggle',on:'Price pieces with each state’s gold and silver rate',full:1},{k:'def',l:'Rate for visitors who have not chosen a state',t:'select',o:()=>[['','India (national rate)'],...STATES]}],
+      {on:!!SR.on,def:SR.def||'',adj:STATES.map(n=>({g:num((SR.adj[n]||{}).g),s:num((SR.adj[n]||{}).s)}))},
+      w=>{const adj={};STATES.forEach((n,i)=>{const g=+w.adj[i].g||0,sv=+w.adj[i].s||0;if(g||sv)adj[n]={g,s:sv}});Object.assign(SR,{on:!!w.on,def:w.def||'',adj});
+        if(after(w.on?`State prices saved — ${Object.keys(adj).length} state${Object.keys(adj).length===1?'':'s'} differ from the India rate`:'State prices switched off'))views.pricing.draw($('#aPane'),'states')},'Save state prices',
+      w=>`<p class="muted" style="margin:18px 0 10px;max-width:640px">Each state's difference from the India rate, in ₹ per gram. The gold figure is for 24K; 22K, 18K and 14K follow at 91.6%, 75% and 58.5%, and silver 925 at 92.5%. Leave 0 to use the India rate. Shoppers pick their state in the gold-rate menu or on a piece page, and their PIN code or delivery state suggests it.</p>
+<div class="tbl-w"><table class="tbl v3 st-tbl"><thead><tr><th>State or territory</th><th>Gold ₹/g (24K) vs India</th><th>Silver ₹/g vs India</th></tr></thead><tbody>${STATES.map((n,i)=>{return `<tr><td>${esc(n)}</td><td><input type="number" step="any" inputmode="decimal" data-p="adj.${i}.g" value="${w.adj[i].g}" aria-label="${esc(n)} gold difference, rupees per gram" placeholder="0"></td><td><input type="number" step="any" inputmode="decimal" data-p="adj.${i}.s" value="${w.adj[i].s}" aria-label="${esc(n)} silver difference, rupees per gram" placeholder="0"></td></tr>`}).join('')}</tbody></table></div>`,PVS.states);return}
   if(tab==='offers'){crudRedraw=()=>views.pricing.draw($('#aPane'),'offers');p.innerHTML=crudHtml('offers')+'<p class="fnote" style="margin-top:20px">Customers apply a code in the bag or at checkout. Percentage offers can have a maximum; every offer can have a minimum order.</p>';return}
   if(tab==='bulk'){p.innerHTML=`<div style="max-width:620px"><p class="muted" style="margin:0 0 20px">Change many pieces at once. Archived pieces and price-on-request pieces are skipped.</p><div class="ef"><div class="f"><label for="bkS">Apply to</label><select id="bkS"><option value="">All pieces</option>${DB.cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="f"><label for="bkF">Set</label><select id="bkF"><option value="making">Making charge (%)</option><option value="disc">Discount (%)</option></select></div><div class="f"><label for="bkV">New value</label><input id="bkV" type="number" min="0" max="100" step="any" inputmode="decimal" value="12"></div></div><div class="sticky-save"><button class="btn solid" type="button" id="bkGo">Apply to pieces</button></div></div>`;return}
   const R=DB.rates,rows=PURITIES.map(k=>[k,k==='925'?'Silver 925 (per g)':k+' gold (per g)']).concat([['Platinum','Platinum (per g)']]);
@@ -3124,7 +3162,7 @@ views.orders={t:'Orders',draw(p){const f=AF.o;p.innerHTML=`<div class="a-tools">
   ev(e){const r=e.target.closest('[data-order]');if(r)openOrder(r.dataset.order)}};
 function openOrder(id){const o=DB.orders.find(x=>x.id===id);if(!o)return;const c=DB.customers.find(x=>x.id===o.cid)||{},[body,foot]=edReset('Order '+o.no);
   const nxt=ORDER_FLOW[ORDER_FLOW.indexOf(o.status)+1];
-  body.innerHTML=`<section class="fgrp"><h3>Progress</h3><ol class="tl" style="margin:0 0 18px">${tlHtml(o.status)}</ol><div class="ef"><div class="f"><label for="osS">Status</label><select id="osS">${[...ORDER_FLOW,'cancelled'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${ORDER_LBL[s]}</option>`).join('')}</select></div><div class="f"><label for="osN">Internal note</label><input id="osN" value="${esc(o.note||'')}" placeholder="Visible to staff only"></div></div></section>
+  body.innerHTML=`${o.priceState?`<p class="muted" style="margin:14px 0 0">${priceStateLine(o)}.</p>`:''}<section class="fgrp"><h3>Progress</h3><ol class="tl" style="margin:0 0 18px">${tlHtml(o.status)}</ol><div class="ef"><div class="f"><label for="osS">Status</label><select id="osS">${[...ORDER_FLOW,'cancelled'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${ORDER_LBL[s]}</option>`).join('')}</select></div><div class="f"><label for="osN">Internal note</label><input id="osN" value="${esc(o.note||'')}" placeholder="Visible to staff only"></div></div></section>
 <section class="fgrp"><h3>Items</h3>${o.items.map(i=>{const p=pById(i.pid);return `<div class="dr-row" style="animation:none">${p?phHtml(p.imgs[0],'sm'):'<span></span>'}<div><b class="dr-n">${esc(p?p.name:'Removed piece')}</b><span class="label">Qty ${i.q}</span></div><span>${inr((i.price||(p?priceOf(p):0)||0)*i.q)}</span></div>`}).join('')}<div class="dr-sum" style="margin-top:14px"><div><span>Subtotal</span><span>${inr(o.sub)}</span></div>${o.disc?`<div><span>Offer ${esc(o.offer)}</span><span>−${inr(o.disc)}</span></div>`:''}<div class="t"><span>Total</span><span>${inr(o.total)}</span></div></div></section>
 <section class="fgrp"><h3>Customer & delivery</h3><p style="margin:0 0 8px"><b>${esc(c.name||o.ship.name||'Guest')}</b><br>${esc(c.email||o.ship.email||'')}${c.phone||o.ship.phone?'<br>'+esc(c.phone||o.ship.phone):''}</p><p class="muted" style="margin:0 0 8px">${esc(o.ship.addr||'')}, ${esc(o.ship.city||'')}${o.ship.state?', '+esc(o.ship.state):''} — ${esc(o.ship.pin||'')}</p><p class="muted" style="margin:0">Payment: ${esc(o.pay)} · Placed ${dfmt(o.date)}${o.sample?' · sample order':''}</p>${o.gift?`<p style="margin:14px 0 0"><b>Gift order</b><br><span class="muted">${o.gift.msg?esc(o.gift.msg):'No message'}</span></p>`:''}</section>`;
   foot.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid" type="button" id="osSave">Save</button><button class="btn" type="button" id="osPrint">Print slip</button>${nxt?`<button class="btn" type="button" id="osAdv">Mark as ${ORDER_LBL[nxt].toLowerCase()}</button>`:''}</div><button class="btn dng sb" type="button" id="osDel">Delete</button>`;
@@ -3294,6 +3332,11 @@ const PVS={
   rates:w=>{const R=Object.assign({},DB.rates,w.r,{updated:dfmt(today()),note:w.note});const L=DB.products.filter(p=>!p.por&&p.metal&&p.status!=='archived').slice(0,8);
     const rows=L.map(p=>{const before=priceOf(p),after=withDB(s=>{s('rates',R);s('site',Object.assign({},DB.site,{gst:+w.gst||0}))},()=>priceOf(p));return `<div><span>${esc(p.name)}</span><span>${inr(before)} → <b>${inr(after)}</b></span></div>`}).join('');
     return {html:`${pvCap('Gold rate button in the header')}<div class="ratepop pv-ratepop">${ratesHtml(R)}</div>${pvCap('Prices in the shop')}<div class="wrap" style="padding-bottom:28px">${rows?`<div class="dr-sum" style="max-width:620px">${rows}</div>`:'<p class="muted">Every piece is price on request, so no shop prices change. Pieces priced by weight reprice from these rates.</p>'}</div>`}},
+  states:w=>{const adj={};STATES.forEach((n,i)=>{const g=+w.adj[i].g||0,sv=+w.adj[i].s||0;if(g||sv)adj[n]={g,s:sv}});const SR={on:true,def:w.def||'',adj},R=DB.rates;
+    const html=withDB(s=>s('rates',Object.assign({},R,{states:SR})),()=>{const L=Object.keys(adj),rows=['',...L].map(st=>`<tr><td>${esc(st||'India (national rate)')}</td>${['24K','22K','18K','925'].map(k=>`<td>${R[k]?inr(+R[k]+stateAdj(k,st)):'—'}</td>`).join('')}</tr>`).join('');
+      const p=DB.products.find(x=>!x.por&&x.metal&&!(+x.fixed>0)&&x.status==='live');
+      return `${pvCap('Gold rate menu in the header')}<div class="ratepop pv-ratepop">${ratesHtml(R,w.def||'')}</div>${pvCap('Rates per gram by state')}<div class="wrap"><div class="tbl-w"><table class="tbl v3"><thead><tr><th>Where</th><th>24K</th><th>22K</th><th>18K</th><th>Silver 925</th></tr></thead><tbody>${rows}</tbody></table></div></div>${p?pvCap('Example piece: '+p.name)+`<div class="wrap" style="padding-bottom:24px"><div class="dr-sum" style="max-width:520px">${['',...L.slice(0,6)].map(st=>{let v;const S0=S.state;try{S.state=st;DB.rates.states.def='';v=priceOf(p)}finally{S.state=S0}return `<div><span>${esc(st||'India')}</span><span>${inr(v)}</span></div>`}).join('')}</div></div>`:pvCap('Every piece is price on request, so shop prices do not change until a piece is priced by weight.')}`});
+    return {html,note:w.on?(Object.keys(adj).length?(Object.keys(adj).length===1?'1 state differs':Object.keys(adj).length+' states differ')+' from the India rate. Rates per state are shown below.':'All states use the India rate.'):'Switched off — every shopper sees the India rate.',warn:!w.on}},
   customer:w=>({html:`${pvCap('On their order page and packing slip')}<div class="wrap" style="padding-bottom:28px;max-width:640px"><div class="info-b"><h3>Delivering to</h3><p>${esc(w.name||'Customer name')}<br>${esc(w.city||'City')}</p></div><div class="info-b"><h3>Contact</h3><p>${esc(w.email||'')}${w.phone?'<br>'+esc(w.phone):''}</p></div></div>`}),
   order:o=>{const h=$('#okHead'),b=$('#okBody'),ph=h.innerHTML,pb=b.innerHTML,t=document.title;let html='';
     try{renderOrder(o.no);html=`<div class="phead" style="padding-bottom:36px"><div class="wrap">${h.innerHTML}</div></div><div class="wrap">${b.innerHTML}</div>`}finally{h.innerHTML=ph;b.innerHTML=pb;document.title=t}

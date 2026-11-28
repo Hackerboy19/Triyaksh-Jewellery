@@ -35,6 +35,7 @@ Open `#admin` (there is an "Open admin" link in the announcement bar) for the da
 | Gold rates | Header popover with today's indicative rates (editable in Admin › Pricing) |
 | Share and SEO | Share a piece with the native share sheet (copy-link fallback); per-piece page title, description, Open Graph tags and `Product` JSON-LD. Sample pieces carry no price in JSON-LD |
 | Piece details | Jewellery type, gender, metal colour, sizes (ring size, chain length… — customers must pick one before adding to bag), height and width, gemstone and diamond count/shape/setting, BIS hallmark and HUID, return window, lifetime exchange, buyback, customisation and made-to-order lead time, shown as specs and assurance badges; gender and metal-colour shop filters |
+| India & state prices | Every weight-priced piece uses the India (national) rate, or the shopper's state rate when state prices are on (Admin › Pricing › State prices: each state's ₹/g difference for 24K gold and silver; 22K/18K/14K follow by purity). Shoppers choose a state in the gold-rate menu or on the piece page; their PIN code or delivery state suggests it, and orders record the rate used |
 | Gifting | Optional gift note at checkout, shown on the confirmation and on the packing slip (the slip then hides amounts) |
 | Orders | Bag drawer with offer codes, checkout, order confirmation with progress tracker, account page |
 | Motion | Page veil transitions, card → product shared-element transition, image reveals, parallax, magnetic buttons, pinned horizontal lookbook, hero slider |
