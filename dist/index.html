@@ -1351,6 +1351,11 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 :root{--brand:#67172E}
 .ann{background:var(--brand)}
 
+/* keep large KPI figures inside their cards on mid-width screens */
+.kpi{min-width:0}
+.kpi .n{font-size:clamp(28px,2.9vw,54px);white-space:nowrap}
+@media(max-width:560px){.kpi .n{font-size:clamp(24px,7.5vw,34px)}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>

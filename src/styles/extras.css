@@ -115,3 +115,8 @@
 /* Triyaksh brand burgundy (from triyakshjewelry.com) on the announcement bar */
 :root{--brand:#67172E}
 .ann{background:var(--brand)}
+
+/* keep large KPI figures inside their cards on mid-width screens */
+.kpi{min-width:0}
+.kpi .n{font-size:clamp(28px,2.9vw,54px);white-space:nowrap}
+@media(max-width:560px){.kpi .n{font-size:clamp(24px,7.5vw,34px)}}
