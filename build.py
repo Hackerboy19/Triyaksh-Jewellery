@@ -25,3 +25,11 @@ dist.mkdir(exist_ok=True)
 (dist / 'index.html').write_text(out)
 (dist / 'bundle.js').write_text('{\n' + js + '\n}')
 print(f'dist/index.html  {len(out) // 1024} KB')
+
+# The Vercel functions also go into dist/api, so the database works whether the Vercel
+# project's Root Directory is the repository root or dist.
+import shutil
+(dist / 'api').mkdir(exist_ok=True)
+for f in sorted((ROOT / 'api').glob('*.js')):
+    shutil.copyfile(f, dist / 'api' / f.name)
+print('dist/api         ' + ', '.join(f.name for f in sorted((dist / 'api').glob('*.js'))))
