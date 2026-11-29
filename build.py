@@ -6,9 +6,9 @@ ROOT = Path(__file__).parent
 SRC = ROOT / 'src'
 read = lambda p: (SRC / p).read_text()
 
-STYLES = ['styles/base.css', 'styles/commerce-admin.css', 'styles/overrides.css', 'styles/extras.css']
+STYLES = ['styles/base.css', 'styles/commerce-admin.css', 'styles/overrides.css', 'styles/extras.css', 'styles/concierge.css']
 # order matters: data layer first, router/boot last-but-one, admin last
-SCRIPTS = ['../api/_shared.js', 'js/data.js', 'js/core.js', 'js/home-shop-product.js', 'js/extras.js', 'js/pages-router.js', 'js/admin.js','js/preview.js','js/remote.js','js/business.js']
+SCRIPTS = ['../api/_shared.js', 'js/data.js', 'js/core.js', 'js/home-shop-product.js', 'js/extras.js', 'js/pages-router.js', 'js/admin.js','js/preview.js','js/remote.js','js/business.js','js/concierge.js']
 
 head = read('html/head.html')          # doctype, meta, fonts, opens <style>
 tail_head = read('html/scripts.html')  # GSAP tags, js-class script, </head>

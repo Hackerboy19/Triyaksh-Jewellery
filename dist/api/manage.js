@@ -12,10 +12,11 @@ module.exports = async (req, res) => {
       const d = String((req.query && req.query.do) || ''), n = Math.min(1000, Math.max(1, +(req.query && req.query.n) || 300));
       if (d === 'log') { if (!L.can(w, 'audit')) return L.send(res, 403, { error: 'Your role cannot see the activity log' }); return L.send(res, 200, { items: (await L.redis(['LRANGE', L.K.audit, 0, n - 1])).map(x => JSON.parse(x)) }) }
       if (d === 'moves') { if (!L.can(w, 'inventory')) return L.send(res, 403, { error: 'Your role cannot see stock movements' }); return L.send(res, 200, { items: (await L.redis(['LRANGE', L.K.moves, 0, n - 1])).map(x => JSON.parse(x)) }) }
+      if (d === 'teamchat') { if (!L.can(w, 'orders')) return L.send(res, 403, { error: 'Your role cannot see the team chat' }); return L.send(res, 200, { items: (await L.redis(['LRANGE', 'tf:teamchat', 0, n - 1])).map(x => JSON.parse(x)) }) }
       if (d === 'users') { if (!L.can(w, 'users')) return L.send(res, 403, { error: 'Only the owner manages accounts' }); return L.send(res, 200, { items: L.hashToList(await L.redis(['HGETALL', L.K.users])).map(L.publicUser) }) }
       if (d === 'status') return L.send(res, 200, { me: Object.assign({}, w, { perms: L.X.ROLES[w.role] }), integrations: {
         database: true, images: !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET),
-        email: require('./_notify').ready(), payments: !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) } });
+        email: require('./_notify').ready(), payments: !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET), ai: !!process.env.ANTHROPIC_API_KEY, whatsapp: require('./_wa').ready() } });
       return L.send(res, 400, { error: 'Unknown request' });
     }
     if (req.method !== 'POST') return L.send(res, 405, { error: 'Method not allowed' });
@@ -28,6 +29,9 @@ module.exports = async (req, res) => {
       Object.assign(u, L.hashPw(b.new)); await L.pipeline([['HSET', L.K.users, u.id, JSON.stringify(u)], ...L.logCmds(w, 'Changed own password', '')]);
       return L.send(res, 200, { ok: true });
     }
+    if (b.do === 'teammsg') { if (!L.can(w, 'orders')) return L.send(res, 403, { error: 'Your role cannot post to the team chat' });
+      const text = L.str(b.text, 1500).trim(); if (!text) return L.send(res, 400, { error: 'Write a message' });
+      const r = await require('./whatsapp').relay(w.name + ' (admin)', text, null); return L.send(res, 200, { ok: true, delivered: r }) }
     if (!L.can(w, 'users')) return L.send(res, 403, { error: 'Only the owner manages accounts' });
     if (b.do === 'user') {
       const x = b.user || {}, all = L.hashToList(await L.redis(['HGETALL', L.K.users]));
@@ -46,7 +50,8 @@ module.exports = async (req, res) => {
     }
     if (b.do === 'deluser') { const u = JSON.parse(await L.redis(['HGET', L.K.users, String(b.id)]) || 'null'); if (!u) return L.send(res, 404, { error: 'Account not found' });
       await L.pipeline([['HDEL', L.K.users, u.id], ...L.logCmds(w, 'Removed account', u.user)]); return L.send(res, 200, { ok: true }) }
-    if (b.do === 'testmail') { const r = await require('./_notify').send('test', 'This is a test alert from your shop admin.'); return L.send(res, r.sent ? 200 : 400, r.sent ? { ok: true, to: r.to } : { error: 'Not sent: ' + r.why }) }
+    if (b.do === 'testmail') { const r = await require('./_notify').send('test', 'This is a test alert from your shop admin.', null, { mailOnly: true }); return L.send(res, r.sent ? 200 : 400, r.sent ? { ok: true, to: r.to } : { error: 'Not sent: ' + r.mail }) }
+    if (b.do === 'testwa') { const r = await require('./_notify').send('test', 'WhatsApp alerts are working. Reply *help* to see what I can do.', null, { waOnly: true }); return L.send(res, r.sent ? 200 : 400, r.sent ? { ok: true, wa: r.wa } : { error: 'Not sent: ' + (r.wa.find(x => x.why) || {}).why || r.why, wa: r.wa }) }
     L.send(res, 400, { error: 'Unknown request' });
   });
 };

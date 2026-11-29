@@ -255,7 +255,8 @@ function normalizeDB(){DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null
   DB.tax=Object.assign({gstin:'',legal:'',addr:'',state:'Rajasthan',hsn:'7113',pan:''},DB.tax||{});
   DB.shipping=Object.assign({fee:0,freeAbove:0,insured:true,note:'Fully insured, signature on delivery.'},DB.shipping||{});
   DB.payments=Object.assign({boutique:true,transfer:true,cod:false,online:false,upi:'',bank:'',codMax:50000},DB.payments||{});
-  DB.notify=Object.assign({email:'',on:{order:true,enquiry:true,lowstock:true}},DB.notify||{});
+  DB.notify=Object.assign({email:'',on:{order:true,enquiry:true,lowstock:true},team:[],waAuto:''},DB.notify||{});if(!Array.isArray(DB.notify.team))DB.notify.team=[];
+  DB.assistant=Object.assign({on:true,name:'Triyaksh Concierge',greeting:'Welcome to Triyaksh. I can find a piece for you, answer questions about prices, delivery and care, place an order or track one.',chips:['Engagement rings','Gifts under ₹1 lakh','Track my order','Today’s gold rate','Book a boutique visit'],ai:true,wa:true},DB.assistant||{});
   (DB.offers||[]).forEach(o=>{if(o.from==null)o.from='';if(o.to==null)o.to='';if(o.limit==null)o.limit=0})}
 normalizeDB();
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */

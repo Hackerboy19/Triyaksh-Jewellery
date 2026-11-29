@@ -9,8 +9,10 @@ const ROOT = path.resolve(__dirname, '..'), PORT = +process.argv[2] || 8765, MOD
 if (MODE === 'db' || MODE === 'full') { process.env.KV_REST_API_URL = `http://127.0.0.1:${PORT}/__redis`; process.env.KV_REST_API_TOKEN = 'local-token'; process.env.ADMIN_PASSWORD = 'test-pass' }
 /* "full" also switches on the optional integrations, answered by local stand-ins below */
 if (MODE === 'full') Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'demo', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's', CLOUDINARY_API_BASE: `http://127.0.0.1:${PORT}/__cloudinary`,
-  RESEND_API_KEY: 're_test', NOTIFY_FROM: 'shop@example.com', RESEND_API_BASE: `http://127.0.0.1:${PORT}/__resend` });
-let store = new Map(), emails = [], imgs = new Map();
+  RESEND_API_KEY: 're_test', NOTIFY_FROM: 'shop@example.com', RESEND_API_BASE: `http://127.0.0.1:${PORT}/__resend`,
+  ANTHROPIC_API_KEY: 'sk-test', ANTHROPIC_API_BASE: `http://127.0.0.1:${PORT}/__anthropic`,
+  WHATSAPP_TOKEN: 'wa-token', WHATSAPP_PHONE_ID: '1111', WHATSAPP_VERIFY_TOKEN: 'verify-me', WHATSAPP_APP_SECRET: 'app-secret', WHATSAPP_API_BASE: `http://127.0.0.1:${PORT}/__wa` });
+let store = new Map(), emails = [], imgs = new Map(), wamsgs = [];
 const list = k => { if (!store.has(k)) store.set(k, []); return store.get(k) };
 function cmd(c) {
   const [op, ...a] = c.map(String), O = op.toUpperCase();
@@ -52,19 +54,27 @@ http.createServer(async (req, res) => {
       if (u.pathname.endsWith('/pipeline')) return res.end(JSON.stringify(b.map(c => { try { return { result: cmd(c) } } catch (e) { return { error: e.message } } })));
       try { return res.end(JSON.stringify({ result: cmd(b) })) } catch (e) { return res.end(JSON.stringify({ error: e.message })) }
     }
-    if (u.pathname === '/__reset') { store = new Map(); emails = []; imgs = new Map(); return res.end('ok') }
+    if (u.pathname === '/__reset') { store = new Map(); emails = []; imgs = new Map(); wamsgs = []; return res.end('ok') }
     if (u.pathname.startsWith('/__cloudinary/')) { const raw = await readBody(req), f = new URLSearchParams(raw); res.setHeader('content-type', 'application/json');
       if (!f.get('signature') || f.get('api_key') !== 'k') { res.statusCode = 401; return res.end('{"error":{"message":"Invalid signature"}}') }
       const id = (f.get('folder') ? f.get('folder') + '/' : '') + (f.get('public_id') || 'img' + imgs.size), b64 = String(f.get('file') || '').split(',')[1] || ''; imgs.set(id, Buffer.from(b64, 'base64'));
       return res.end(JSON.stringify({ public_id: id, secure_url: `http://127.0.0.1:${PORT}/__img/${id}`, bytes: imgs.get(id).length, width: 1200, height: 900, format: 'jpg' })) }
     if (u.pathname.startsWith('/__img/')) { const b = imgs.get(u.pathname.slice(7)); if (!b) { res.statusCode = 404; return res.end() } res.setHeader('content-type', 'image/jpeg'); return res.end(b) }
     if (u.pathname.startsWith('/__resend')) { emails.push(JSON.parse(await readBody(req) || '{}')); res.setHeader('content-type', 'application/json'); return res.end('{"id":"em_1"}') }
+    if (u.pathname === '/__anthropic/v1/messages') { const j = JSON.parse(await readBody(req) || '{}'); res.setHeader('content-type', 'application/json');
+      if (req.headers['x-api-key'] !== 'sk-test' || !String(j.system || '').includes('PIECES')) { res.statusCode = 400; return res.end('{"error":{"message":"bad request"}}') }
+      const m = String(j.system).match(/id:(\S+) \| [^|\n]*Ring/), last = j.messages[j.messages.length - 1].content;
+      return res.end(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify({ reply: 'From our collection, for “' + last + '”: the ring below is a lovely choice.', show: m ? [m[1], 'not-a-real-id'] : [], action: 'appointment' }) }] })) }
+    if (u.pathname === '/__wa/1111/messages') { const j = JSON.parse(await readBody(req) || '{}'); res.setHeader('content-type', 'application/json');
+      if (req.headers.authorization !== 'Bearer wa-token') { res.statusCode = 401; return res.end('{"error":{"message":"bad token","code":190}}') }
+      wamsgs.push(j); return res.end(JSON.stringify({ messages: [{ id: 'wamid.' + wamsgs.length }] })) }
+    if (u.pathname === '/__wamsgs') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(wamsgs)) }
     if (u.pathname === '/__emails') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(emails)) }
     if (u.pathname === '/__dump') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(Object.fromEntries([...store].map(([k, v]) => [k, v instanceof Map ? Object.fromEntries(v) : v])))) }
     const m = u.pathname.match(/^\/api\/([a-z]+)$/);
     if (m) {
       const f = path.join(ROOT, 'api', m[1] + '.js'); if (!fs.existsSync(f)) { res.statusCode = 404; return res.end('{"error":"Not found"}') }
-      const raw = await readBody(req); req.body = raw ? (() => { try { return JSON.parse(raw) } catch (e) { return raw } })() : undefined;
+      const raw = await readBody(req); req.rawBody = raw || ''; req.body = raw ? (() => { try { return JSON.parse(raw) } catch (e) { return raw } })() : undefined;
       req.query = Object.fromEntries(u.searchParams); delete require.cache[require.resolve(f)];
       return await require(f)(req, res);
     }

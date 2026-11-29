@@ -41,9 +41,40 @@ change is saved, and orders, sign-ups, enquiries and appointments reach the admi
 | Owner sign-in | `ADMIN_PASSWORD` | the admin shows a setup screen (demo mode is an explicit choice) |
 | Cloud image storage (Cloudinary) | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | images are kept in the database (keep the library small) |
 | Email alerts (Resend) — new orders, enquiries, low stock, test email | `RESEND_API_KEY`, `NOTIFY_FROM` (a sender on a domain verified in Resend) | no emails; the admin says so |
+| AI answers in the concierge (Claude) | `ANTHROPIC_API_KEY` (optional `CHAT_MODEL`, default `claude-haiku-5-5`) | the built-in concierge answers everything from the shop's data |
+| Team on WhatsApp — order alerts, commands, team chat (Meta WhatsApp Cloud API) | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`; optional `WHATSAPP_TEMPLATE` (+ `WHATSAPP_TEMPLATE_LANG`) | no WhatsApp; email alerts still work |
 | Online card / netbanking payments (Razorpay) | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` + a payment step (not built) | checkout offers boutique, bank transfer / UPI and (if switched on) cash on delivery |
 
-**How it works:** `api/` holds Vercel functions with no dependencies (8 functions, under the Hobby limit of 12):
+**Concierge (chat).** A chat button in the shop (bottom right; hidden in the admin) searches the
+collection in plain words ("emerald rings under 2 lakh", "gifts for my wife", "new arrivals"),
+answers from the FAQs, care guides, boutiques, delivery rules, gold rates and offers, checks
+delivery by PIN, adds pieces to the bag (asking the size when needed), applies coupons, takes the
+whole order inside the chat — through the same `placeOrder()` as the checkout page, so the server
+prices it — tracks orders (on another device only with the order number **and** the email or phone
+used on it, via `api/chat`), and hands over to WhatsApp or leaves a message in Admin › Enquiries.
+Every price shows whether it is estimated or verified. With `ANTHROPIC_API_KEY`, open-ended
+questions go to Claude with the published catalogue and policies as its only source (pieces it
+names are checked against the catalogue; 40 questions per 10 minutes per address). Name, greeting,
+suggestions, WhatsApp hand-over and AI answers are set in Admin › Settings › Concierge.
+
+**Team on WhatsApp.** In Admin › Settings › Team on WhatsApp the owner adds team members (name,
+number, which alerts each gets — new orders, enquiries and customer messages, low stock, order
+updates — whether they are in the team chat and whether they may change orders). Then:
+* new orders, enquiries and low stock arrive on WhatsApp at once;
+* team members reply with commands: `orders`, `today` / `week` / `month`, `TF-1005`,
+  `confirm TF-1005`, `process TF-1005`, `dispatch TF-1005 BlueDart AWB123`, `deliver TF-1005`,
+  `paid TF-1005 110081 UPI-REF`, `cancel TF-1005 reason`, `stock emerald`, `low`, `enquiries`, `help`
+  — order changes go through the same rules as the admin (stock, history, activity log);
+* anything else a team member sends is passed to the rest of the team (a team chat through the
+  shop's number), which the admin can also read and post to;
+* customers who message the shop's number become enquiries and the team is told.
+Setup: Meta for Developers → app with WhatsApp → add the business number; add the variables above
+in Vercel; set the webhook to `https://<your-site>/api/whatsapp` with the verify token and subscribe
+to `messages`. WhatsApp allows free text only within 24 hours of a person's last message, so for
+reliable alerts create an approved utility template whose body is `{{1}}` and set `WHATSAPP_TEMPLATE`;
+ask each team member to send `help` to the number once.
+
+**How it works:** `api/` holds Vercel functions with no dependencies (10 functions, under the Hobby limit of 12):
 
 * `db` — public catalogue (cost prices removed) and the admin's save. Each changed section needs the
   matching permission, the catalogue is validated (`validateCat`: SKUs, weights, discounts, sale dates,
@@ -56,7 +87,7 @@ change is saved, and orders, sign-ups, enquiries and appointments reach the admi
   confirm, status, cancel (stock back) / re-open (stock off), payment, refund, shipping, GST invoice
   number (`TFI/2026-27/0001`, per financial year). `order` — shopper checkout: **the server works out every
   price, the coupon (dates, minimum, cap, usage limit) and shipping again** and refuses the order if the
-  shopper saw different numbers, then takes stock down exactly. `manage` — accounts, activity log
+  shopper saw different numbers, then takes stock down exactly. `chat` — concierge order tracking and optional Claude answers. `whatsapp` — the team bot's webhook (signature-checked). `manage` — accounts, activity log
   (`tf:audit`, last 2,000), stock movements, integration status, test email. `upload` — Cloudinary signed upload.
 * `api/_shared.js` holds the business rules — prices (metal × rate, making with category defaults, diamonds
   from the rate table, promotions, sale prices, GST, state rates), coupons, shipping, totals, GST split,
@@ -70,8 +101,8 @@ change is saved, and orders, sign-ups, enquiries and appointments reach the admi
   boutique checked, with the date) is labelled **Verified retail price** and does not move with the rate.
   Orders with estimated prices are flagged in the admin until they are confirmed.
 
-Tests: `tests/database.py` and `tests/business.py` run the real functions against
-`tests/dev_server.js`, a local stand-in for Vercel, the Upstash REST API, Cloudinary and Resend;
+Tests: `tests/database.py`, `tests/business.py` and `tests/whatsapp_team.py` run the real functions against
+`tests/dev_server.js`, a local stand-in for Vercel, the Upstash REST API, Cloudinary, Resend, Claude and the WhatsApp Cloud API;
 `tests/shared_unit.js` checks the shared business rules.
 
 ## What is in it

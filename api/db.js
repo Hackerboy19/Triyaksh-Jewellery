@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
       const [catS, ver, media, st, sa, used] = await L.pipeline([['GET', L.K.cat], ['GET', L.K.ver], ['HGETALL', L.K.kind('media')], ['HGETALL', L.K.stock], ['HGETALL', L.K.sales], ['HGETALL', L.K.cpn]]);
       let cat = null;
       if (catS) { cat = JSON.parse(catS); const stock = L.flatToMap(st), sales = L.flatToMap(sa); await L.pipeline(L.seedCounts(cat, stock, sales)); L.mergeCounts(cat, stock, sales);
-        cat.products.forEach(p => PRIVATE.forEach(k => delete p[k])) }
+        cat.products.forEach(p => PRIVATE.forEach(k => delete p[k])); delete cat.notify /* team emails and phone numbers */ }
       L.send(res, 200, { configured: true, cat, ver: +ver || 0, media: L.hashToList(media), cpnUsed: L.flatToMap(used) });
     });
   }

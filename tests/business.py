@@ -222,6 +222,26 @@ async def main():
             check('disabling an account ends its session at once', api('admin', None, st)[0] == 401)
             await b3.close()
 
+            # ---------- concierge: tracking on another device, AI answers ----------
+            b5, ctx5, c5, errs5 = await new(p, 'desk')
+            await c5.goto(BASE + '#home'); await c5.wait_for_timeout(3500)
+            async def say(text, wait=1800):
+                n = await c5.locator('#ccLog .cc-m').count()
+                await c5.fill('#ccIn', text); await c5.press('#ccIn', 'Enter'); await c5.wait_for_timeout(wait)
+                return await c5.evaluate("(n=>[...document.querySelectorAll('#ccLog .cc-m')].slice(n).filter(m=>m.classList.contains('bot')).map(m=>m.innerText).join('\\n'))", n)
+            await c5.click('#ccBtn'); await c5.wait_for_timeout(700)
+            t = await say('track TF-1005'); check('concierge asks for the email or phone before showing an order', 'email or phone' in t, t)
+            t = await say('someone@else.com'); check('wrong contact shows nothing', 'No order matches' in t and 'Cancelled' not in t, t)
+            await c5.click('#ccLog .cc-m.bot:last-child .cc-chip:has-text("Try again")'); await c5.wait_for_timeout(1500)
+            check('try again asks for the contact again', 'email or phone' in await c5.evaluate("[...document.querySelectorAll('#ccLog .cc-m.bot')].pop().innerText"))
+            t = await say('kavya@example.com'); check('order tracked from another device', 'TF-1005' in t and 'Cancelled' in t, t)
+            t = await say('something to celebrate a promotion at work', 2500)
+            names = await c5.evaluate("[...document.querySelectorAll('#ccLog .cc-m.bot:last-child .cc-nm')].map(a=>a.textContent)")
+            check('open questions answered by Claude from the catalogue; unknown ids dropped', 'From our collection' in t and len(names) == 1 and 'Ring' in names[0] and 'Book a visit' in t, (t, names))
+            errs5[:] = [e for e in errs5 if '404' not in str(e)]
+            check('concierge ERRS none', errs5 == [], errs5)
+            await b5.close()
+
             # ---------- activity log ----------
             await go(pg, 'settings', 'log')
             lg = await pg.inner_text('#logTbl')

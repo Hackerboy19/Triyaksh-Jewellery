@@ -1432,6 +1432,65 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 .lb-i svg{max-width:100%;height:auto;margin:4px 0}
 #aMode .dbst+*{white-space:nowrap}
 
+/* ---- concierge (chat) — same ivory / sand / champagne / charcoal, Cormorant + Manrope ---- */
+.cc{position:fixed;right:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);z-index:46}
+.cc[hidden]{display:none}
+body:has(.sticky-buy.on) .cc{bottom:84px}
+body:has(#cc:not([hidden])) .btt{bottom:calc(clamp(16px,2.4vw,32px) + 68px)}
+body:has(.cmp-tray.on) .cc{bottom:96px}
+.cc-fab{height:56px;min-width:56px;border-radius:999px;background:var(--char);color:var(--ivory);display:flex;align-items:center;gap:10px;padding:0 18px 0 17px;
+  box-shadow:0 14px 36px -14px rgba(41,39,37,.55);transition:transform .6s var(--e-out),background-color .4s,box-shadow .6s var(--e-out)}
+.cc-fab svg{width:21px;height:21px;fill:none;stroke:var(--champ);stroke-width:1.2;stroke-linejoin:round;flex:none;transition:transform .8s var(--e-out)}
+.cc-fab:hover{transform:translateY(-2px);box-shadow:0 20px 44px -16px rgba(41,39,37,.6)}.cc-fab:hover svg{transform:rotate(72deg)}
+.cc-fl{font:500 13px/1 var(--sans);letter-spacing:.04em}
+.cc.on .cc-fab{background:#3a3734}
+@media(max-width:640px){.cc-fl{display:none}.cc-fab{padding:0;justify-content:center;width:56px}}
+.cc-p{position:absolute;right:0;bottom:72px;width:min(408px,calc(100vw - 32px));height:min(640px,calc(100svh - 140px));background:var(--ivory);border:1px solid var(--line);
+  display:flex;flex-direction:column;box-shadow:0 30px 80px -30px rgba(41,39,37,.45);opacity:0;transform:translateY(14px) scale(.985);transform-origin:bottom right;
+  transition:opacity .32s,transform .5s var(--e-out)}
+.cc-p.in{opacity:1;transform:none}
+@media(max-width:640px){.cc-p{position:fixed;inset:auto 0 0 0;width:100%;height:min(86svh,720px);border-width:1px 0 0;transform:translateY(24px)}}
+.cc-h{display:flex;align-items:center;gap:14px;padding:18px 18px 16px 20px;border-bottom:1px solid var(--line);background:var(--sand)}
+.cc-h h2{margin:0;font:400 23px/1.1 var(--serif);letter-spacing:.01em}.cc-h p{margin:3px 0 0;font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.cc-mk{width:38px;height:38px;border-radius:50%;background:var(--char);display:grid;place-items:center;flex:none}
+.cc-mk svg{width:18px;height:18px;fill:none;stroke:var(--champ);stroke-width:1.2;stroke-linejoin:round}
+.cc-x{margin-left:auto;width:44px;height:44px;display:grid;place-items:center}.cc-x svg{width:18px;height:18px}
+.cc-log{flex:1;overflow:auto;padding:20px 18px 8px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain;scroll-behavior:smooth}
+.cc-m{max-width:92%;font:400 14px/1.55 var(--sans);animation:ccIn .5s var(--e-out) both}
+.cc-m p{margin:0 0 6px}.cc-m p:last-child{margin-bottom:0}
+.cc-m.me{align-self:flex-end;background:var(--char);color:var(--ivory);padding:10px 14px;border-radius:16px 16px 4px 16px}
+.cc-m.bot{align-self:flex-start}.cc-m.bot .cc-t{padding:2px 2px 0}
+.cc-s{color:var(--mute);font-size:12.5px}
+.cc-ul{margin:4px 0 8px;padding-left:18px}.cc-ul li{margin:2px 0}
+.cc-tb{border-collapse:collapse;margin:4px 0 8px;width:100%;font-variant-numeric:tabular-nums}.cc-tb td{padding:5px 0;border-bottom:1px solid var(--line)}.cc-tb td+td{text-align:right}
+.cc-tl{margin:6px 0 8px}.cc-tl li{min-height:34px;font-size:13px}.cc-tl li::after{top:26px}
+.cc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cc-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font:500 12.5px/1.2 var(--sans);background:transparent;color:var(--char);text-decoration:none;
+  transition:border-color .3s,background-color .3s,color .3s}
+.cc-chip:hover,.cc-chip:focus-visible{border-color:var(--char);background:var(--char);color:var(--ivory)}
+.cc-cards{display:grid;gap:10px;margin-top:10px}
+.cc-card{display:grid;grid-template-columns:84px 1fr;gap:12px;border:1px solid var(--line);background:#fbfaf7;padding:8px;align-items:center}
+.cc-ph{display:block;position:relative;aspect-ratio:4/5;overflow:hidden}.cc-ph .ph{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.cc-ci{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cc-nm{font:400 17px/1.15 var(--serif);color:var(--char);text-decoration:none}.cc-nm:hover{text-decoration:underline;text-underline-offset:3px}
+.cc-pr{font:600 13.5px/1.3 var(--sans);font-variant-numeric:tabular-nums}.cc-ci small{font-size:11.5px;color:var(--mute)}
+.cc-ca{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.cc-b{min-height:32px;padding:0 12px;border:1px solid var(--line);display:inline-flex;align-items:center;font:500 12px/1 var(--sans);color:var(--char);text-decoration:none;background:transparent;transition:background-color .3s,color .3s,border-color .3s}
+.cc-b.solid{background:var(--char);color:var(--ivory);border-color:var(--char)}.cc-b:hover{border-color:var(--char)}.cc-b.solid:hover{background:#45413d}
+.cc-typing{display:flex;gap:5px;padding:12px 4px}.cc-typing i{width:6px;height:6px;border-radius:50%;background:var(--champ);animation:ccDot 1.1s infinite ease-in-out}
+.cc-typing i:nth-child(2){animation-delay:.15s}.cc-typing i:nth-child(3){animation-delay:.3s}
+.cc-f{display:flex;gap:8px;padding:12px 14px 6px;border-top:1px solid var(--line)}
+.cc-f input{flex:1;min-width:0;height:46px;border:1px solid var(--line);background:#fff;padding:0 14px;font:400 15px var(--sans);border-radius:999px}
+.cc-f input:focus{outline:none;border-color:var(--char)}
+.cc-f button{width:46px;height:46px;border-radius:50%;background:var(--char);display:grid;place-items:center;flex:none}
+.cc-f button svg{width:18px;height:18px;fill:none;stroke:var(--ivory);stroke-width:1.4}
+.cc-n{margin:0;padding:2px 18px 12px;font-size:11px;line-height:1.4;color:var(--mute)}
+@keyframes ccIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes ccDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.cc-p,.cc-m,.cc-fab,.cc-fab svg{transition:none;animation:none}.cc-typing i{animation:none;opacity:.6}.cc-log{scroll-behavior:auto}}
+body.printing .cc{display:none}
+@media(max-width:640px){.cc-f input{font-size:16px}}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -2139,7 +2198,8 @@ function normalizeDB(){DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null
   DB.tax=Object.assign({gstin:'',legal:'',addr:'',state:'Rajasthan',hsn:'7113',pan:''},DB.tax||{});
   DB.shipping=Object.assign({fee:0,freeAbove:0,insured:true,note:'Fully insured, signature on delivery.'},DB.shipping||{});
   DB.payments=Object.assign({boutique:true,transfer:true,cod:false,online:false,upi:'',bank:'',codMax:50000},DB.payments||{});
-  DB.notify=Object.assign({email:'',on:{order:true,enquiry:true,lowstock:true}},DB.notify||{});
+  DB.notify=Object.assign({email:'',on:{order:true,enquiry:true,lowstock:true},team:[],waAuto:''},DB.notify||{});if(!Array.isArray(DB.notify.team))DB.notify.team=[];
+  DB.assistant=Object.assign({on:true,name:'Triyaksh Concierge',greeting:'Welcome to Triyaksh. I can find a piece for you, answer questions about prices, delivery and care, place an order or track one.',chips:['Engagement rings','Gifts under ₹1 lakh','Track my order','Today’s gold rate','Book a boutique visit'],ai:true,wa:true},DB.assistant||{});
   (DB.offers||[]).forEach(o=>{if(o.from==null)o.from='';if(o.to==null)o.to='';if(o.limit==null)o.limit=0})}
 normalizeDB();
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
@@ -2879,6 +2939,17 @@ const payList=(total)=>{const P=DB.payments||{};return [P.boutique!==false&&{id:
 function sumHtml(){const L=bagLines(),t=bagTotals();return `<h2 style="margin:0 0 14px;font:500 14px var(--sans);color:var(--mute)">Order summary</h2>${statesOn()&&L.some(({p})=>!p.por&&p.metal&&!(+p.fixed>0))?`<p class="fnote" style="margin:-6px 0 14px">Prices at the ${esc(stateNow()||'India')} rate. Enter your state below to update them.</p>`:''}${L.map(({r,p})=>`<div class="dr-row">${phHtml(p.imgs[0],'sm')}<div><span class="dr-n">${esc(p.name)}</span><span class="label">Qty ${r.q} · ${esc(specLine(p))}</span></div><span>${p.por?'On request':inr(priceOf(p)*r.q)}</span></div>`).join('')}
 <div class="cpn" style="margin-top:18px"><label class="sr" for="coCpn">Offer code</label><input id="coCpn" placeholder="Offer code" value="${esc(S.offer||'')}"><button type="button" id="coCpnB">Apply</button></div><p class="cpn-n" id="coCpnN" aria-live="polite"></p>
 <div class="dr-sum" style="margin-top:8px"><div><span>Subtotal (incl. GST)</span><span>${inr(t.sub)}</span></div>${t.disc?`<div><span>Offer ${esc(S.offer.toUpperCase())}</span><span>−${inr(t.disc)}</span></div>`:''}<div><span>Shipping${DB.shipping&&DB.shipping.insured?' (insured)':''}</span><span>${t.ship?inr(t.ship):(DB.delivery.def.note.includes('sample')?'To be confirmed':'Free')}</span></div><div class="t"><span>Total</span><span>${inr(t.total)}</span></div></div>${t.est?`<p class="pkind est">${t.est===L.length?'Prices are estimates':'Some prices are estimates'} from today’s metal rate. The boutique confirms the final price before you pay — nothing is charged now.</p>`:''}${DB.shipping&&+DB.shipping.freeAbove&&t.ship?`<p class="fnote">Free shipping on orders above ${inr(+DB.shipping.freeAbove)}.</p>`:''}`}
+/* one place that turns checkout details into an order — used by the checkout form and the concierge.
+   F: {email, phone, name, addr, city, state, pin, payId, gift}. Returns {ok, o} or {ok:false, err, status}. */
+async function placeOrder(F){const v=k=>String(F[k]||'').trim();
+  const t=bagTotals(),LL=bagLines();if(!LL.length)return{ok:false,err:'Your bag is empty'};
+  let c=S.user&&DB.customers.find(x=>x.id===S.user.id)||DB.customers.find(x=>x.email.toLowerCase()===v('email').toLowerCase());
+  if(!c){c={id:custId(v('email')),name:v('name'),email:v('email'),phone:v('phone'),city:v('city'),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||v('phone');c.city=c.city||v('city')}
+  const PAYS=payList(t.total).filter(x=>!x.dis),pay=PAYS.find(x=>x.id===F.payId)||PAYS[0];
+  const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,priceState:stateNow()||(statesOn()?'India':''),items:LL.map(({r,p})=>{const c=calc(p);return Object.assign({pid:p.id,q:r.q,price:c?c.total:null,est:!!(c&&c.est)},r.sz?{sz:r.sz}:{})}),status:'pending',pay:pay.t,payStatus:'unpaid',paid:0,est:t.est,log:[{at:new Date().toISOString(),by:F.via||'Shopper',t:'Order placed'+(F.via?' via '+F.via:'')}],ship:{name:v('name'),addr:v('addr'),city:v('city'),state:v('state'),pin:v('pin'),phone:v('phone'),email:v('email')},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,shipFee:t.ship,gstPct:+DB.site.gst||0,gst:0,total:t.total,gift:F.gift||null};
+  if(REM.on){try{const r=await API('order',{method:'POST',body:JSON.stringify({order:o,customer:c})});Object.assign(o,r.order||{},{no:r.no});if(o.offer)DB._cpnUsed[o.offer]=(DB._cpnUsed[o.offer]||0)+1;DB.seq=Math.max(DB.seq,+String(r.no).replace(/\D/g,'')||0)}
+    catch(err){DB.seq--;return{ok:false,err:err.message,status:err.status}}}
+  DB.orders.unshift(o);LL.forEach(({r,p})=>{p.stock=Math.max(0,p.stock-r.q)});saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};S.bag=[];S.offer='';save();counts(true);return{ok:true,o}}
 function renderCheckout(){const L=bagLines(),box=$('#coBody');
   if(!L.length){box.innerHTML=`<div style="padding-bottom:96px"><p class="lede" style="margin-bottom:20px">Your bag is empty.</p><a class="btn" href="#shop">Continue shopping${arrow}</a></div>`;return}
   const u=S.user||{};
@@ -2890,14 +2961,10 @@ function renderCheckout(){const L=bagLines(),box=$('#coBody');
   $('#coGift').addEventListener('change',e=>{$('#coGiftW').hidden=!e.target.checked;if(e.target.checked)$('#coGiftM').focus()});
   $('#coForm').addEventListener('submit',async e=>{e.preventDefault();const g=id=>$('#'+id);let ok=true;
     [[g('coE'),validEmail(g('coE').value),'Please enter a valid email.'],[g('coP'),g('coP').value.replace(/\D/g,'').length>=7,'Please enter a phone number.'],[g('coN'),g('coN').value.trim().length>1,'Please enter the recipient’s name.'],[g('coA'),g('coA').value.trim().length>4,'Please enter the address.'],[g('coC'),g('coC').value.trim().length>1,'Please enter the city.'],[g('coS'),g('coS').value.trim().length>1,'Please enter the state.'],[g('coZ'),/^\d{6}$/.test(g('coZ').value)&&!DB.delivery.blocked.includes(g('coZ').value[0]),'Please enter a valid 6-digit PIN code.']].forEach(([i,c,m])=>{fieldErr(i,c?'':m);if(!c&&ok){i.focus();ok=false}});if(!ok)return;
-    const t=bagTotals(),LL=bagLines();let c=S.user&&DB.customers.find(x=>x.id===S.user.id)||DB.customers.find(x=>x.email.toLowerCase()===g('coE').value.trim().toLowerCase());
-    if(!c){c={id:custId(g('coE').value),name:g('coN').value.trim(),email:g('coE').value.trim(),phone:g('coP').value.trim(),city:g('coC').value.trim(),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||g('coP').value.trim();c.city=c.city||g('coC').value.trim()}
-    const PAYS=payList(t.total).filter(x=>!x.dis),pay=PAYS.find(x=>x.id===($('input[name=pay]:checked')||{}).value)||PAYS[0];
-    const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,priceState:stateNow()||(statesOn()?'India':''),items:LL.map(({r,p})=>{const c=calc(p);return Object.assign({pid:p.id,q:r.q,price:c?c.total:null,est:!!(c&&c.est)},r.sz?{sz:r.sz}:{})}),status:'pending',pay:pay.t,payStatus:'unpaid',paid:0,est:t.est,log:[{at:new Date().toISOString(),by:'Shopper',t:'Order placed'}],ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,shipFee:t.ship,gstPct:+DB.site.gst||0,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
-    if(REM.on){const sb=$('#coForm button[type=submit]');sb.disabled=true;sb.setAttribute('aria-busy','true');
-      try{const r=await API('order',{method:'POST',body:JSON.stringify({order:o,customer:c})});Object.assign(o,r.order||{},{no:r.no});if(o.offer)DB._cpnUsed[o.offer]=(DB._cpnUsed[o.offer]||0)+1;DB.seq=Math.max(DB.seq,+String(r.no).replace(/\D/g,'')||0)}
-      catch(err){sb.disabled=false;sb.removeAttribute('aria-busy');toast(err.message||'Could not place the order — please try again');if(err.status===409)remoteBoot(true).then(()=>{if(cur==='checkout'){const sm=$('#coSum');if(sm){sm.innerHTML=sumHtml();initSlots(sm)}}});return}}
-    DB.orders.unshift(o);LL.forEach(({r,p})=>{p.stock=Math.max(0,p.stock-r.q)});saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};S.bag=[];S.offer='';save();counts(true);location.hash='#order-'+o.no});
+    const sb=$('#coForm button[type=submit]');sb.disabled=true;sb.setAttribute('aria-busy','true');
+    const r=await placeOrder({email:g('coE').value,phone:g('coP').value,name:g('coN').value,addr:g('coA').value,city:g('coC').value,state:g('coS').value,pin:g('coZ').value,payId:($('input[name=pay]:checked')||{}).value,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null});
+    if(!r.ok){sb.disabled=false;sb.removeAttribute('aria-busy');toast(r.err||'Could not place the order — please try again');if(r.status===409)remoteBoot(true).then(()=>{if(cur==='checkout'){const sm=$('#coSum');if(sm){sm.innerHTML=sumHtml();initSlots(sm)}}});return}
+    location.hash='#order-'+r.o.no});
   const sum=$('#coSum');$('#coS').addEventListener('change',()=>{const m=matchState($('#coS').value);if(!m)return;$('#coS').value=m;if(statesOn()&&setShopState(m,true)){sum.innerHTML=sumHtml();toast('Prices updated for '+m)}});sum.addEventListener('click',e=>{if(e.target.closest('#coCpnB')){S.offer=$('#coCpn').value.trim();save();sum.innerHTML=sumHtml();const t=bagTotals(),n=$('#coCpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}initSlots(sum)}});
   sum.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='coCpn'){e.preventDefault();$('#coCpnB').click()}});prep(box)}
 
@@ -3846,10 +3913,10 @@ function openMedia(id){const m=DB.media.find(x=>x.id===id);if(!m)return;const n=
 
 /* ---------- settings: tax, shipping, payments, alerts, accounts, activity ---------- */
 {const V=views.settings,D=V.draw,E=V.ev,C=V.ch;
-  V.tabs=[['site','Business'],['tax','Tax & invoices'],['delivery','Delivery & shipping'],['payments','Payments'],['notify','Notifications'],['users','Accounts & roles'],['log','Activity log'],['account','My account'],['backup','Backup & data']];
+  V.tabs=[['site','Business'],['tax','Tax & invoices'],['delivery','Delivery & shipping'],['payments','Payments'],['notify','Notifications'],['assistant','Concierge'],['whatsapp','Team on WhatsApp'],['users','Accounts & roles'],['log','Activity log'],['account','My account'],['backup','Backup & data']];
   const owner=()=>!REM.on||allow('settings');
   V.draw=function(p,tab){
-    if(['site','tax','delivery','payments','notify','backup'].includes(tab)&&!owner()){p.innerHTML='<p class="muted">Only the owner can change these settings. Use “My account” to change your password.</p>';return}
+    if(['site','tax','delivery','payments','notify','assistant','backup'].includes(tab)&&!owner()){p.innerHTML='<p class="muted">Only the owner can change these settings. Use “My account” to change your password.</p>';return}
     if(tab==='tax'){inlineForm(p,()=>[{k:'legal',l:'Legal business name',full:1},{k:'gstin',l:'GSTIN',hint:'15 characters, e.g. 08ABCDE1234F1Z5.'},{k:'pan',l:'PAN'},{k:'state',l:'State of registration',t:'select',o:()=>STATES},{k:'hsn',l:'HSN code for jewellery',hint:'7113 for articles of jewellery.'},{k:'gst',l:'GST on jewellery (%)',t:'number',hint:'Prices in the shop include it.'},{k:'addr',l:'Registered address',t:'textarea',rows:3,full:1}],
       Object.assign({},DB.tax,{gst:DB.site.gst}),w=>{w.gstin=String(w.gstin||'').trim().toUpperCase();const errs=TFX.validateCat({products:[],tax:w,site:{gst:w.gst}});if(errs.length){toast(errs[0]);return false}DB.site.gst=Math.max(0,+w.gst||0);delete w.gst;Object.assign(DB.tax,w);after('Tax settings saved')},'Save tax settings');return}
     if(tab==='payments'){inlineForm(p,()=>[{k:'boutique',l:'Reserve and pay at the boutique',t:'toggle',on:'Offer at checkout',full:1},{k:'transfer',l:'Bank transfer or UPI after confirmation',t:'toggle',on:'Offer at checkout',full:1},{k:'upi',l:'UPI ID',hint:'Shown with the order confirmation.'},{k:'bank',l:'Bank account details',t:'textarea',rows:3,full:1,hint:'Account name, number, IFSC — shown once the order is confirmed.'},{k:'cod',l:'Cash on delivery',t:'toggle',on:'Offer at checkout',full:1},{k:'codMax',l:'Cash on delivery up to (₹)',t:'number'},{k:'online',l:'Card / netbanking (Razorpay)',t:'toggle',on:'Needs Razorpay keys on the server',full:1,hint:'Not active until RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are added in Vercel and the payment step is connected.'}],
@@ -3857,6 +3924,11 @@ function openMedia(id){const m=DB.media.find(x=>x.id===id);if(!m)return;const n=
     if(tab==='notify'){inlineForm(p,()=>[{k:'email',l:'Send alerts to',full:1,hint:'One or more emails, comma separated. Empty = the shop email in Business.'},{k:'on.order',l:'New orders',t:'toggle',on:'Email me each new order'},{k:'on.enquiry',l:'Enquiries & appointments',t:'toggle',on:'Email me each new enquiry'},{k:'on.lowstock',l:'Low stock',t:'toggle',on:'Email me when a sale leaves a piece low'}],
       DB.notify,w=>{Object.assign(DB.notify,w);after('Notification settings saved')},'Save notifications',Object.assign(()=>`<p class="muted" id="ntSt" style="margin:0 0 14px">${REM.on?'Checking the email service…':'Email alerts work once the shop runs with the database and an email service (Resend) is set up.'}</p>${REM.on?'<div class="a-tools"><button class="btn sb" type="button" id="ntTest">Send a test email</button></div>':''}`,{top:1,click:async e=>{if(e.target.closest('#ntTest')){try{const r=await API('manage',{method:'POST',body:JSON.stringify({do:'testmail'})});toast('Test email sent to '+r.to.join(', '))}catch(x){toast(x.message)}}}}));
       if(REM.on)API('manage?do=status').then(r=>{const el=$('#ntSt');if(el)el.textContent=r.integrations.email?'Email service connected (Resend).':'Email service not set up — add RESEND_API_KEY and NOTIFY_FROM in Vercel to send alerts.'}).catch(()=>{});return}
+    if(tab==='assistant'){const A=DB.assistant;inlineForm(p,()=>[{k:'on',l:'Concierge',t:'toggle',on:'Show the chat concierge in the shop',full:1},{k:'name',l:'Name',req:1},{k:'greeting',l:'Greeting',t:'textarea',rows:3,full:1},{k:'chipsTxt',l:'Suggestions',t:'textarea',rows:5,full:1,hint:'One per line — shown as buttons when a shopper opens the chat.'},{k:'wa',l:'WhatsApp hand-over',t:'toggle',on:'Offer “WhatsApp the boutique” in the chat'},{k:'ai',l:'AI answers (Claude)',t:'toggle',on:'Answer open questions with AI, from the catalogue and policies only'}],
+      Object.assign({},A,{chipsTxt:(A.chips||[]).join('\n')}),w=>{w.chips=String(w.chipsTxt||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);delete w.chipsTxt;w.name=String(w.name).trim()||'Concierge';Object.assign(DB.assistant,w);after('Concierge settings saved');if(typeof ccVisible==='function'){ccVisible();ccPaint();CC.ai=null}},'Save concierge',
+      Object.assign(()=>`<p class="muted" id="aiSt" style="margin:0 0 14px;max-width:660px">The concierge searches the collection, answers from your FAQs, boutiques, delivery rules, rates and offers, adds pieces to the bag, takes orders in the chat (priced by the server like the checkout page), tracks orders by number plus email or phone, and passes messages to Enquiries. ${REM.on?'Checking AI answers…':'AI answers need the database and ANTHROPIC_API_KEY.'}</p>`,{top:1}));
+      if(REM.on)API('chat').then(r=>{const el=$('#aiSt');if(el)el.insertAdjacentHTML('beforeend',r.ai?' <b>AI answers are connected.</b>':' AI answers are not connected — add <code>ANTHROPIC_API_KEY</code> in Vercel to switch them on; until then the built-in concierge answers everything above.')}).catch(()=>{});return}
+    if(tab==='whatsapp')return drawTeamWA(p);
     if(tab==='users')return drawUsers(p);
     if(tab==='log')return drawLog(p);
     if(tab==='account')return drawAccount(p);
@@ -3883,7 +3955,7 @@ function drawAccount(p){const me=REM.me||{name:'Admin',role:'owner'};
   p.innerHTML=`<div style="max-width:560px"><p>Signed in as <b>${esc(me.name)}</b> (${esc(me.role)}).</p>${me.uid==='owner'?'<p class="muted">The owner’s password is ADMIN_PASSWORD in Vercel › Settings › Environment Variables. Change it there and redeploy; everyone is then signed out.</p>':`<form id="pwForm" class="ef" novalidate><div class="f full"><label for="pwOld">Current password</label><input type="password" id="pwOld" autocomplete="current-password"></div><div class="f full"><label for="pwNew">New password</label><input type="password" id="pwNew" autocomplete="new-password" minlength="10"></div><div class="f full"><button class="btn solid sb" type="submit">Change password</button></div></form>`}<div class="a-tools" style="margin-top:20px"><button class="btn sb" type="button" data-signout2>Sign out</button></div><div id="intg" style="margin-top:28px"></div></div>`;
   const f=$('#pwForm');if(f)f.onsubmit=async e=>{e.preventDefault();if($('#pwNew').value.length<10){fieldErr($('#pwNew'),'Use at least 10 characters.');return}try{await API('manage',{method:'POST',body:JSON.stringify({do:'password',old:$('#pwOld').value,new:$('#pwNew').value})});toast('Password changed');f.reset()}catch(x){toast(x.message)}};
   $('[data-signout2]').onclick=()=>adminSignOut();
-  API('manage?do=status').then(r=>{const I=r.integrations,el=$('#intg');if(el)el.innerHTML=`<h2 class="a-h">Integrations</h2><ul class="a-list">${[['Database (Upstash Redis)',I.database,'Connected'],['Cloud image storage (Cloudinary)',I.images,'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET'],['Email alerts (Resend)',I.email,'RESEND_API_KEY, NOTIFY_FROM'],['Online card payments (Razorpay)',I.payments,'RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET + payment step']].map(([l,on,need])=>`<li><span>${l}</span><span class="pill ${on?'ok':'off'}">${on?'connected':'needs '+esc(need)}</span></li>`).join('')}</ul>`}).catch(()=>{})}
+  API('manage?do=status').then(r=>{const I=r.integrations,el=$('#intg');if(el)el.innerHTML=`<h2 class="a-h">Integrations</h2><ul class="a-list">${[['Database (Upstash Redis)',I.database,'Connected'],['Cloud image storage (Cloudinary)',I.images,'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET'],['Email alerts (Resend)',I.email,'RESEND_API_KEY, NOTIFY_FROM'],['Online card payments (Razorpay)',I.payments,'RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET + payment step'],['AI concierge answers (Claude)',I.ai,'ANTHROPIC_API_KEY'],['Team WhatsApp (Meta Cloud API)',I.whatsapp,'WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, WHATSAPP_VERIFY_TOKEN, WHATSAPP_APP_SECRET']].map(([l,on,need])=>`<li><span>${l}</span><span class="pill ${on?'ok':'off'}">${on?'connected':'needs '+esc(need)}</span></li>`).join('')}</ul>`}).catch(()=>{})}
 
 /* ---------- barcode labels (Code 128-B, drawn as SVG) ---------- */
 const C128=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
@@ -3898,6 +3970,248 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-bcgen],[da
   const bc=$('#eDrawer [data-p="barcode"]'),sku=$('#eDrawer [data-p="sku"]');if(!bc)return;
   if(g.dataset.bcgen!==undefined){bc.value=(sku&&sku.value||'').trim();bc.dispatchEvent(new Event('input',{bubbles:true}))}
   else{const name=$('#eDrawer [data-p="name"]');printLabel({barcode:bc.value.trim(),sku:sku?sku.value.trim():'',name:name?name.value:'',purity:'',metal:'',net:0,huid:'',por:true})}});
+
+/* ---------- team on WhatsApp: alerts, commands, team chat ---------- */
+const WA_ALERTS=[['order','New orders'],['enquiry','Enquiries & customer messages'],['lowstock','Low stock'],['updates','Order updates'],['chat','Team chat'],['act','Can change orders']];
+function drawTeamWA(p){const owner=!REM.on||allow('settings');
+  p.innerHTML=`<div style="max-width:760px"><p class="muted" style="margin:0 0 10px">Team members get new orders, enquiries and stock alerts on WhatsApp, can reply with commands — <b>orders</b>, <b>today</b>, <b>TF-1005</b>, <b>confirm TF-1005</b>, <b>dispatch TF-1005 BlueDart AWB123</b>, <b>paid TF-1005</b>, <b>stock emerald</b>, <b>low</b>, <b>help</b> — and anything else they send goes to the rest of the team, like a group chat through the shop’s number. Customers who write to the number appear in Enquiries.</p>
+<p class="muted" id="waSt" style="margin:0 0 18px">${REM.on?'Checking WhatsApp…':'WhatsApp works when the shop runs with its database and the WhatsApp Cloud API is set up.'}</p>
+<details class="wa-setup" style="margin:0 0 22px"><summary style="cursor:pointer;font-weight:600">Setting up WhatsApp (once)</summary><ol class="setup-l"><li>In Meta for Developers, create an app with <b>WhatsApp</b> and add the shop’s business number.</li><li>In Vercel add <code>WHATSAPP_TOKEN</code> (a permanent system-user token), <code>WHATSAPP_PHONE_ID</code>, <code>WHATSAPP_VERIFY_TOKEN</code> (any secret word) and <code>WHATSAPP_APP_SECRET</code> (the app’s secret), then redeploy.</li><li>In Meta › WhatsApp › Configuration set the webhook URL to <code>${esc(location.origin)}/api/whatsapp</code> with the same verify token, and subscribe to <b>messages</b>.</li><li>For alerts to arrive when a team member hasn’t messaged the number for 24 hours, create an approved utility template whose body is just <code>{{1}}</code> and add its name as <code>WHATSAPP_TEMPLATE</code>.</li><li>Ask each team member to send <b>help</b> to the shop’s number once.</li></ol></details>
+<div id="waCfg"></div>${REM.on&&allow('orders')?`<h2 class="a-h" style="margin-top:36px">Team chat</h2><div class="a-tools"><label class="sr" for="tcIn">Message the team</label><input id="tcIn" placeholder="Message everyone on WhatsApp" style="flex:1;min-width:220px" maxlength="1500"><button class="btn solid sb" type="button" id="tcGo">Send</button></div><ul class="a-list" id="tcLog"><li><span class="muted">Loading…</span></li></ul>`:''}</div>`;
+  if(owner){const box=$('#waCfg');inlineForm(box,w=>[...w.team.flatMap((m,i)=>[{k:`team.${i}.name`,l:'Name '+(i+1),req:1},{k:`team.${i}.phone`,l:'WhatsApp number',mode:'tel',hint:'With country code, e.g. 91 98765 43210.'},...WA_ALERTS.map(([k,l])=>({k:`team.${i}.${k}`,l,t:'toggle',on:k==='act'?'Confirm, dispatch, cancel by message':'On'}))]),{k:'waAuto',l:'Automatic reply to customers',t:'textarea',rows:2,full:1,hint:'Sent when a customer writes to the shop’s number. Empty = no automatic reply.'}],
+    {team:clone(DB.notify.team),waAuto:DB.notify.waAuto||''},w=>{const bad=w.team.find(m=>String(m.phone||'').replace(/\D/g,'').length<10);if(bad){toast('Give a full WhatsApp number for '+(bad.name||'each member'));return false}
+      DB.notify.team=w.team.map(m=>Object.assign({id:m.id||uid('t'),active:true},m,{name:String(m.name).trim(),phone:String(m.phone).replace(/[^\d+ ]/g,'').trim()}));DB.notify.waAuto=String(w.waAuto||'').trim();after('Team saved');drawTeamWA($('#aPane'))},'Save team',
+    Object.assign(w=>`<h2 class="a-h">Team members</h2>${w.team.length?'':'<p class="muted">No one yet — add the people who should get orders on WhatsApp.</p>'}<div class="a-tools"><button class="btn sb" type="button" data-addt>Add a team member</button>${w.team.length?'<button class="btn sb dng" type="button" data-rmt>Remove last</button>':''}${REM.on?'<button class="btn sb" type="button" id="waTest">Send a test message</button>':''}</div>`,{top:1,click:async(e,w,redraw)=>{
+      if(e.target.closest('[data-addt]')){w.team.push({id:uid('t'),name:'',phone:'',order:true,enquiry:true,lowstock:false,updates:false,chat:true,act:false});redraw()}
+      if(e.target.closest('[data-rmt]')){w.team.pop();redraw()}
+      if(e.target.closest('#waTest')){try{const r=await API('manage',{method:'POST',body:JSON.stringify({do:'testwa'})});toast('Sent to '+r.wa.filter(x=>x.sent).map(x=>x.name).join(', '))}catch(x){toast(x.message)}}}}))}
+  else $('#waCfg').innerHTML='<p class="muted">Only the owner changes who is on the team.</p>';
+  if(REM.on){API('manage?do=status').then(r=>{const el=$('#waSt');if(el)el.innerHTML=r.integrations.whatsapp?'<b>WhatsApp is connected.</b>':'WhatsApp is not connected yet — see the setup steps below.'}).catch(()=>{});
+    if($('#tcLog')){const load=()=>API('manage?do=teamchat&n=60').then(r=>{const el=$('#tcLog');if(el)el.innerHTML=r.items.map(x=>`<li><span><b>${esc(x.from)}</b> ${esc(x.text)}</span><small class="muted">${dtfmt(x.at)}</small></li>`).join('')||'<li><span class="muted">No team messages yet.</span></li>'}).catch(e=>{const el=$('#tcLog');if(el)el.innerHTML=`<li><span class="err">${esc(e.message)}</span></li>`});load();
+      const send=async()=>{const i=$('#tcIn'),v=i.value.trim();if(!v)return;try{const r=await API('manage',{method:'POST',body:JSON.stringify({do:'teammsg',text:v})});i.value='';toast('Sent to '+r.delivered+' on WhatsApp');load()}catch(x){toast(x.message)}};
+      $('#tcGo').onclick=send;$('#tcIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}}}
+
+/* ================= concierge =================
+   A chat assistant in the shop for questions, search and ordering. It answers from the shop's own
+   data — pieces, prices (estimated or verified), stock, FAQs, boutiques, delivery, rates, offers —
+   adds pieces to the bag, takes a shopper through checkout in the chat (the same placeOrder() the
+   checkout page uses, so the server prices it), tracks orders and hands over to a person.
+   With ANTHROPIC_API_KEY set on the server (and AI answers on in Admin › Settings › Concierge),
+   open-ended questions go to Claude, grounded in the same published catalogue. */
+const CC={open:false,log:[],flow:null,ai:null,busy:false,last:[]};
+try{const s=JSON.parse(sessionStorage.getItem('tfcc')||'null');if(s){CC.log=s.log||[];CC.flow=s.flow||null;CC.last=s.last||[];CC.lastF=s.lastF||null}}catch(e){}
+const ccSave=()=>{try{sessionStorage.setItem('tfcc',JSON.stringify({log:CC.log.slice(-80),flow:CC.flow,last:CC.last,lastF:CC.lastF}))}catch(e){}};
+const ASD={on:true,name:'Triyaksh Concierge',greeting:'Welcome to Triyaksh. I can find a piece for you, answer questions about prices, delivery and care, place an order or track one.',chips:['Engagement rings','Gifts under ₹1 lakh','Track my order','Today’s gold rate','Book a boutique visit'],ai:true,wa:true};
+const AS=()=>Object.assign({},ASD,DB.assistant||{});
+const ccRM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CCI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg>';
+
+/* ---------- shell ---------- */
+const ccRoot=document.createElement('div');ccRoot.className='cc';ccRoot.id='cc';
+ccRoot.innerHTML=`<button class="cc-fab" id="ccBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ccPanel">${CCI}<span class="cc-fl" id="ccFl">Concierge</span></button>
+<section class="cc-p" id="ccPanel" role="dialog" aria-modal="false" aria-labelledby="ccTitle" hidden><header class="cc-h"><span class="cc-mk">${CCI}</span><div><h2 id="ccTitle"></h2><p>Search · questions · orders</p></div><button type="button" class="cc-x" id="ccMin" aria-label="Close concierge">${XICO}</button></header>
+<div class="cc-log" id="ccLog" aria-live="polite" aria-relevant="additions"></div>
+<form class="cc-f" id="ccForm" autocomplete="off" novalidate><label class="sr" for="ccIn">Message the concierge</label><input id="ccIn" placeholder="Ask about a piece, delivery or your order" maxlength="400" enterkeyhint="send"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form>
+<p class="cc-n" id="ccNote"></p></section>`;
+document.body.append(ccRoot);
+const ccLog=$('#ccLog'),ccIn=$('#ccIn');
+function ccVisible(){const on=AS().on&&!/^#admin/.test(location.hash);ccRoot.hidden=!on;if(!on&&CC.open)ccClose(true)}
+function ccPaint(){$('#ccTitle').textContent=AS().name;$('#ccFl').textContent=AS().name.replace(/^Triyaksh\s+/,'')||'Concierge';
+  $('#ccNote').textContent=CC.ai?'Answers come from our catalogue and policies. Prices marked “estimated” are confirmed by the boutique before you pay.':'Answers come from our catalogue and policies. Prices marked “estimated” are confirmed before you pay.'}
+function ccOpen(){if(CC.open)return;CC.open=true;ccPaint();const p=$('#ccPanel');p.hidden=false;ccRoot.classList.add('on');$('#ccBtn').setAttribute('aria-expanded','true');
+  if(!CC.log.length)ccGreet();else ccRender();requestAnimationFrame(()=>{p.classList.add('in');ccIn.focus();ccLog.scrollTop=ccLog.scrollHeight});
+  if(CC.ai===null)ccCheckAI()}
+function ccClose(quiet){if(!CC.open)return;CC.open=false;const p=$('#ccPanel');p.classList.remove('in');ccRoot.classList.remove('on');$('#ccBtn').setAttribute('aria-expanded','false');
+  setTimeout(()=>{if(!CC.open)p.hidden=true},ccRM()?0:320);if(!quiet)$('#ccBtn').focus()}
+async function ccCheckAI(){if(!REM.ready)return;CC.ai=false;if(!REM.on||!AS().ai)return;try{CC.ai=!!(await API('chat')).ai;ccPaint()}catch(e){}}
+
+/* ---------- messages ---------- */
+const ccText=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.trim()};
+function ccPush(m){CC.log.push(m);if(CC.log.length>80)CC.log.splice(0,CC.log.length-80);ccSave();ccRender()}
+const bot=(html,extra)=>ccPush(Object.assign({from:'bot',html,t:ccText(html)},extra||{}));
+function cardsHtml(ids){return `<div class="cc-cards">${ids.map(id=>{const p=pById(id);if(!p)return '';const c=calc(p),out=p.stock<=0;
+  return `<article class="cc-card"><a class="cc-ph" href="#product-${p.id}" tabindex="-1" aria-hidden="true">${phHtml(p.imgs[0],'')}</a><div class="cc-ci"><a class="cc-nm" href="#product-${p.id}">${esc(p.name)}</a><span class="cc-pr">${c?inr(c.total):'Price on request'}</span><small>${c?(c.verified?'Verified price':'Estimated price'):'Enquire for the price'}${out?' · sold out':p.stock<=lowAt()?' · only '+p.stock+' left':''}</small>
+<div class="cc-ca">${c&&!out?`<button type="button" class="cc-b solid" data-cc="add:${p.id}">Add to bag</button>`:`<a class="cc-b" href="${esc(waLink('Hello, I would like to know more about '+p.name+' ('+p.sku+').'))}" target="_blank" rel="noopener">Enquire</a>`}<a class="cc-b" href="#product-${p.id}">View</a></div></div></article>`}).join('')}</div>`}
+function ccRender(){ccLog.innerHTML=CC.log.map((m,i)=>m.from==='me'?`<div class="cc-m me"><p>${esc(m.text)}</p></div>`:`<div class="cc-m bot">${m.html?`<div class="cc-t">${m.html}</div>`:''}${m.cards&&m.cards.length?cardsHtml(m.cards):''}${m.chips&&m.chips.length&&i===CC.log.length-1?`<div class="cc-chips">${m.chips.map(([l,a])=>/^(go|wa|ext):/.test(a)?`<a class="cc-chip" href="${esc(a.replace(/^(go|ext):/,''))}"${/^ext:http/.test(a)?' target="_blank" rel="noopener"':''}>${esc(l)}</a>`:`<button type="button" class="cc-chip" data-cc="${esc(a)}">${esc(l)}</button>`).join('')}</div>`:''}</div>`).join('')+(CC.busy?'<div class="cc-m bot cc-typing" aria-label="The concierge is typing"><i></i><i></i><i></i></div>':'');
+  initSlots(ccLog);ccLog.scrollTop=ccLog.scrollHeight;
+  const st=CC.flow&&CC.flow.k==='co'&&CO_STEPS[CC.flow.step];ccIn.type=st&&st.type==='email'?'email':'text';ccIn.inputMode=st&&st.mode||'text';ccIn.autocomplete=st&&st.ac||'off'}
+function ccGreet(){const A=AS(),chips=A.chips.map(c=>[c,'say:'+c]);
+  if(cur==='product'&&curP)chips.unshift(['About '+curP.name.split(' ').slice(0,3).join(' '),'say:Tell me about this piece']);
+  bot(`<p>${esc(A.greeting)}</p>`,{chips:chips.concat([['Talk to someone','human']])})}
+const MAIN_CHIPS=()=>[['New arrivals','say:Show me new arrivals'],['Track my order','say:Track my order'],['Talk to someone','human']];
+
+async function ccSend(text){text=String(text||'').trim();if(!text||CC.busy)return;ccPush({from:'me',text});CC.busy=true;ccRender();
+  const wait=ccRM()?0:380+Math.min(500,text.length*6);await new Promise(r=>setTimeout(r,wait));
+  try{await ccAnswer(text)}catch(e){console.error(e);bot('<p>Something went wrong on my side. Please try again, or talk to the boutique.</p>',{chips:[['Talk to someone','human']]})}
+  CC.busy=false;ccRender()}
+
+/* ---------- understanding ---------- */
+const STOP=new Set('a an the i me my we our you your is are am do does can could would should will to of for in on at by with and or any some show find see looking look want need please something piece pieces jewellery jewelry have has get give tell about under below above over less more than between from up upto within budget price rs inr lakh lakhs lac k this that it what which how much there their'.split(' '));
+const words=q=>q.toLowerCase().replace(/[^a-z0-9₹\s-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+const SYN={earrings:['earring','earrings','studs','stud','jhumka','jhumkas','drops','chandbali'],necklaces:['necklace','necklaces','chain','chains','haar','choker'],rings:['ring','rings','solitaire','band','bands'],pendants:['pendant','pendants','locket'],bracelets:['bracelet','bracelets','bangle','bangles','kada']};
+const num=(n,u)=>{n=+String(n).replace(/,/g,'');u=String(u||'').toLowerCase();if(/^(cr|crore)/.test(u))return n*1e7;if(/^(l|lakh|lac)/.test(u))return n*1e5;if(/^k/.test(u))return n*1e3;return n<100?n*1e5:n};
+function parseQuery(q){q=q.toLowerCase();const f={cats:[],gems:[],metal:'',occ:'',col:'',min:0,max:0,gender:'',instock:/in stock|available now|ready/.test(q),facets:0};
+  DB.cats.forEach(c=>{const syn=SYN[c.id]||[c.name.toLowerCase(),c.name.toLowerCase().replace(/s$/,'')];if(syn.some(w=>new RegExp('\\b'+w+'\\b').test(q)))f.cats.push(c.id)});
+  if(/\bengagement\b/.test(q)&&!f.cats.length)f.cats.push('rings');
+  GEMS.filter(g=>g!=='Other').forEach(g=>{const w=g.toLowerCase();if(new RegExp('\\b'+w+'s?\\b').test(q)||(w==='diamond'&&/\bdiamonds?\b/.test(q)))f.gems.push(g)});
+  const m=q.match(/\b(white gold|rose gold|yellow gold|platinum|silver|gold)\b/);if(m)f.metal=m[1];
+  DB.occasions.forEach(o=>{const n=o.name.toLowerCase(),stem=o.id.slice(0,4);if(q.includes(n)||new RegExp('\\b'+stem).test(q)||(o.id==='wedding'&&/\b(bridal|bride|marriage|shaadi)\b/.test(q))||(o.id==='gifting'&&/\b(gift|present|for (my )?(wife|mother|mom|sister|daughter|her))\b/.test(q)))f.occ=o.id});
+  DB.collections.forEach(c=>{if(q.includes(c.name.toLowerCase()))f.col=c.id});
+  if(/\b(men|man|him|husband|father|dad)\b/.test(q)&&!/women/.test(q))f.gender='Men';
+  const U='(k|thousand|lakhs?|lacs?|l|cr|crores?)?';
+  let r=q.match(new RegExp('between\\s*(?:₹|rs\\.?|inr)?\\s*([\\d.,]+)\\s*'+U+'\\s*(?:and|to|-)\\s*(?:₹|rs\\.?|inr)?\\s*([\\d.,]+)\\s*'+U));
+  if(r){f.min=num(r[1],r[2]||r[4]);f.max=num(r[3],r[4])}
+  else{r=q.match(new RegExp('(?:under|below|less than|upto|up to|within|max|budget(?: of)?|around)\\s*(?:₹|rs\\.?|inr)?\\s*([\\d.,]+)\\s*'+U));if(r)f.max=num(r[1],r[2])*(/around/.test(r[0])?1.2:1);
+    r=q.match(new RegExp('(?:above|over|more than|from|min|at least)\\s*(?:₹|rs\\.?|inr)?\\s*([\\d.,]+)\\s*'+U));if(r)f.min=num(r[1],r[2])}
+  if(/\b(new arrivals?|new in|latest|newest)\b/.test(q))f.tag='new';else if(/\b(trending|popular|best ?sellers?|bestselling)\b/.test(q))f.tag='trending';
+  f.words=words(q).filter(w=>!/^\d/.test(w)&&!/^(new|arrivals?|latest|trending|popular)$/.test(w));
+  f.facets=f.cats.length+f.gems.length+(f.metal?1:0)+(f.occ?1:0)+(f.col?1:0)+(f.min||f.max?1:0)+(f.gender?1:0)+(f.tag?1:0);return f}
+function searchPieces(f){const L=live().map(p=>{const c=calc(p),price=c?c.total:null,hay=(p.name+' '+p.sub+' '+(p.type||'')+' '+(p.stoneNote||'')+' '+(p.desc||'')).toLowerCase();
+    if(f.cats.length&&!f.cats.includes(p.cat))return null;if(f.gems.length&&!f.gems.some(g=>(p.gems||[]).includes(g)))return null;
+    if(f.metal&&!String(p.metal||'').toLowerCase().includes(f.metal)&&!(f.metal==='gold'&&/gold/i.test(p.metal||'')))return null;
+    if(f.occ&&!(p.occ||[]).includes(f.occ))return null;if(f.col&&p.col!==f.col)return null;if(f.gender&&p.gender&&p.gender!==f.gender&&p.gender!=='Unisex')return null;
+    if((f.min||f.max)&&(price==null||(f.min&&price<f.min)||(f.max&&price>f.max)))return null;if(f.instock&&p.stock<=0)return null;if(f.tag&&!(p.tags||[]).includes(f.tag))return null;
+    const hits=f.words.filter(w=>hay.includes(w)).length;if(!f.facets&&!hits)return null;
+    return{p,s:hits*3+(p.stock>0?2:0)+(c?1:0)+Math.min(2,(p.sales||0)/5)}}).filter(Boolean).sort((a,b)=>b.s-a.s);return L}
+function faqMatch(q){const W=words(q);if(!W.length)return null;let best=null;
+  [...DB.faqs.map(f=>({q:f.q,a:f.a})),...(DB.guides||[]).map(g=>({q:g.title||g.t||'',a:g.body||g.d||g.text||''}))].forEach(f=>{const qw=words(f.q),aw=words(f.a),s=W.filter(w=>qw.some(x=>x.startsWith(w.slice(0,5)))).length*2+W.filter(w=>aw.includes(w)).length*.5;if(s>(best?best.s:0))best={f,s}});
+  return best&&best.s>=Math.min(2.5,W.length*2)?best.f:null}
+const isQ=q=>/\?$|^(how|can|do|does|is|are|what|why|when|which|where|will|should|could|would)\b/.test(q.trim());
+const lastPiece=()=>(cur==='product'&&curP)||pById(CC.last[0]);
+
+/* ---------- answers ---------- */
+async function ccAnswer(t){const q=t.toLowerCase().trim();
+  if(CC.flow)return flowStep(t);
+  const no=(t.match(/\bTF[-\s]?(\d{3,})\b/i)||[])[1];
+  if(no||/\b(track|tracking|where('?s| is) my (order|parcel)|order status|status of my order|my order)\b/.test(q))return trackStart(no?'TF-'+no:'');
+  const pin=(q.match(/\b(\d{6})\b/)||[])[1];
+  if(pin&&(/(deliver|ship|pin|reach|courier|send)/.test(q)||q.replace(/\s/g,'').length<=8))return pinAns(pin);
+  if(/\b(add (this|it)|add to (my )?(bag|cart)|buy this|i('ll| will) take it)\b/.test(q)){const p=lastPiece();if(p)return addPiece(p.id)}
+  if(/\b(checkout|check out|place (an |my |the )?order|complete (my )?(order|purchase)|buy now|order now|i want to (buy|order)|pay now)\b/.test(q))return checkoutStart();
+  if(/\b(my bag|my cart|basket|in my bag|bag total)\b/.test(q))return bagAns();
+  if(/\b(gold|silver|platinum|metal|today'?s?)\b.*\brates?\b|\brates?\b.*\b(gold|silver|today)\b|\bgold price\b|\bprice of gold\b/.test(q))return ratesAns();
+  const code=(t.match(/\b(?:apply|use|code|coupon)\s+([A-Za-z0-9]{3,20})\b/i)||[])[1];
+  if(code&&!/^(code|coupon|the|this|offer)$/i.test(code))return couponApply(code);
+  if(/\b(coupons?|offers?|discounts?|promo|sale)\b/.test(q)&&!parseQuery(q).facets)return offersAns();
+  if(/\b(appointment|book (a )?(visit|slot)|consultation|try (it |them )?on|visit the (store|boutique))\b/.test(q))return apptAns();
+  if(/\b(stores?|boutiques?|showroom|address|located|location|hours|timings?|open (on|today|now)|where are you)\b/.test(q))return storeAns();
+  if(/\b(human|person|someone|agent|executive|call me|call back|whatsapp|speak|talk to)\b/.test(q))return humanAns();
+  if(/^(hi|hii+|hello|hey|namaste|good (morning|afternoon|evening))\b/.test(q))return bot(`<p>Namaste! How may I help you today?</p>`,{chips:AS().chips.map(c=>[c,'say:'+c])});
+  if(/^(thanks|thank you|ty|great|perfect|ok(ay)?)\b/.test(q))return bot('<p>It’s a pleasure. Is there anything else I can find for you?</p>',{chips:MAIN_CHIPS()});
+  if(/\b(this|it)\b/.test(q)&&lastPiece()&&/\b(about|price|cost|weight|stock|available|certif|size|deliver|detail|made|gold|stone)\b/.test(q))return pieceAns(lastPiece(),q);
+  const f=parseQuery(q),fq=faqMatch(q);
+  if(fq&&(isQ(q)||!f.facets))return bot(`<p>${esc(fq.a)}</p>`,{chips:[['Ask something else','say:What else can you help with?'],['Talk to someone','human']]});
+  if(f.facets){const L=searchPieces(f);return searchAns(f,L,q)}
+  if(CC.ai===null)await ccCheckAI();if(CC.ai&&await aiAns(t))return;
+  const L=searchPieces(f);if(L.length)return searchAns(f,L,q);
+  bot(`<p>I don’t have an answer for that in our shop details. I can search the collection, check delivery to your PIN, share today’s gold rate, place or track an order — or put you in touch with the boutique.</p>`,{chips:[['Browse rings','say:Show me rings'],['Gifts under ₹1 lakh','say:Gifts under 1 lakh'],['Talk to someone','human']]})}
+function filterLine(f){const bits=[f.cats.map(catName).join(' or '),f.gems.join(' or '),f.metal,f.occ&&occName(f.occ),f.col&&colName(f.col),f.gender==='Men'&&'for men',f.min&&f.max?'between '+lakh(f.min)+' and '+lakh(f.max):f.max?'under '+lakh(f.max):f.min?'above '+lakh(f.min):''].filter(Boolean);return bits.join(', ')}
+function shopLink(f,q){const P=new URLSearchParams();if(f.cats.length===1)P.set('cat',f.cats[0]);if(f.gems.length===1)P.set('gem',f.gems[0]);if(f.occ)P.set('occ',f.occ);if(f.min)P.set('min',Math.round(f.min));if(f.max)P.set('max',Math.round(f.max));if(!f.facets&&f.words.length)P.set('q',f.words.join(' '));return '#shop?'+P.toString()}
+function searchAns(f,L,q){const fl=filterLine(f);
+  if(!L.length){const loose=searchPieces(Object.assign({},f,{min:0,max:0}));
+    return bot(`<p>I couldn’t find ${fl?esc(fl):'that'} in the collection right now.${loose.length&&(f.min||f.max)?' Here are the closest pieces outside that budget.':''}</p>`,{cards:loose.slice(0,3).map(x=>x.p.id),chips:[['See the full collection','go:#shop'],['Ask the boutique','human']]})}
+  const ids=L.slice(0,4).map(x=>x.p.id);CC.last=ids;CC.lastF=f;const por=L.filter(x=>x.p.por).length;
+  bot(`<p>${L.length===1?'I found one piece':'I found '+L.length+' pieces'}${fl?' — '+esc(fl):''}.${por?' Some are priced on request; I can ask the boutique for you.':''}</p>`,{cards:ids,chips:[...(L.length>4?[['See all '+L.length+' in the shop','go:'+shopLink(f,q)]]:[]),...(f.instock?[]:[['Only in stock','stock']]),['Talk to someone','human']]})}
+function pieceAns(p,q){const c=calc(p),sz=sizeList(p);CC.last=[p.id];
+  const lines=[c?`<b>${inr(c.total)}</b> — ${c.verified?'a verified retail price'+(c.verifiedOn?' (checked '+esc(dfmt(c.verifiedOn))+')':''):'an estimated price from today’s '+(c.rate?'metal rate':'listed values')+'; the boutique confirms it before you pay'}, GST included.`:'This piece is <b>price on request</b> — the boutique shares a quotation on WhatsApp.',
+    [p.purity&&p.purity+' '+(p.metal||''),p.net&&p.net+' g metal',(p.gems||[]).join(', ')].filter(Boolean).map(esc).join(' · '),
+    p.stock>0?(p.stock<=lowAt()?'Only '+p.stock+' left.':'In stock.'):'Sold out at the moment.',
+    sz.length?'Available sizes: '+esc(sz.join(', '))+'.':'',p.cert&&!/to be confirmed/i.test(p.cert)?'Certification: '+esc(p.cert)+'.':'',p.bis?'BIS hallmarked'+(p.huid?' · HUID '+esc(p.huid):'')+'.':''].filter(Boolean);
+  bot(`<p><b>${esc(p.name)}</b></p><p>${lines.join('<br>')}</p>`,{cards:[p.id],chips:[['Check delivery','say:Can you deliver to my PIN?'],['Book a visit to see it','appt:'+p.id]]})}
+function pinAns(pin){const r=checkPin(pin);bot(`<p>${esc(r.msg)}</p>${r.ok&&DB.shipping?`<p>${DB.shipping.fee?'Shipping is '+inr(DB.shipping.fee)+(DB.shipping.freeAbove?', free on orders above '+inr(DB.shipping.freeAbove):'')+'.':'Shipping is free.'} ${esc(DB.shipping.note||'')}</p>`:''}`,{chips:r.ok?[['Shop now','go:#shop'],...(S.bag.length?[['Checkout here','checkout']]:[])]:[['Try another PIN','say:Can you deliver to my PIN?']]})}
+function ratesAns(){const R=DB.rates,k=['24K','22K','18K','14K'].filter(x=>+R[x]);bot(`<p>Today’s ${statesOn()&&stateNow()?esc(stateNow())+' ':''}rates per gram (set ${esc(R.updated||'')}):</p><table class="cc-tb">${k.map(x=>`<tr><td>${x} gold</td><td>${inr(rateOf({metal:'Yellow Gold',purity:x}))}</td></tr>`).join('')}${+R['925']?`<tr><td>Silver 925</td><td>${inr(rateOf({metal:'Silver'}))}</td></tr>`:''}${+R.Platinum?`<tr><td>Platinum</td><td>${inr(rateOf({metal:'Platinum'}))}</td></tr>`:''}</table><p class="cc-s">${esc(R.note||'')} Prices worked out from these rates are shown as estimates.</p>`,{chips:[['Gold pieces','say:Show me gold pieces'],['Talk to someone','human']]})}
+function offersAns(){const O=DB.offers.filter(o=>o.active&&TFX.inWindow(o.from,o.to,today())),P=(DB.promos||[]).filter(o=>o.active&&TFX.inWindow(o.from,o.to,today()));
+  if(!O.length&&!P.length)return bot('<p>There are no offers running at the moment.</p>',{chips:MAIN_CHIPS()});
+  bot(`${P.length?`<p>Running now: ${P.map(o=>esc(o.name)+' — '+o.value+'% off').join('; ')} (already in the prices).</p>`:''}${O.length?`<p>Codes for checkout:</p><ul class="cc-ul">${O.map(o=>`<li><b>${esc(o.code)}</b> — ${esc(o.label)}${o.min?' · orders above '+inr(o.min):''}</li>`).join('')}</ul>`:''}`,{chips:O.slice(0,3).map(o=>['Apply '+o.code,'say:Apply '+o.code])})}
+function couponApply(code){const t=bagTotals(),r=offerAmt(code,t.sub);
+  if(r.ok){S.offer=code.toUpperCase();save();counts();const t2=bagTotals();return bot(`<p>Code <b>${esc(code.toUpperCase())}</b> applied — ${esc(r.o.label)}. ${S.bag.length?'Your bag total is now <b>'+inr(t2.total)+'</b>.':'It will apply when you check out.'}</p>`,{chips:S.bag.length?[['Checkout here','checkout'],['View bag','bag']]:MAIN_CHIPS()})}
+  bot(`<p>${r.used?'That code has been used up.':r.expired?'That code has expired.':r.min?'That code works on orders above '+inr(r.min)+'.':S.bag.length||!r.o?'That code isn’t valid.':'Add a piece to your bag first.'}</p>`,{chips:[['See current offers','say:What offers do you have?']]})}
+function storeAns(){bot(DB.stores.map(s=>`<p><b>${esc(s.name)}</b><br>${esc(s.addr)}<br>${esc(s.hours)}<br><a class="ul" href="tel:${esc(String(s.phone).replace(/\s/g,''))}">${esc(s.phone)}</a></p>`).join(''),{chips:[['Book a visit','appt:'],['Directions','go:#stores'],['WhatsApp us','wa']]})}
+function apptAns(){const p=lastPiece();bot(`<p>I’ll open the appointment form${p?' for the '+esc(p.name):''} — choose a day and time and the boutique will confirm.</p>`,{chips:[['Open the form','appt:'+(p?p.id:'')],['Boutique details','say:Where is your boutique?']]})}
+function humanAns(){const A=AS();bot(`<p>Of course. ${A.wa?'You can message the boutique on WhatsApp now, or':'You can'} leave a message here and we’ll get back to you.</p>`,{chips:[...(A.wa?[['WhatsApp the boutique','wa']]:[]),['Leave a message','msg'],['Call','ext:tel:'+String(DB.site.phone||'').replace(/\s/g,'')]]})}
+function bagAns(){const L=bagLines(),t=bagTotals();if(!L.length)return bot('<p>Your bag is empty. Shall I find something for you?</p>',{chips:AS().chips.slice(0,3).map(c=>[c,'say:'+c])});
+  bot(`<p>In your bag:</p><ul class="cc-ul">${L.map(({r,p})=>`<li>${esc(p.name)}${r.sz?' · size '+esc(r.sz):''} × ${r.q} — ${p.por?'on request':inr(priceOf(p)*r.q)}</li>`).join('')}</ul><p>Total <b>${inr(t.total)}</b>${t.ship?' including '+inr(t.ship)+' shipping':''}${t.disc?' after '+inr(t.disc)+' off':''}.${t.est?' Includes estimated prices, confirmed before you pay.':''}</p>`,{chips:[['Checkout here','checkout'],['Checkout page','go:#checkout'],['Keep browsing','go:#shop']]})}
+function addPiece(id,sz){const p=pById(id);if(!p)return;const sizes=sizeList(p);
+  if(sizes.length&&!sz)return bot(`<p>Which ${esc((p.sizeLabel||'size').toLowerCase())} for the ${esc(p.name)}?</p>`,{chips:sizes.map(s=>[s,'size:'+id+'|'+s]).concat([['Not sure — help me','say:How do I find my ring size?']])});
+  const n=S.bag.reduce((a,x)=>a+x.q,0);addBag(id,1,true,sz);if(S.bag.reduce((a,x)=>a+x.q,0)===n)return bot('<p>I couldn’t add that piece — it may be sold out or priced on request.</p>',{chips:[['Ask the boutique','human']]});
+  const t=bagTotals();bot(`<p>Added the <b>${esc(p.name)}</b>${sz?' (size '+esc(sz)+')':''} to your bag. Bag total <b>${inr(t.total)}</b>.</p>`,{chips:[['Checkout here','checkout'],['View bag','bag'],['Keep browsing','say:Show me trending pieces']]})}
+
+/* ---------- order tracking ---------- */
+function trackShow(o,local){const st=o.status,items=o.items.map(i=>(i.name||(pById(i.pid)||{name:'A piece'}).name)+(i.q>1?' × '+i.q:'')).join(', '),si=o.shipInfo;
+  bot(`<p><b>${esc(o.no)}</b> · ${esc(ORDER_LBL[st]||st)}</p><ol class="tl cc-tl">${tlHtml(st)}</ol><p>Placed ${esc(dfmt(o.date))} · ${esc(items)} · ${inr(o.total)} · payment ${esc((PAY_LBL[o.payStatus||'unpaid']||'').toLowerCase())}.${o.est&&!o.priceConfirmed?' The boutique will confirm the final price with you.':''}</p>${si&&si.awb?`<p>Shipped with ${esc(si.carrier||'our courier')} · ${esc(si.awb)}${si.url?` · <a class="ul" href="${esc(si.url)}" target="_blank" rel="noopener">Track the parcel</a>`:''}</p>`:''}`,
+    {chips:[...(local?[['Open order page','go:#order-'+o.no]]:[]),['Talk to someone','human']]})}
+function trackStart(no){if(no){const o=DB.orders.find(x=>x.no.toUpperCase()===no.toUpperCase()&&!x.sample);if(o)return trackShow(o,true);
+    if(!REM.on)return bot(`<p>I can’t find ${esc(no)} on this device. Orders placed in another browser can be checked with the boutique.</p>`,{chips:[['Talk to someone','human']]});
+    CC.flow={k:'track',no};ccSave();return bot(`<p>To keep your order private, what is the <b>email or phone number</b> used on ${esc(no)}?</p>`,{chips:[['Cancel','cancel']]})}
+  const mine=DB.orders.filter(x=>!x.sample&&S.user&&x.cid===S.user.id);if(mine.length===1)return trackShow(mine[0],true);
+  CC.flow={k:'track'};ccSave();bot(`<p>What is your order number? It starts with TF-, for example TF-1005.</p>`,{chips:[...mine.slice(0,3).map(o=>[o.no,'say:'+o.no]),['Cancel','cancel']]})}
+
+/* ---------- checkout in the chat ---------- */
+const CO_STEPS=[{k:'email',q:'Your email, for the order confirmation?',type:'email',ac:'email',ok:v=>validEmail(v),e:'That email doesn’t look right — could you check it?'},
+  {k:'phone',q:'A phone number for delivery?',mode:'tel',ac:'tel',ok:v=>v.replace(/\D/g,'').length>=10,e:'Please give a 10-digit phone number.'},
+  {k:'name',q:'The recipient’s full name?',ac:'name',ok:v=>v.length>1,e:'Please give the recipient’s name.'},
+  {k:'addr',q:'The delivery address — house, street and area?',ac:'street-address',ok:v=>v.length>4,e:'Please give the full address.'},
+  {k:'city',q:'Which city?',ac:'address-level2',ok:v=>v.length>1,e:'Please give the city.'},
+  {k:'state',q:'And the state?',ac:'address-level1',ok:v=>!!matchState(v)||v.length>2,e:'Please give the state.',fix:v=>matchState(v)||v},
+  {k:'pin',q:'The 6-digit PIN code?',mode:'numeric',ac:'postal-code',ok:v=>checkPin(v).ok,e:'Please give a valid 6-digit Indian PIN code.'}];
+function checkoutStart(){const L=bagLines();if(!L.length){const p=lastPiece();return bot(`<p>Your bag is empty.${p?' Shall I add the '+esc(p.name)+'?':' Shall I find something for you?'}</p>`,{chips:p?[['Add '+p.name.split(' ').slice(0,3).join(' '),'add:'+p.id]]:AS().chips.slice(0,3).map(c=>[c,'say:'+c])})}
+  const t=bagTotals();if(t.por)return bot('<p>A piece in your bag is priced on request, so it can’t be ordered online. The boutique will send a quotation.</p>',{chips:[['WhatsApp the boutique','wa'],['View bag','bag']]});
+  const u=S.user||{},F={};if(u.email)F.email=u.email;if(u.phone)F.phone=u.phone;if(u.name)F.name=u.name;
+  CC.flow={k:'co',step:0,F};ccSave();bot(`<p>Lovely — let’s place your order here. ${L.length} piece${L.length>1?'s':''}, total <b>${inr(t.total)}</b>${t.ship?' with '+inr(t.ship)+' shipping':''}.${t.est?' It includes estimated prices; the boutique confirms the final price before you pay — nothing is charged now.':''}</p>${u.email?`<p class="cc-s">I’ll use ${esc(u.email)}${u.phone?' and '+esc(u.phone):''}.</p>`:''}`);coAsk()}
+function coAsk(){const f=CC.flow;while(f.step<CO_STEPS.length&&f.F[CO_STEPS[f.step].k])f.step++;
+  if(f.step<CO_STEPS.length){ccSave();return bot(`<p>${CO_STEPS[f.step].q}</p>`,{chips:[['Use the checkout page','go:#checkout'],['Cancel','cancel']]})}
+  if(!f.F.payId){const P=payList(bagTotals().total).filter(x=>!x.dis);if(P.length===1)f.F.payId=P[0].id;else{ccSave();return bot('<p>How would you like to pay?</p>',{chips:P.map(x=>[x.t,'pay:'+x.id]).concat([['Cancel','cancel']])})}}
+  const F=f.F,t=bagTotals(),pay=payList(t.total).find(x=>x.id===F.payId)||{};ccSave();
+  bot(`<p>Please check your order:</p><ul class="cc-ul">${bagLines().map(({r,p})=>`<li>${esc(p.name)}${r.sz?' · size '+esc(r.sz):''} × ${r.q} — ${inr(priceOf(p)*r.q)}</li>`).join('')}</ul><p>Total <b>${inr(t.total)}</b>${t.disc?' (offer '+esc(S.offer.toUpperCase())+' −'+inr(t.disc)+')':''}${t.ship?' incl. '+inr(t.ship)+' shipping':''}<br>To ${esc(F.name)}, ${esc(F.addr)}, ${esc(F.city)}, ${esc(F.state)} ${esc(F.pin)}<br>${esc(F.phone)} · ${esc(F.email)}<br>Payment: ${esc(pay.t||'')}</p>`,{chips:[['Place order','confirm'],['Change details','redo'],['Cancel','cancel']]})}
+async function flowStep(t){const f=CC.flow,v=t.trim();
+  if(/^(cancel|stop|never ?mind|exit)$/i.test(v)){CC.flow=null;ccSave();return bot('<p>No problem — I’ve stopped there. Your bag is kept.</p>',{chips:MAIN_CHIPS()})}
+  if(f.k==='track'){if(!f.no){const m=v.match(/TF[-\s]?(\d{3,})/i)||v.match(/^(\d{3,})$/);if(!m)return bot('<p>Order numbers look like TF-1005. Could you check it?</p>',{chips:[['Cancel','cancel']]});CC.flow=null;ccSave();return trackStart('TF-'+m[1])}
+    const again=v.match(/^TF[-\s]?(\d{3,})$/i);if(again){CC.flow={k:'track',no:'TF-'+again[1]};ccSave();return bot(`<p>What is the <b>email or phone number</b> used on TF-${esc(again[1])}?</p>`,{chips:[['Cancel','cancel']]})}
+    try{const r=await API('chat',{method:'POST',body:JSON.stringify({do:'track',no:f.no,contact:v})});CC.flow=null;ccSave();return trackShow(r.order,false)}
+    catch(e){if(e.status===404)return bot('<p>No order matches that number and contact. Please check both, or ask the boutique.</p>',{chips:[['Try again','say:'+f.no],['Talk to someone','human'],['Cancel','cancel']]});CC.flow=null;ccSave();return bot(`<p>${esc(e.message)}</p>`,{chips:[['Talk to someone','human']]})}}
+  if(f.k==='msg'){const st=['name','contact','msg'][f.step];
+    if(st==='name'){if(v.length<2)return bot('<p>Your name, please?</p>');f.F.name=v;f.step=1;ccSave();return bot('<p>An email or phone number to reach you on?</p>')}
+    if(st==='contact'){if(!validEmail(v)&&v.replace(/\D/g,'').length<10)return bot('<p>Please give an email or a 10-digit phone number.</p>');f.F.contact=v;f.step=2;ccSave();return bot('<p>And your message?</p>',{chips:f.F.q?[['Send my last question','say:'+f.F.q]]:[]})}
+    const e={id:uid('e'),type:'chat',name:f.F.name,contact:f.F.contact,msg:'Concierge: '+v.slice(0,1500),date:today(),status:'new',pid:(lastPiece()||{}).id||''};
+    DB.enquiries.unshift(e);saveDB();CC.flow=null;ccSave();return bot(`<p>Thank you, ${esc(f.F.name.split(' ')[0])}. Your message is with the boutique — we usually reply within a working day.</p>`,{chips:MAIN_CHIPS()})}
+  if(f.k==='co'){const st=CO_STEPS[f.step];if(!st)return coAsk();if(!st.ok(v))return bot(`<p>${st.e}</p>`,{chips:[['Cancel','cancel']]});f.F[st.k]=st.fix?st.fix(v):v;f.step++;ccSave();return coAsk()}}
+async function coPlace(){const f=CC.flow;if(!f||f.k!=='co')return;CC.busy=true;ccRender();
+  const r=await placeOrder(Object.assign({},f.F,{via:'Concierge'}));CC.busy=false;
+  if(!r.ok){if(r.status===409){await remoteBoot(true)}return bot(`<p>${esc(r.err||'The order could not be placed.')} ${r.status===409?'I’ve refreshed the prices — please check your bag.':''}</p>`,{chips:[['View bag','bag'],['Try again','confirm'],['Cancel','cancel']]})}
+  CC.flow=null;ccSave();const o=r.o;
+  bot(`<p>Thank you — your order <b>${esc(o.no)}</b> is placed. Total <b>${inr(o.total)}</b>.</p><p>${o.est?'The boutique will confirm the final price with you before any payment. ':''}A confirmation goes to ${esc(o.ship.email)}. You can ask me to track it any time.</p>`,{chips:[['View my order','go:#order-'+o.no],['Keep browsing','go:#shop']]})}
+
+/* ---------- open-ended answers from Claude (optional) ---------- */
+async function aiAns(t){try{const r=await API('chat',{method:'POST',body:JSON.stringify({do:'ask',messages:CC.log.slice(-10).map(m=>({role:m.from==='me'?'user':'assistant',text:m.from==='me'?m.text:m.t||''})),page:curKey})});
+    if(!r.ai||!r.reply)return false;const map={checkout:['Checkout here','checkout'],track:['Track my order','say:Track my order'],appointment:['Book a visit','appt:'],human:['Talk to someone','human']};
+    if(r.show.length)CC.last=r.show;bot(r.reply.split(/\n{2,}/).map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join(''),{cards:r.show,ai:true,chips:[...(r.action?[map[r.action]]:[]),['Talk to someone','human']]});return true}
+  catch(e){return false}}
+
+/* ---------- events ---------- */
+async function ccAct(a){const[k,v]=[a.slice(0,a.indexOf(':')<0?a.length:a.indexOf(':')),a.indexOf(':')<0?'':a.slice(a.indexOf(':')+1)];
+  if(k==='say')return ccSend(v);
+  if(k==='add'){ccPush({from:'me',text:'Add '+((pById(v)||{}).name||'this')+' to my bag'});return addPiece(v)}
+  if(k==='size'){const[id,sz]=v.split('|');ccPush({from:'me',text:'Size '+sz});return addPiece(id,sz)}
+  if(k==='checkout'){ccPush({from:'me',text:'Checkout here'});return checkoutStart()}
+  if(k==='bag'){ccPush({from:'me',text:'What’s in my bag?'});return bagAns()}
+  if(k==='pay'){const p=payList(bagTotals().total).find(x=>x.id===v);ccPush({from:'me',text:p?p.t:v});CC.flow.F.payId=v;return coAsk()}
+  if(k==='confirm'){ccPush({from:'me',text:'Place order'});return coPlace()}
+  if(k==='redo'){CC.flow={k:'co',step:0,F:{}};ccPush({from:'me',text:'Change details'});return coAsk()}
+  if(k==='stock'){ccPush({from:'me',text:'Only pieces in stock'});const f=Object.assign({},CC.lastF||parseQuery(''),{instock:true});return searchAns(f,searchPieces(f),'')}
+  if(k==='cancel')return ccSend('cancel');
+  if(k==='human'){ccPush({from:'me',text:'Talk to someone'});return humanAns()}
+  if(k==='msg'){const lastQ=[...CC.log].reverse().find(m=>m.from==='me'&&!/^(talk to someone|leave a message)$/i.test(m.text));CC.flow={k:'msg',step:0,F:{q:lastQ?lastQ.text:''}};ccPush({from:'me',text:'Leave a message'});
+    if(S.user&&S.user.name){CC.flow.F.name=S.user.name;CC.flow.step=1;if(S.user.email||S.user.phone){CC.flow.F.contact=S.user.email||S.user.phone;CC.flow.step=2;ccSave();return bot('<p>What would you like to tell the boutique?</p>',{chips:CC.flow.F.q?[['Send my last question','say:'+CC.flow.F.q]]:[]})}ccSave();return bot('<p>An email or phone number to reach you on?</p>')}
+    ccSave();return bot('<p>Your name, please?</p>')}
+  if(k==='wa'){const tr=CC.log.filter(m=>m.from==='me').slice(-4).map(m=>'• '+m.text).join('\n');open(waLink('Hello, I was chatting with the concierge on your website.'+(tr?'\n'+tr:'')),'_blank','noopener');return}
+  if(k==='appt'){ccClose(true);openAppt(v||undefined)}}
+$('#ccBtn').addEventListener('click',()=>CC.open?ccClose():ccOpen());$('#ccMin').addEventListener('click',()=>ccClose());
+$('#ccForm').addEventListener('submit',e=>{e.preventDefault();const v=ccIn.value;ccIn.value='';ccSend(v)});
+ccLog.addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b&&!CC.busy){e.preventDefault();ccAct(b.dataset.cc).then(()=>ccRender())}
+  const a=e.target.closest('a[href^="#"]');if(a&&matchMedia('(max-width:640px)').matches)ccClose(true)});
+$('#ccPanel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ccClose()}});
+addEventListener('hashchange',()=>{ccVisible();if(CC.open)ccRender()});
+ccVisible();ccPaint();
 
 }
 </script>

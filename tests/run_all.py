@@ -27,6 +27,8 @@ CHECKS = [
     ('database.py', []),
     ('business.py', []),
     ('business_local.py', []),
+    ('concierge.py', []),
+    ('whatsapp_team.py', []),
 ]
 bad = 0
 for script, args in CHECKS:
