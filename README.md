@@ -45,6 +45,11 @@ change is saved, and orders, sign-ups, enquiries and appointments reach the admi
 | Team on WhatsApp — order alerts, commands, team chat (Meta WhatsApp Cloud API) | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`; optional `WHATSAPP_TEMPLATE` (+ `WHATSAPP_TEMPLATE_LANG`) | no WhatsApp; email alerts still work |
 | Online card / netbanking payments (Razorpay) | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` + a payment step (not built) | checkout offers boutique, bank transfer / UPI and (if switched on) cash on delivery |
 
+**Price display.** Admin › Pricing › Price display: show or hide every price in the shop (hidden
+prices show your own label, e.g. “Price on request”, with a WhatsApp enquiry instead of Add to bag,
+and the server refuses online orders), switch the price breakup and the struck-through original
+price on or off, and show or hide the price of each piece. The admin always sees every price.
+
 **Concierge (chat).** A chat button in the shop (bottom right; hidden in the admin) searches the
 collection in plain words ("emerald rings under 2 lakh", "gifts for my wife", "new arrivals"),
 answers from the FAQs, care guides, boutiques, delivery rules, gold rates and offers, checks

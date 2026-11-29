@@ -256,6 +256,7 @@ function normalizeDB(){DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null
   DB.shipping=Object.assign({fee:0,freeAbove:0,insured:true,note:'Fully insured, signature on delivery.'},DB.shipping||{});
   DB.payments=Object.assign({boutique:true,transfer:true,cod:false,online:false,upi:'',bank:'',codMax:50000},DB.payments||{});
   DB.notify=Object.assign({email:'',on:{order:true,enquiry:true,lowstock:true},team:[],waAuto:''},DB.notify||{});if(!Array.isArray(DB.notify.team))DB.notify.team=[];
+  DB.display=Object.assign({prices:'show',label:'Price on request',breakup:true,strike:true},DB.display||{});
   DB.assistant=Object.assign({on:true,name:'Triyaksh Concierge',greeting:'Welcome to Triyaksh. I can find a piece for you, answer questions about prices, delivery and care, place an order or track one.',chips:['Engagement rings','Gifts under ₹1 lakh','Track my order','Today’s gold rate','Book a boutique visit'],ai:true,wa:true},DB.assistant||{});
   (DB.offers||[]).forEach(o=>{if(o.from==null)o.from='';if(o.to==null)o.to='';if(o.limit==null)o.limit=0})}
 normalizeDB();
@@ -276,7 +277,12 @@ function stateNow(){const R=DB.rates.states;if(!R||!R.on)return '';let st='';try
 function stateAdj(k,st){return TFX.stateAdj(DB,k,st===undefined?stateNow():st)}
 const rateKey=TFX.rateKey;
 function rateOf(p){return TFX.rateOf(DB,p,stateNow())}
-function calc(p){return TFX.price(DB,p,stateNow())}
+function calc(p){let all=false;try{all=cur==='admin'}catch(e){/* before the router starts */}return TFX.price(DB,p,stateNow(),null,{all})}
+/* how prices appear in the shop — Admin › Pricing › Price display */
+const porLbl=()=>(DB.display&&DB.display.label)||'Price on request';
+const pricesShown=()=>!(DB.display&&DB.display.prices==='hide');
+/* a piece is “price on request” in the shop when it is set so, or when the shop hides prices */
+const isPor=p=>!!p.por||!pricesShown();
 const priceOf=p=>{const c=calc(p);return c?c.total:null};
 const couponUse=()=>DB._cpnUsed||{};
 function offerAmt(code,sub){return TFX.offer(DB,code,sub,null,couponUse())}

@@ -27,7 +27,7 @@ function openCompare(){
   const L=cmpList();if(L.length<2){toast('Choose at least two pieces to compare.');return}
   const b=$('#cmpBox'),priced=L.map(priceOf).filter(x=>x!=null),min=Math.min(...priced);
   const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`;
-  const avail=p=>p.por?'Price on request':p.stock<=0?'Sold out':p.stock<=2?`Only ${p.stock} left`:'In stock';
+  const avail=p=>!calc(p)?porLbl():p.stock<=0?'Sold out':p.stock<=2?`Only ${p.stock} left`:'In stock';
   b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><p class="label">Side by side</p><h2 id="cmpT" class="cmp-h">Compare pieces</h2>
 <div class="cmp-w"><table class="cmp" style="--n:${L.length}"><thead><tr><td></td>${L.map(p=>`<th scope="col"><a href="#product-${p.id}" data-close class="cmp-p"><div class="cmp-i">${phHtml(p.imgs[0],'')}</div><span class="cmp-n">${esc(p.name)}</span></a><button type="button" class="cmp-x" data-cmp-rm="${p.id}">Remove</button></th>`).join('')}</tr></thead><tbody>
 ${row('Price',p=>priceHtml(p)+(priced.length>1&&priceOf(p)===min?'<i class="cmp-low">Lowest</i>':''))}
@@ -39,7 +39,7 @@ ${row('Gemstones',p=>esc((p.gems||[]).join(', ')||'None'))}
 ${row('Sizes',p=>sizeList(p).length?esc((p.sizeLabel||'Size')+': '+sizeList(p).join(', ')):'One size')}
 ${row('Occasions',p=>esc((p.occ||[]).map(occName).join(', ')||'None'))}
 ${row('Availability',avail)}
-</tbody><tfoot><tr><td></td>${L.map(p=>`<td>${p.por?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
+</tbody><tfoot><tr><td></td>${L.map(p=>`<td>${isPor(p)?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
   initSlots(b);openOv($('#mCompare'))}
 $('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-add]');if(a&&addBag(a.dataset.cmpAdd,1,true)){closeOv($('#mCompare'));openDrawer('bag')}});
 
@@ -109,5 +109,5 @@ function spotLine(sp){if(!sp)return 'No live rates fetched yet.';const t=new Dat
 /* once a day, when switched on in Admin › Pricing */
 async function autoRates(){const L=DB.rates.live;if(!L||!L.auto||L.gp===''||L.gp==null||L.last===today())return;
   try{const sp=await fetchSpot();if(REM.on&&!REM.admin)return;/* shoppers use the rates the admin published, so the server prices orders the same */Object.assign(DB.rates,ratesFromSpot(sp,L.gp,L.sp),{updated:dfmt(today())});L.last=today();L.spot=sp;saveDB();
-    if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!p.por&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
+    if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!isPor(p)&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
 setTimeout(autoRates,1500);

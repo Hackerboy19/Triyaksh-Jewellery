@@ -12,7 +12,7 @@ const TFX = (function () {
   };
   /* which permission each part of the catalogue needs */
   const KEY_PERM = { products: 'catalog', cats: 'catalog', occasions: 'catalog', collections: 'catalog', bands: 'catalog', nav: 'catalog',
-    rates: 'pricing', offers: 'pricing', promos: 'pricing',
+    rates: 'pricing', offers: 'pricing', promos: 'pricing', display: 'pricing',
     home: 'content', banners: 'content', campaigns: 'content', trust: 'content', gallery: 'content', cms: 'content', announce: 'content', stores: 'content', faqs: 'content', guides: 'content' };
   const permOfKey = k => KEY_PERM[k] || 'settings';
   const can = (role, perm) => !!(ROLES[role] || []).includes(perm);
@@ -36,8 +36,10 @@ const TFX = (function () {
       if (!best || num(o.value) > num(best.value)) best = o });
     return best }
   /* the price of one piece. Estimated = worked out from today's rates; verified = a retail quotation the shop checked */
-  function price(cat, p, st, now) {
+  /* opt.all: the admin sees every price even when the shop hides them */
+  function price(cat, p, st, now, opt) {
     if (!p || p.por) return null;
+    if (!(opt && opt.all) && cat.display && cat.display.prices === 'hide') return null;
     const today = todayStr(now), gstPct = num(cat.site && cat.site.gst);
     const rate = rateOf(cat, p, st), metal = num(p.net) * rate, mk = makingOf(cat, p), making = metal * (mk / 100);
     const dia = diamondValue(cat, p), stone = num(p.stone) + dia, sub = metal + making + stone, gst = sub * (gstPct / 100);

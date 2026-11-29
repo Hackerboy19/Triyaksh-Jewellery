@@ -1807,7 +1807,7 @@ const TFX = (function () {
   };
   /* which permission each part of the catalogue needs */
   const KEY_PERM = { products: 'catalog', cats: 'catalog', occasions: 'catalog', collections: 'catalog', bands: 'catalog', nav: 'catalog',
-    rates: 'pricing', offers: 'pricing', promos: 'pricing',
+    rates: 'pricing', offers: 'pricing', promos: 'pricing', display: 'pricing',
     home: 'content', banners: 'content', campaigns: 'content', trust: 'content', gallery: 'content', cms: 'content', announce: 'content', stores: 'content', faqs: 'content', guides: 'content' };
   const permOfKey = k => KEY_PERM[k] || 'settings';
   const can = (role, perm) => !!(ROLES[role] || []).includes(perm);
@@ -1831,8 +1831,10 @@ const TFX = (function () {
       if (!best || num(o.value) > num(best.value)) best = o });
     return best }
   /* the price of one piece. Estimated = worked out from today's rates; verified = a retail quotation the shop checked */
-  function price(cat, p, st, now) {
+  /* opt.all: the admin sees every price even when the shop hides them */
+  function price(cat, p, st, now, opt) {
     if (!p || p.por) return null;
+    if (!(opt && opt.all) && cat.display && cat.display.prices === 'hide') return null;
     const today = todayStr(now), gstPct = num(cat.site && cat.site.gst);
     const rate = rateOf(cat, p, st), metal = num(p.net) * rate, mk = makingOf(cat, p), making = metal * (mk / 100);
     const dia = diamondValue(cat, p), stone = num(p.stone) + dia, sub = metal + making + stone, gst = sub * (gstPct / 100);
@@ -2199,6 +2201,7 @@ function normalizeDB(){DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null
   DB.shipping=Object.assign({fee:0,freeAbove:0,insured:true,note:'Fully insured, signature on delivery.'},DB.shipping||{});
   DB.payments=Object.assign({boutique:true,transfer:true,cod:false,online:false,upi:'',bank:'',codMax:50000},DB.payments||{});
   DB.notify=Object.assign({email:'',on:{order:true,enquiry:true,lowstock:true},team:[],waAuto:''},DB.notify||{});if(!Array.isArray(DB.notify.team))DB.notify.team=[];
+  DB.display=Object.assign({prices:'show',label:'Price on request',breakup:true,strike:true},DB.display||{});
   DB.assistant=Object.assign({on:true,name:'Triyaksh Concierge',greeting:'Welcome to Triyaksh. I can find a piece for you, answer questions about prices, delivery and care, place an order or track one.',chips:['Engagement rings','Gifts under ₹1 lakh','Track my order','Today’s gold rate','Book a boutique visit'],ai:true,wa:true},DB.assistant||{});
   (DB.offers||[]).forEach(o=>{if(o.from==null)o.from='';if(o.to==null)o.to='';if(o.limit==null)o.limit=0})}
 normalizeDB();
@@ -2219,7 +2222,12 @@ function stateNow(){const R=DB.rates.states;if(!R||!R.on)return '';let st='';try
 function stateAdj(k,st){return TFX.stateAdj(DB,k,st===undefined?stateNow():st)}
 const rateKey=TFX.rateKey;
 function rateOf(p){return TFX.rateOf(DB,p,stateNow())}
-function calc(p){return TFX.price(DB,p,stateNow())}
+function calc(p){let all=false;try{all=cur==='admin'}catch(e){/* before the router starts */}return TFX.price(DB,p,stateNow(),null,{all})}
+/* how prices appear in the shop — Admin › Pricing › Price display */
+const porLbl=()=>(DB.display&&DB.display.label)||'Price on request';
+const pricesShown=()=>!(DB.display&&DB.display.prices==='hide');
+/* a piece is “price on request” in the shop when it is set so, or when the shop hides prices */
+const isPor=p=>!!p.por||!pricesShown();
 const priceOf=p=>{const c=calc(p);return c?c.total:null};
 const couponUse=()=>DB._cpnUsed||{};
 function offerAmt(code,sub){return TFX.offer(DB,code,sub,null,couponUse())}
@@ -2306,7 +2314,7 @@ const prep=root=>{initSlots(root);$$('[data-split]',root).forEach(splitWords)};
 
 /* ---------- product card ---------- */
 const isWish=id=>S.wish.includes(id);
-function priceHtml(p){const c=calc(p);if(!c)return '<b>Price on request</b>';return (c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:'')+`<b>${inr(c.total)}</b>`}
+function priceHtml(p){const c=calc(p);if(!c)return `<b>${esc(porLbl())}</b>`;return (c.mrp>c.total+1&&DB.display.strike!==false?`<s>${inr(c.mrp)}</s>`:'')+`<b>${inr(c.total)}</b>`}
 function tagList(p){const t=[];if(p.tags.includes('new'))t.push(['','New']);if(p.tags.includes('bridal'))t.push(['','Bridal']);if(+p.disc>0)t.push(['sale',p.disc+'% off']);if(p.stock<=0)t.push(['','Sold out']);return t}
 function card(p){const a=p.imgs[0],b=p.imgs[1]||a,tg=tagList(p);
   return `<article class="card${p.stock<=0?' oos':''}" data-pid="${p.id}"><div class="cm"><a class="cmedia" href="#product-${p.id}" data-pid="${p.id}" tabindex="-1" aria-hidden="true"><div class="card-media">${phHtml(a,'',`data-id="${p.id}"`)}${phHtml(b,'alt')}<span class="gb"></span><span class="glint"></span></div></a>
@@ -2413,7 +2421,7 @@ function toggleWish(id,btn){const on=!isWish(id);if(on)S.wish.push(id);else S.wi
   $$(`.fav[data-id="${id}"],[data-wish="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',on));
   if(btn&&on){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   counts(true);toast(on?'Saved to your pieces':'Removed from saved',on?{label:'View',fn:()=>openDrawer('wish')}:null)}
-function addBag(id,q=1,quiet,sz){const p=pById(id);if(!p||p.stock<=0||p.por){toast(p&&p.por?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
+function addBag(id,q=1,quiet,sz){const p=pById(id);if(!p||p.stock<=0||isPor(p)){toast(p&&isPor(p)?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
   if(String(p.sizes||'').trim()&&!sz){toast(`Please choose a ${(p.sizeLabel||'size').toLowerCase()} on the piece page first.`);if(curP&&curP.id===id){const z=$('#pdp .psize');z&&z.scrollIntoView({block:'center'})}return false}
   const r=S.bag.find(x=>x.id===id),have=r?r.q:0;if(have+q>p.stock){toast(`Only ${p.stock} available.`);return false}
   if(r){r.q+=q;if(sz)r.sz=sz}else S.bag.push(sz?{id,q,sz}:{id,q});save();counts(true);if(!quiet)toast('Added to your bag',{label:'View bag',fn:()=>openDrawer('bag')});return true}
@@ -2437,7 +2445,7 @@ const sp=$('#search'),si=$('#sInput');
 function searchProducts(q){q=q.trim().toLowerCase();if(!q)return live().slice().sort((a,b)=>b.sales-a.sales).slice(0,4);
   const terms=q.split(/\s+/);return live().map(p=>{const hay=[p.name,p.sub,p.sku,catName(p.cat),p.metal,p.purity,p.gems.join(' '),p.occ.map(occName).join(' '),colName(p.col),p.tags.join(' ')].join(' ').toLowerCase();let s=0;terms.forEach(t=>{if(hay.includes(t))s+=p.name.toLowerCase().includes(t)?3:1;else s-=99});return{p,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.p)}
 function renderSearch(q){const r=searchProducts(q);
-  $('#sRes').innerHTML=r.map((p,i)=>`<a href="#product-${p.id}" data-pid="${p.id}" style="--i:${i}">${phHtml(p.imgs[0],'sm')}<span>${esc(p.name)}</span><small>${p.por?'Price on request':inr(priceOf(p))} · ${esc(catName(p.cat))}</small></a>`).join('');
+  $('#sRes').innerHTML=r.map((p,i)=>`<a href="#product-${p.id}" data-pid="${p.id}" style="--i:${i}">${phHtml(p.imgs[0],'sm')}<span>${esc(p.name)}</span><small>${calc(p)?inr(priceOf(p)):esc(porLbl())} · ${esc(catName(p.cat))}</small></a>`).join('');
   $('#sLbl').textContent=q.trim()?(r.length?`${r.length} piece${r.length===1?'':'s'}`:'No pieces match your search.'):'Popular pieces';initSlots($('#sRes'));
   const all=q.trim()&&r.length?`<a href="#shop?q=${encodeURIComponent(q.trim())}" class="tlink" style="grid-column:1/-1"><span class="ul rest">See all results in the shop</span>${arrow}</a>`:'';if(all)$('#sRes').insertAdjacentHTML('beforeend',all)}
 function openSearch(){closeMega(true);$('#sSug').innerHTML=DB.nav.slice(1).map(n=>`<a class="chip" href="${navHref(n)}">${esc(n.label)}</a>`).join('');renderSearch(si.value);openOv(sp,{focus:si})}
@@ -2483,7 +2491,7 @@ function openQuick(id){const p=pById(id);if(!p)return;const b=$('#qvBox');let gi
   b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><div class="qv-g"><div><div id="qvMain">${phHtml(p.imgs[0],'')}</div><div class="qv-th">${p.imgs.map((im,i)=>`<button type="button" data-g="${i}" aria-current="${i===0}" aria-label="Image ${i+1}">${phHtml(im,'')}</button>`).join('')}</div></div>
 <div><p class="label">${esc(catName(p.cat))}${p.col?' · '+esc(colName(p.col)):''}</p><h2 id="qvT">${esc(p.name)}</h2><p class="pp"><span>${priceHtml(p).replace(/<b>/,'<b style="font:400 32px/1 var(--serif)">')}</span></p><p class="psub">${c?'Inclusive of GST · ':''}${esc(specLine(p))}</p>
 <p class="pdesc" style="margin:0 0 18px">${esc(p.desc)}</p>
-<div style="display:grid;gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap">${p.por?`<a class="btn solid wa-b" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire on WhatsApp${arrow}</a>`:`<button class="btn solid" type="button" id="qvAdd" ${p.stock<=0?'disabled':''}>${p.stock<=0?'Sold out':'Add to bag'}${arrow}</button>`}<button class="btn" type="button" data-wishb="${p.id}" aria-pressed="${isWish(p.id)}">${isWish(p.id)?'Saved':'Save'}</button></div>
+<div style="display:grid;gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap">${isPor(p)?`<a class="btn solid wa-b" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire on WhatsApp${arrow}</a>`:`<button class="btn solid" type="button" id="qvAdd" ${p.stock<=0?'disabled':''}>${p.stock<=0?'Sold out':'Add to bag'}${arrow}</button>`}<button class="btn" type="button" data-wishb="${p.id}" aria-pressed="${isWish(p.id)}">${isWish(p.id)?'Saved':'Save'}</button></div>
 <a href="#product-${p.id}" class="tlink" data-close><span class="ul rest">View full details</span>${arrow}</a></div></div></div>`;
   const main=$('#qvMain',b);initSlots(b);
   $$('.qv-th button',b).forEach(t=>t.addEventListener('click',()=>{gi=+t.dataset.g;main.innerHTML=phHtml(p.imgs[gi],'');initSlots(main);$$('.qv-th button',b).forEach(x=>x.setAttribute('aria-current',x===t))}));
@@ -2708,13 +2716,13 @@ function pdpHtml(p){const c=calc(p),stk=p.stock<=0?['out','Sold out']:p.stock<=2
 <div class="more">${p.imgs.slice(1,3).map((im,i)=>phHtml(im,i?'s':'',' data-mask data-par')).join('')}</div><p class="pgal-note">${esc(DB.site.imageNote)}</p></div>
 <div class="pinfo"><div class="crumbs"><a href="#home" class="ul">Home</a><span>/</span><a href="#shop" class="ul">Jewellery</a><span>/</span><a href="#shop?cat=${p.cat}" class="ul">${esc(catName(p.cat))}</a></div>
 <p class="label">${esc(colName(p.col)||catName(p.cat))}${p.sample?'<span class="sample-pill">Sample</span>':''}</p><h1>${esc(p.name)}</h1><p class="psub">${esc(p.sub)}</p>
-<div class="pp">${c?`${c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}${c.saleOn?'<span class="off">Sale</span>':''}`:'<b>Price on request</b>'}</div>${c?priceKind(c):''}<p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>${c&&!c.fixed&&p.metal?stateSel('on-pdp'):''}
+<div class="pp">${c?`${c.mrp>c.total+1&&DB.display.strike!==false?`<s>${inr(c.mrp)}</s>`:''}<b>${inr(c.total)}</b>${c.disc?`<span class="off">${c.disc}% off</span>`:''}${c.saleOn?'<span class="off">Sale</span>':''}`:`<b>${esc(porLbl())}</b>`}</div>${c?priceKind(c):''}<p class="psub">${c?'Inclusive of GST · ':''}<span class="stk-l ${stk[0]}">${stk[1]}</span></p>${c&&!c.fixed&&p.metal?stateSel('on-pdp'):''}
 <p class="pdesc">${esc(p.desc)}</p>
 ${sizeHtml(p,'')}<div class="acts"><div class="qrow"><div class="qty lg" id="pQ"><button type="button" data-d="-1" aria-label="Decrease quantity">−</button><span class="qv" aria-live="polite" aria-atomic="true"><span>1</span></span><button type="button" data-d="1" aria-label="Increase quantity">+</button></div>
-${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
-<div class="acts2">${p.por?'':`<button class="btn" type="button" id="buyBtn" ${p.stock<=0?'disabled':''}>Buy now${arrow}</button>`}${p.por?'':`<a class="btn wa" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">WhatsApp enquiry${arrow}</a>`}<button class="btn" type="button" data-appt="${p.id}">Book a viewing${arrow}</button><button class="btn" id="pWish" type="button" data-wish="${p.id}" aria-pressed="${isWish(p.id)}"><span>${isWish(p.id)?'Saved':'Save to wishlist'}</span></button><button class="btn" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}"><span class="cl">${isCmp(p.id)?'In compare':'Compare'}</span></button><button class="btn" type="button" data-share="${p.id}"><span>Share</span></button></div></div>
+${isPor(p)?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}" style="flex:1;justify-content:space-between">Get a price on WhatsApp${arrow}</a>`:`<button class="btn solid addbtn" id="addBtn" type="button" ${p.stock<=0?'disabled':''}><span class="ab a">${p.stock<=0?'Sold out':'Add to bag'}</span><span class="ab b">${TICK}Added to your bag</span></button>`}</div>
+<div class="acts2">${isPor(p)?'':`<button class="btn" type="button" id="buyBtn" ${p.stock<=0?'disabled':''}>Buy now${arrow}</button>`}${isPor(p)?'':`<a class="btn wa" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">WhatsApp enquiry${arrow}</a>`}<button class="btn" type="button" data-appt="${p.id}">Book a viewing${arrow}</button><button class="btn" id="pWish" type="button" data-wish="${p.id}" aria-pressed="${isWish(p.id)}"><span>${isWish(p.id)?'Saved':'Save to wishlist'}</span></button><button class="btn" type="button" data-cmp="${p.id}" aria-pressed="${isCmp(p.id)}"><span class="cl">${isCmp(p.id)?'In compare':'Compare'}</span></button><button class="btn" type="button" data-share="${p.id}"><span>Share</span></button></div></div>
 ${assureHtml(p)}<div class="pinchk"><label class="label" for="pinIn" style="display:block;margin-bottom:6px">Delivery availability</label><div class="row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN code" autocomplete="postal-code"><button type="button" id="pinBtn">Check</button></div><p class="pinres" id="pinRes" role="status"></p></div>
-${c?`<button class="pbk-b" id="pbkB" aria-expanded="false" type="button">Price breakup<span class="pm"></span></button><div class="pbk" id="pbk"><div>${breakupHtml(p)}</div></div>`:''}
+${c&&DB.display.breakup!==false?`<button class="pbk-b" id="pbkB" aria-expanded="false" type="button">Price breakup<span class="pm"></span></button><div class="pbk" id="pbk"><div>${breakupHtml(p)}</div></div>`:''}
 ${offers.length?`<div class="offers" aria-label="Offers">${offers.map(o=>`<div><code>${esc(o.code)}</code><span>${esc(o.label)}</span></div>`).join('')}</div>`:''}
 <div class="acc" id="acc" style="margin-top:18px"><div class="acc-i"><button class="acc-b" aria-expanded="true">Product details<span class="pm"></span></button><div class="acc-p on"><div><div class="in">${specHtml(p)}</div></div></div></div>
 <div class="acc-i"><button class="acc-b" aria-expanded="false">Care<span class="pm"></span></button><div class="acc-p"><div><div class="in">${p.care?`<p>${esc(p.care)}</p>`:''}<p style="margin:0">General guidance for gold, diamonds and coloured stones is in the <a href="#help?tab=care" class="ul rest">care guides</a>.</p></div></div></div></div>
@@ -2726,7 +2734,7 @@ function renderPDP(id){const p=pById(id);const box=$('#pdp');
   const offers=DB.offers.filter(o=>o.active);
   box.innerHTML=pdpHtml(p);
   const sb=$('#stickyBuy');if(sb)sb.remove();
-  document.body.insertAdjacentHTML('beforeend',`<div class="sticky-buy" id="stickyBuy"><div><b>${c?inr(c.total):'On request'}</b></div>${p.por?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire</a>`:`<button class="btn solid" type="button" id="stkAdd" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="sticky-buy" id="stickyBuy"><div><b>${c?inr(c.total):'On request'}</b></div>${isPor(p)?`<a class="btn solid" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire</a>`:`<button class="btn solid" type="button" id="stkAdd" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</div>`);
   prep(box);
   /* related */
   const score=q=>(q.cat===p.cat?3:0)+(q.col===p.col?2:0)+q.gems.filter(g=>p.gems.includes(g)).length+q.occ.filter(o=>p.occ.includes(o)).length+(q.metal===p.metal?1:0);
@@ -2795,7 +2803,7 @@ function openCompare(){
   const L=cmpList();if(L.length<2){toast('Choose at least two pieces to compare.');return}
   const b=$('#cmpBox'),priced=L.map(priceOf).filter(x=>x!=null),min=Math.min(...priced);
   const row=(h,f)=>`<tr><th scope="row">${h}</th>${L.map(p=>`<td>${f(p)}</td>`).join('')}</tr>`;
-  const avail=p=>p.por?'Price on request':p.stock<=0?'Sold out':p.stock<=2?`Only ${p.stock} left`:'In stock';
+  const avail=p=>!calc(p)?porLbl():p.stock<=0?'Sold out':p.stock<=2?`Only ${p.stock} left`:'In stock';
   b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><p class="label">Side by side</p><h2 id="cmpT" class="cmp-h">Compare pieces</h2>
 <div class="cmp-w"><table class="cmp" style="--n:${L.length}"><thead><tr><td></td>${L.map(p=>`<th scope="col"><a href="#product-${p.id}" data-close class="cmp-p"><div class="cmp-i">${phHtml(p.imgs[0],'')}</div><span class="cmp-n">${esc(p.name)}</span></a><button type="button" class="cmp-x" data-cmp-rm="${p.id}">Remove</button></th>`).join('')}</tr></thead><tbody>
 ${row('Price',p=>priceHtml(p)+(priced.length>1&&priceOf(p)===min?'<i class="cmp-low">Lowest</i>':''))}
@@ -2807,7 +2815,7 @@ ${row('Gemstones',p=>esc((p.gems||[]).join(', ')||'None'))}
 ${row('Sizes',p=>sizeList(p).length?esc((p.sizeLabel||'Size')+': '+sizeList(p).join(', ')):'One size')}
 ${row('Occasions',p=>esc((p.occ||[]).map(occName).join(', ')||'None'))}
 ${row('Availability',avail)}
-</tbody><tfoot><tr><td></td>${L.map(p=>`<td>${p.por?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
+</tbody><tfoot><tr><td></td>${L.map(p=>`<td>${isPor(p)?`<a class="btn sb" href="#product-${p.id}" data-close>View piece</a>`:`<button class="btn solid sb" type="button" data-cmp-add="${p.id}" ${p.stock<=0?'disabled':''}>Add to bag</button>`}</td>`).join('')}</tr></tfoot></table></div>`;
   initSlots(b);openOv($('#mCompare'))}
 $('#cmpBox').addEventListener('click',e=>{const a=e.target.closest('[data-cmp-add]');if(a&&addBag(a.dataset.cmpAdd,1,true)){closeOv($('#mCompare'));openDrawer('bag')}});
 
@@ -2877,7 +2885,7 @@ function spotLine(sp){if(!sp)return 'No live rates fetched yet.';const t=new Dat
 /* once a day, when switched on in Admin › Pricing */
 async function autoRates(){const L=DB.rates.live;if(!L||!L.auto||L.gp===''||L.gp==null||L.last===today())return;
   try{const sp=await fetchSpot();if(REM.on&&!REM.admin)return;/* shoppers use the rates the admin published, so the server prices orders the same */Object.assign(DB.rates,ratesFromSpot(sp,L.gp,L.sp),{updated:dfmt(today())});L.last=today();L.spot=sp;saveDB();
-    if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!p.por&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
+    if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!isPor(p)&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
 setTimeout(autoRates,1500);
 
 /* ================= v3 · pages, footer, motion, router ================= */
@@ -2936,7 +2944,7 @@ function renderHelp(tab){tab=['faq','shipping','care'].includes(tab)?tab:'faq';
 /* checkout */
 /* payment methods come from Admin › Settings › Payments */
 const payList=(total)=>{const P=DB.payments||{};return [P.boutique!==false&&{id:'boutique',t:'Reserve now, pay at the boutique',d:'The boutique confirms availability and holds the piece for you.'},P.transfer!==false&&{id:'transfer',t:'Bank transfer or UPI after confirmation',d:'Payment details are shared once the order is confirmed.'},P.cod&&{id:'cod',t:'Cash on delivery',d:+P.codMax&&total>+P.codMax?'Available on orders up to '+inr(+P.codMax)+'.':'Pay when the parcel arrives.',dis:!!(+P.codMax&&total>+P.codMax)},{id:'online',t:'Pay online by card or UPI',d:'Not available yet.',dis:true}].filter(Boolean)};
-function sumHtml(){const L=bagLines(),t=bagTotals();return `<h2 style="margin:0 0 14px;font:500 14px var(--sans);color:var(--mute)">Order summary</h2>${statesOn()&&L.some(({p})=>!p.por&&p.metal&&!(+p.fixed>0))?`<p class="fnote" style="margin:-6px 0 14px">Prices at the ${esc(stateNow()||'India')} rate. Enter your state below to update them.</p>`:''}${L.map(({r,p})=>`<div class="dr-row">${phHtml(p.imgs[0],'sm')}<div><span class="dr-n">${esc(p.name)}</span><span class="label">Qty ${r.q} · ${esc(specLine(p))}</span></div><span>${p.por?'On request':inr(priceOf(p)*r.q)}</span></div>`).join('')}
+function sumHtml(){const L=bagLines(),t=bagTotals();return `<h2 style="margin:0 0 14px;font:500 14px var(--sans);color:var(--mute)">Order summary</h2>${statesOn()&&L.some(({p})=>!isPor(p)&&p.metal&&!(+p.fixed>0))?`<p class="fnote" style="margin:-6px 0 14px">Prices at the ${esc(stateNow()||'India')} rate. Enter your state below to update them.</p>`:''}${L.map(({r,p})=>`<div class="dr-row">${phHtml(p.imgs[0],'sm')}<div><span class="dr-n">${esc(p.name)}</span><span class="label">Qty ${r.q} · ${esc(specLine(p))}</span></div><span>${isPor(p)?'On request':inr(priceOf(p)*r.q)}</span></div>`).join('')}
 <div class="cpn" style="margin-top:18px"><label class="sr" for="coCpn">Offer code</label><input id="coCpn" placeholder="Offer code" value="${esc(S.offer||'')}"><button type="button" id="coCpnB">Apply</button></div><p class="cpn-n" id="coCpnN" aria-live="polite"></p>
 <div class="dr-sum" style="margin-top:8px"><div><span>Subtotal (incl. GST)</span><span>${inr(t.sub)}</span></div>${t.disc?`<div><span>Offer ${esc(S.offer.toUpperCase())}</span><span>−${inr(t.disc)}</span></div>`:''}<div><span>Shipping${DB.shipping&&DB.shipping.insured?' (insured)':''}</span><span>${t.ship?inr(t.ship):(DB.delivery.def.note.includes('sample')?'To be confirmed':'Free')}</span></div><div class="t"><span>Total</span><span>${inr(t.total)}</span></div></div>${t.est?`<p class="pkind est">${t.est===L.length?'Prices are estimates':'Some prices are estimates'} from today’s metal rate. The boutique confirms the final price before you pay — nothing is charged now.</p>`:''}${DB.shipping&&+DB.shipping.freeAbove&&t.ship?`<p class="fnote">Free shipping on orders above ${inr(+DB.shipping.freeAbove)}.</p>`:''}`}
 /* one place that turns checkout details into an order — used by the checkout form and the concierge.
@@ -3868,8 +3876,15 @@ CF.promos={label:'promotion',arr:()=>DB.promos,vis:'active',visL:'Running',title
   fields:()=>[{k:'name',l:'Name',req:1,hint:'For you, e.g. “Akshaya Tritiya — 10% off gold”.'},{k:'active',l:'Running',t:'toggle',on:'Applies to prices in the shop'},{k:'value',l:'Percentage off',t:'number'},{k:'scope',l:'Applies to',t:'select',o:[['all','Every priced piece'],['cat','A category'],['col','A collection'],['piece','One piece']]},
     {k:'ref',l:'Category, collection or piece',t:'select',o:()=>[['','—'],...DB.cats.map(c=>[c.id,'Category · '+c.name]),...DB.collections.map(c=>[c.id,'Collection · '+c.name]),...DB.products.map(p=>[p.id,'Piece · '+p.name])],hint:'Leave “—” when it applies to every piece.'},{k:'from',l:'Starts',type:'date'},{k:'to',l:'Ends',type:'date'}],
   prep:w=>{w.value=+w.value||0;if(w.scope==='all')w.ref=''},validate:w=>{if(!(+w.value>0&&+w.value<=90))return{k:'value',msg:'Enter a percentage from 1 to 90.'};if(w.scope!=='all'&&!w.ref)return{k:'ref',msg:'Choose what it applies to.'};if(w.from&&w.to&&w.from>w.to)return{k:'to',msg:'The promotion ends before it starts.'}}};
-{const V=views.pricing,D=V.draw,E=V.ev;V.tabs=[...V.tabs,['promos','Promotions'],['making','Making charges'],['diamonds','Diamond rates'],['quotes','Estimates & quotes']];
+{const V=views.pricing,D=V.draw,E=V.ev,C0=V.ch;V.tabs=[V.tabs[0],['display','Price display'],...V.tabs.slice(1),['promos','Promotions'],['making','Making charges'],['diamonds','Diamond rates'],['quotes','Estimates & quotes']];
   V.draw=function(p,tab){
+    if(tab==='display'){const D=DB.display,L=DB.products.filter(x=>x.status!=='archived');
+      p.innerHTML=`<div id="pdCfg"></div><h2 class="a-h" style="margin-top:36px">Show the price of each piece</h2><p class="muted" style="margin:0 0 14px;max-width:660px">Switch a piece off to show “${esc(D.label||'Price on request')}” with a WhatsApp enquiry button instead of its price. ${D.prices==='hide'?'<b>All prices are hidden in the shop right now</b> — these switches apply again when prices are shown.':''}</p>
+<div class="a-tools"><button class="btn sb" type="button" data-allp="1">Show all prices</button><button class="btn sb" type="button" data-allp="0">Hide all prices</button></div>
+<div class="tbl-w"><table class="tbl v3" id="pdTbl"><thead><tr><th>Piece</th><th>Price</th><th>Show price</th></tr></thead><tbody>${L.map((x,i)=>{const c=TFX.price(DB,Object.assign({},x,{por:false}),stateNow(),null,{all:true});return `<tr style="--i:${Math.min(i,12)}"><td class="wr"><b>${esc(x.name)}</b><br><small class="muted">${esc(x.sku)}${x.status==='draft'?' · draft':''}</small></td><td>${c?inr(c.total)+(c.verified?' · verified':' · estimate'):'<span class="muted">needs weight or a fixed price</span>'}</td><td><div class="mchips"><label><input type="checkbox" data-showp="${x.id}"${x.por?'':' checked'}${c?'':' disabled'} aria-label="Show the price of ${esc(x.name)}"><span>${x.por?'Hidden':'Shown'}</span></label></div></td></tr>`}).join('')}</tbody></table></div>`;
+      inlineForm($('#pdCfg'),()=>[{k:'prices',l:'Prices in the shop',t:'select',o:[['show','Show prices'],['hide','Hide all prices — show the label below and a WhatsApp enquiry']],full:1},{k:'label',l:'Label when a price is hidden',hint:'e.g. Price on request, Enquire for price.'},{k:'breakup',l:'Price breakup',t:'toggle',on:'Show the metal / making / stones / GST breakup on piece pages'},{k:'strike',l:'Original price',t:'toggle',on:'Show the original price struck through when a piece is discounted'}],
+        D,w=>{w.label=String(w.label||'').trim()||'Price on request';Object.assign(DB.display,w);after(w.prices==='hide'?'Prices are now hidden in the shop':'Price display saved');V.draw($('#aPane'),'display')},'Save price display',
+        Object.assign(()=>`<p class="muted" style="margin:0 0 16px;max-width:660px">Choose whether shoppers see prices. With prices hidden, pieces cannot be bought online — shoppers enquire on WhatsApp or book a visit, and the server refuses online orders. You still see every price here in the admin.</p>`,{top:1}));return}
     if(tab==='promos'){crudRedraw=()=>V.draw($('#aPane'),'promos');p.innerHTML=crudHtml('promos')+'<p class="fnote" style="margin-top:14px">Promotions lower shop prices automatically while they run — no code needed. When a piece has its own discount too, the larger one applies; a sale price applies when it is lower still.</p>';return}
     if(tab==='making'){inlineForm(p,()=>DB.cats.map((c,i)=>({k:'m.'+i,l:c.name+' — default making (%)',t:'number',hint:'Used by pieces whose making charge is left empty.'})),{m:DB.cats.map(c=>c.making==null?'':c.making)},w=>{DB.cats.forEach((c,i)=>{const v=w.m[i];c.making=v===''||v==null?'':Math.max(0,+v||0)});after('Making charges saved')},'Save making charges');return}
     if(tab==='diamonds'){inlineForm(p,w=>w.grades.flatMap((g,i)=>[{k:`grades.${i}.name`,l:'Grade '+(i+1)},{k:`grades.${i}.rate`,l:'₹ per carat',t:'number'}]),{grades:clone(DB.rates.dia.grades)},w=>{DB.rates.dia.grades=w.grades.filter(g=>String(g.name).trim()).map(g=>({id:g.id||slug(g.name),name:String(g.name).trim(),rate:Math.max(0,+g.rate||0)}));after('Diamond rates saved')},'Save diamond rates',
@@ -3878,7 +3893,9 @@ CF.promos={label:'promotion',arr:()=>DB.promos,vis:'active',visL:'Running',title
       p.innerHTML=`<p class="muted" style="margin:0 0 16px;max-width:680px"><b>Estimated</b> prices are worked out from today’s metal rate, weight, making and stones, and move with the rate — the shop labels them “Estimated price”. A <b>verified retail quotation</b> is a final price the boutique has checked; the shop labels it “Verified price” and it does not move with the rate.</p>
 <div class="tbl-w"><table class="tbl v3" id="qTbl"><thead><tr><th>Piece</th><th>Shop price</th><th>Type</th><th>Verified on</th><th></th></tr></thead><tbody>${L.map((x,i)=>{const c=calc(x);return `<tr style="--i:${Math.min(i,12)}"><td class="wr"><b>${esc(x.name)}</b><br><small class="muted">${esc(x.sku)}</small></td><td>${c?inr(c.total):'—'}</td><td><span class="pill ${c&&c.verified?'ok':'warn'}">${c&&c.verified?'Verified':'Estimate'}</span></td><td>${c&&c.verified?dfmt(x.verifiedOn):'—'}</td><td style="text-align:right">${c&&c.verified?`<button class="rowbtn" type="button" data-unq="${x.id}">Back to estimate</button>`:`<button class="rowbtn" type="button" data-q="${x.id}">Verify at ${c?inr(c.total):'—'}</button>`}</td></tr>`}).join('')}</tbody></table></div>`;return}
     D.call(V,p,tab)};
-  V.ev=function(e,tab){if(tab==='promos')return crudEv(e);if(tab==='quotes'){const q=e.target.closest('[data-q],[data-unq]');if(!q)return;const x=pById(q.dataset.q||q.dataset.unq);
+  V.ch=function(e,tab){const t=e.target;if(tab==='display'&&t.dataset.showp){const x=pById(t.dataset.showp);x.por=!t.checked;const sp=t.nextElementSibling;if(sp)sp.textContent=t.checked?'Shown':'Hidden';after(t.checked?'Price shown for '+x.name:x.name+' is now '+porLbl().toLowerCase());return}return C0&&C0.call(V,e,tab)};
+  V.ev=function(e,tab){const ap=e.target.closest('[data-allp]');if(tab==='display'&&ap){const on=ap.dataset.allp==='1';DB.display.prices=on?'show':'hide';after(on?'All prices are shown in the shop':'All prices are hidden in the shop');V.draw($('#aPane'),'display');return}
+    if(tab==='promos')return crudEv(e);if(tab==='quotes'){const q=e.target.closest('[data-q],[data-unq]');if(!q)return;const x=pById(q.dataset.q||q.dataset.unq);
       if(q.dataset.q){const c=calc(x);confirmBox('Verify '+x.name+' at '+inr(c.total)+'?','The price is fixed at this amount and shown as a verified price until you change it.','Verify price',()=>{x.fixed=c.total;x.disc=0;x.verified=true;x.verifiedOn=today();after('Price verified');V.draw($('#aPane'),'quotes')})}
       else{x.verified=false;x.verifiedOn='';x.fixed=0;after('Back to an estimated price');V.draw($('#aPane'),'quotes')}return}return E.call(V,e,tab)}}
 
@@ -4030,7 +4047,7 @@ const ccText=h=>{const d=document.createElement('div');d.innerHTML=h;return d.te
 function ccPush(m){CC.log.push(m);if(CC.log.length>80)CC.log.splice(0,CC.log.length-80);ccSave();ccRender()}
 const bot=(html,extra)=>ccPush(Object.assign({from:'bot',html,t:ccText(html)},extra||{}));
 function cardsHtml(ids){return `<div class="cc-cards">${ids.map(id=>{const p=pById(id);if(!p)return '';const c=calc(p),out=p.stock<=0;
-  return `<article class="cc-card"><a class="cc-ph" href="#product-${p.id}" tabindex="-1" aria-hidden="true">${phHtml(p.imgs[0],'')}</a><div class="cc-ci"><a class="cc-nm" href="#product-${p.id}">${esc(p.name)}</a><span class="cc-pr">${c?inr(c.total):'Price on request'}</span><small>${c?(c.verified?'Verified price':'Estimated price'):'Enquire for the price'}${out?' · sold out':p.stock<=lowAt()?' · only '+p.stock+' left':''}</small>
+  return `<article class="cc-card"><a class="cc-ph" href="#product-${p.id}" tabindex="-1" aria-hidden="true">${phHtml(p.imgs[0],'')}</a><div class="cc-ci"><a class="cc-nm" href="#product-${p.id}">${esc(p.name)}</a><span class="cc-pr">${c?inr(c.total):esc(porLbl())}</span><small>${c?(c.verified?'Verified price':'Estimated price'):'Enquire for the price'}${out?' · sold out':p.stock<=lowAt()?' · only '+p.stock+' left':''}</small>
 <div class="cc-ca">${c&&!out?`<button type="button" class="cc-b solid" data-cc="add:${p.id}">Add to bag</button>`:`<a class="cc-b" href="${esc(waLink('Hello, I would like to know more about '+p.name+' ('+p.sku+').'))}" target="_blank" rel="noopener">Enquire</a>`}<a class="cc-b" href="#product-${p.id}">View</a></div></div></article>`}).join('')}</div>`}
 function ccRender(){ccLog.innerHTML=CC.log.map((m,i)=>m.from==='me'?`<div class="cc-m me"><p>${esc(m.text)}</p></div>`:`<div class="cc-m bot">${m.html?`<div class="cc-t">${m.html}</div>`:''}${m.cards&&m.cards.length?cardsHtml(m.cards):''}${m.chips&&m.chips.length&&i===CC.log.length-1?`<div class="cc-chips">${m.chips.map(([l,a])=>/^(go|wa|ext):/.test(a)?`<a class="cc-chip" href="${esc(a.replace(/^(go|ext):/,''))}"${/^ext:http/.test(a)?' target="_blank" rel="noopener"':''}>${esc(l)}</a>`:`<button type="button" class="cc-chip" data-cc="${esc(a)}">${esc(l)}</button>`).join('')}</div>`:''}</div>`).join('')+(CC.busy?'<div class="cc-m bot cc-typing" aria-label="The concierge is typing"><i></i><i></i><i></i></div>':'');
   initSlots(ccLog);ccLog.scrollTop=ccLog.scrollHeight;
@@ -4110,7 +4127,7 @@ function shopLink(f,q){const P=new URLSearchParams();if(f.cats.length===1)P.set(
 function searchAns(f,L,q){const fl=filterLine(f);
   if(!L.length){const loose=searchPieces(Object.assign({},f,{min:0,max:0}));
     return bot(`<p>I couldn’t find ${fl?esc(fl):'that'} in the collection right now.${loose.length&&(f.min||f.max)?' Here are the closest pieces outside that budget.':''}</p>`,{cards:loose.slice(0,3).map(x=>x.p.id),chips:[['See the full collection','go:#shop'],['Ask the boutique','human']]})}
-  const ids=L.slice(0,4).map(x=>x.p.id);CC.last=ids;CC.lastF=f;const por=L.filter(x=>x.p.por).length;
+  const ids=L.slice(0,4).map(x=>x.p.id);CC.last=ids;CC.lastF=f;const por=L.filter(x=>isPor(x.p)).length;
   bot(`<p>${L.length===1?'I found one piece':'I found '+L.length+' pieces'}${fl?' — '+esc(fl):''}.${por?' Some are priced on request; I can ask the boutique for you.':''}</p>`,{cards:ids,chips:[...(L.length>4?[['See all '+L.length+' in the shop','go:'+shopLink(f,q)]]:[]),...(f.instock?[]:[['Only in stock','stock']]),['Talk to someone','human']]})}
 function pieceAns(p,q){const c=calc(p),sz=sizeList(p);CC.last=[p.id];
   const lines=[c?`<b>${inr(c.total)}</b> — ${c.verified?'a verified retail price'+(c.verifiedOn?' (checked '+esc(dfmt(c.verifiedOn))+')':''):'an estimated price from today’s '+(c.rate?'metal rate':'listed values')+'; the boutique confirms it before you pay'}, GST included.`:'This piece is <b>price on request</b> — the boutique shares a quotation on WhatsApp.',
@@ -4130,7 +4147,7 @@ function storeAns(){bot(DB.stores.map(s=>`<p><b>${esc(s.name)}</b><br>${esc(s.ad
 function apptAns(){const p=lastPiece();bot(`<p>I’ll open the appointment form${p?' for the '+esc(p.name):''} — choose a day and time and the boutique will confirm.</p>`,{chips:[['Open the form','appt:'+(p?p.id:'')],['Boutique details','say:Where is your boutique?']]})}
 function humanAns(){const A=AS();bot(`<p>Of course. ${A.wa?'You can message the boutique on WhatsApp now, or':'You can'} leave a message here and we’ll get back to you.</p>`,{chips:[...(A.wa?[['WhatsApp the boutique','wa']]:[]),['Leave a message','msg'],['Call','ext:tel:'+String(DB.site.phone||'').replace(/\s/g,'')]]})}
 function bagAns(){const L=bagLines(),t=bagTotals();if(!L.length)return bot('<p>Your bag is empty. Shall I find something for you?</p>',{chips:AS().chips.slice(0,3).map(c=>[c,'say:'+c])});
-  bot(`<p>In your bag:</p><ul class="cc-ul">${L.map(({r,p})=>`<li>${esc(p.name)}${r.sz?' · size '+esc(r.sz):''} × ${r.q} — ${p.por?'on request':inr(priceOf(p)*r.q)}</li>`).join('')}</ul><p>Total <b>${inr(t.total)}</b>${t.ship?' including '+inr(t.ship)+' shipping':''}${t.disc?' after '+inr(t.disc)+' off':''}.${t.est?' Includes estimated prices, confirmed before you pay.':''}</p>`,{chips:[['Checkout here','checkout'],['Checkout page','go:#checkout'],['Keep browsing','go:#shop']]})}
+  bot(`<p>In your bag:</p><ul class="cc-ul">${L.map(({r,p})=>`<li>${esc(p.name)}${r.sz?' · size '+esc(r.sz):''} × ${r.q} — ${isPor(p)?'on request':inr(priceOf(p)*r.q)}</li>`).join('')}</ul><p>Total <b>${inr(t.total)}</b>${t.ship?' including '+inr(t.ship)+' shipping':''}${t.disc?' after '+inr(t.disc)+' off':''}.${t.est?' Includes estimated prices, confirmed before you pay.':''}</p>`,{chips:[['Checkout here','checkout'],['Checkout page','go:#checkout'],['Keep browsing','go:#shop']]})}
 function addPiece(id,sz){const p=pById(id);if(!p)return;const sizes=sizeList(p);
   if(sizes.length&&!sz)return bot(`<p>Which ${esc((p.sizeLabel||'size').toLowerCase())} for the ${esc(p.name)}?</p>`,{chips:sizes.map(s=>[s,'size:'+id+'|'+s]).concat([['Not sure — help me','say:How do I find my ring size?']])});
   const n=S.bag.reduce((a,x)=>a+x.q,0);addBag(id,1,true,sz);if(S.bag.reduce((a,x)=>a+x.q,0)===n)return bot('<p>I couldn’t add that piece — it may be sold out or priced on request.</p>',{chips:[['Ask the boutique','human']]});

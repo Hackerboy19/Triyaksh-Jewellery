@@ -29,6 +29,7 @@ CHECKS = [
     ('business_local.py', []),
     ('concierge.py', []),
     ('whatsapp_team.py', []),
+    ('price_display.py', []),
 ]
 bad = 0
 for script, args in CHECKS:

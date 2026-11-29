@@ -73,7 +73,7 @@ const prep=root=>{initSlots(root);$$('[data-split]',root).forEach(splitWords)};
 
 /* ---------- product card ---------- */
 const isWish=id=>S.wish.includes(id);
-function priceHtml(p){const c=calc(p);if(!c)return '<b>Price on request</b>';return (c.mrp>c.total+1?`<s>${inr(c.mrp)}</s>`:'')+`<b>${inr(c.total)}</b>`}
+function priceHtml(p){const c=calc(p);if(!c)return `<b>${esc(porLbl())}</b>`;return (c.mrp>c.total+1&&DB.display.strike!==false?`<s>${inr(c.mrp)}</s>`:'')+`<b>${inr(c.total)}</b>`}
 function tagList(p){const t=[];if(p.tags.includes('new'))t.push(['','New']);if(p.tags.includes('bridal'))t.push(['','Bridal']);if(+p.disc>0)t.push(['sale',p.disc+'% off']);if(p.stock<=0)t.push(['','Sold out']);return t}
 function card(p){const a=p.imgs[0],b=p.imgs[1]||a,tg=tagList(p);
   return `<article class="card${p.stock<=0?' oos':''}" data-pid="${p.id}"><div class="cm"><a class="cmedia" href="#product-${p.id}" data-pid="${p.id}" tabindex="-1" aria-hidden="true"><div class="card-media">${phHtml(a,'',`data-id="${p.id}"`)}${phHtml(b,'alt')}<span class="gb"></span><span class="glint"></span></div></a>
@@ -180,7 +180,7 @@ function toggleWish(id,btn){const on=!isWish(id);if(on)S.wish.push(id);else S.wi
   $$(`.fav[data-id="${id}"],[data-wish="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',on));
   if(btn&&on){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   counts(true);toast(on?'Saved to your pieces':'Removed from saved',on?{label:'View',fn:()=>openDrawer('wish')}:null)}
-function addBag(id,q=1,quiet,sz){const p=pById(id);if(!p||p.stock<=0||p.por){toast(p&&p.por?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
+function addBag(id,q=1,quiet,sz){const p=pById(id);if(!p||p.stock<=0||isPor(p)){toast(p&&isPor(p)?'This piece is price on request — enquire on WhatsApp.':'Sorry, this piece is sold out.');return false}
   if(String(p.sizes||'').trim()&&!sz){toast(`Please choose a ${(p.sizeLabel||'size').toLowerCase()} on the piece page first.`);if(curP&&curP.id===id){const z=$('#pdp .psize');z&&z.scrollIntoView({block:'center'})}return false}
   const r=S.bag.find(x=>x.id===id),have=r?r.q:0;if(have+q>p.stock){toast(`Only ${p.stock} available.`);return false}
   if(r){r.q+=q;if(sz)r.sz=sz}else S.bag.push(sz?{id,q,sz}:{id,q});save();counts(true);if(!quiet)toast('Added to your bag',{label:'View bag',fn:()=>openDrawer('bag')});return true}
@@ -204,7 +204,7 @@ const sp=$('#search'),si=$('#sInput');
 function searchProducts(q){q=q.trim().toLowerCase();if(!q)return live().slice().sort((a,b)=>b.sales-a.sales).slice(0,4);
   const terms=q.split(/\s+/);return live().map(p=>{const hay=[p.name,p.sub,p.sku,catName(p.cat),p.metal,p.purity,p.gems.join(' '),p.occ.map(occName).join(' '),colName(p.col),p.tags.join(' ')].join(' ').toLowerCase();let s=0;terms.forEach(t=>{if(hay.includes(t))s+=p.name.toLowerCase().includes(t)?3:1;else s-=99});return{p,s}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.p)}
 function renderSearch(q){const r=searchProducts(q);
-  $('#sRes').innerHTML=r.map((p,i)=>`<a href="#product-${p.id}" data-pid="${p.id}" style="--i:${i}">${phHtml(p.imgs[0],'sm')}<span>${esc(p.name)}</span><small>${p.por?'Price on request':inr(priceOf(p))} · ${esc(catName(p.cat))}</small></a>`).join('');
+  $('#sRes').innerHTML=r.map((p,i)=>`<a href="#product-${p.id}" data-pid="${p.id}" style="--i:${i}">${phHtml(p.imgs[0],'sm')}<span>${esc(p.name)}</span><small>${calc(p)?inr(priceOf(p)):esc(porLbl())} · ${esc(catName(p.cat))}</small></a>`).join('');
   $('#sLbl').textContent=q.trim()?(r.length?`${r.length} piece${r.length===1?'':'s'}`:'No pieces match your search.'):'Popular pieces';initSlots($('#sRes'));
   const all=q.trim()&&r.length?`<a href="#shop?q=${encodeURIComponent(q.trim())}" class="tlink" style="grid-column:1/-1"><span class="ul rest">See all results in the shop</span>${arrow}</a>`:'';if(all)$('#sRes').insertAdjacentHTML('beforeend',all)}
 function openSearch(){closeMega(true);$('#sSug').innerHTML=DB.nav.slice(1).map(n=>`<a class="chip" href="${navHref(n)}">${esc(n.label)}</a>`).join('');renderSearch(si.value);openOv(sp,{focus:si})}
@@ -250,7 +250,7 @@ function openQuick(id){const p=pById(id);if(!p)return;const b=$('#qvBox');let gi
   b.innerHTML=`<button class="rnd m-x" data-close aria-label="Close">${XICO}</button><div class="qv-g"><div><div id="qvMain">${phHtml(p.imgs[0],'')}</div><div class="qv-th">${p.imgs.map((im,i)=>`<button type="button" data-g="${i}" aria-current="${i===0}" aria-label="Image ${i+1}">${phHtml(im,'')}</button>`).join('')}</div></div>
 <div><p class="label">${esc(catName(p.cat))}${p.col?' · '+esc(colName(p.col)):''}</p><h2 id="qvT">${esc(p.name)}</h2><p class="pp"><span>${priceHtml(p).replace(/<b>/,'<b style="font:400 32px/1 var(--serif)">')}</span></p><p class="psub">${c?'Inclusive of GST · ':''}${esc(specLine(p))}</p>
 <p class="pdesc" style="margin:0 0 18px">${esc(p.desc)}</p>
-<div style="display:grid;gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap">${p.por?`<a class="btn solid wa-b" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire on WhatsApp${arrow}</a>`:`<button class="btn solid" type="button" id="qvAdd" ${p.stock<=0?'disabled':''}>${p.stock<=0?'Sold out':'Add to bag'}${arrow}</button>`}<button class="btn" type="button" data-wishb="${p.id}" aria-pressed="${isWish(p.id)}">${isWish(p.id)?'Saved':'Save'}</button></div>
+<div style="display:grid;gap:10px"><div style="display:flex;gap:10px;flex-wrap:wrap">${isPor(p)?`<a class="btn solid wa-b" data-wa="${p.id}" target="_blank" rel="noopener" href="${esc(waLink(waText(p)))}">Enquire on WhatsApp${arrow}</a>`:`<button class="btn solid" type="button" id="qvAdd" ${p.stock<=0?'disabled':''}>${p.stock<=0?'Sold out':'Add to bag'}${arrow}</button>`}<button class="btn" type="button" data-wishb="${p.id}" aria-pressed="${isWish(p.id)}">${isWish(p.id)?'Saved':'Save'}</button></div>
 <a href="#product-${p.id}" class="tlink" data-close><span class="ul rest">View full details</span>${arrow}</a></div></div></div>`;
   const main=$('#qvMain',b);initSlots(b);
   $$('.qv-th button',b).forEach(t=>t.addEventListener('click',()=>{gi=+t.dataset.g;main.innerHTML=phHtml(p.imgs[gi],'');initSlots(main);$$('.qv-th button',b).forEach(x=>x.setAttribute('aria-current',x===t))}));

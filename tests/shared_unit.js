@@ -43,4 +43,7 @@ ok('validation: duplicate SKU', X.validateCat({ products: [{ id: 'a', name: 'A',
 ok('validation: net over gross', X.validateCat({ products: [{ id: 'a', name: 'A', sku: 'X', status: 'live', gross: 2, net: 3 }] }).length === 1);
 ok('validation: GSTIN format', X.validateCat({ products: [], tax: { gstin: '08ABCDE1234F1Z5' } }).length === 0 && X.validateCat({ products: [], tax: { gstin: '123' } }).length === 1);
 ok('roles', X.can('owner', 'users') && !X.can('manager', 'users') && X.can('staff', 'orders') && !X.can('staff', 'pricing'));
+const hid = Object.assign({}, cat, { display: { prices: 'hide' }, products: [p] });
+ok('hidden prices: shop gets none, admin still sees them', X.price(hid, p, '') === null && X.price(hid, p, '', null, { all: true }).total === c.total);
+ok('hidden prices: server cannot price an order', X.totals(hid, [{ pid: 'r1', q: 1 }], '', '').por === 1);
 console.log(bad ? bad + ' FAILED' : 'all shared rules pass'); process.exit(bad ? 1 : 0);
