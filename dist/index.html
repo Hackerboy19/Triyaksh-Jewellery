@@ -1409,6 +1409,19 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
 @media(max-width:560px){.stsel{display:flex;flex-wrap:wrap}.stsel select{flex:1}}
 .st-tbl{min-width:0!important}.st-tbl th:first-child{width:46%}.st-tbl input{max-width:120px}
 
+/* ---------- database: admin sign-in and save status ---------- */
+.adm-login{max-width:440px;margin:24px 0 48px;display:flex;flex-direction:column;gap:14px}
+.adm-login h2{margin:0}
+.adm-login .f{display:flex;flex-direction:column;gap:8px}
+.adm-login input{font:16px var(--sans);min-height:48px;padding:0 14px;border:1px solid var(--char);background:var(--ivory)}
+.adm-login .err{color:#9B2C2C;min-height:1.2em;margin:0;font-size:14px}
+.adm-login .btn{align-self:flex-start}
+.dbst{display:inline-flex;align-items:center;gap:7px}
+.dbst::before{content:"";width:7px;height:7px;border-radius:50%;background:#3F8F5A}
+.dbst.busy::before{background:var(--champ)}
+.dbst.bad{color:#9B2C2C}.dbst.bad::before{background:#9B2C2C}
+#aMode .ul{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;letter-spacing:inherit;text-transform:inherit;padding:2px 0}
+
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1511,7 +1524,7 @@ dl.spec dd.tbc{color:var(--mute);font-style:italic}
     </div>
   </aside>
   <div class="a-main">
-    <div class="a-top"><div><p class="label">Prototype · data is saved in this browser only</p><h1 class="d3" id="aTitle" style="margin-top:6px">Overview</h1></div><div id="aTopAct"></div></div>
+    <div class="a-top"><div><p class="label" id="aMode">Prototype · data is saved in this browser only</p><h1 class="d3" id="aTitle" style="margin-top:6px">Overview</h1></div><div id="aTopAct"></div></div>
     <div class="a-view on" id="aBody"></div>
   </div>
 </section>
@@ -1955,12 +1968,13 @@ const KEY='tfdb4',SKEY='tfs3';
 let MEM=null;
 function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===4)return j}catch(e){}return null}
 let DB=loadDB();if(!DB){DB=seedDB();seedOrders(DB)}
-function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast&&toast('Storage is full — remove some uploaded images');return false}}
+function saveDB(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){ok=false}if(typeof remoteQueue==='function'&&remoteQueue())return true;if(!ok)toast&&toast('Storage is full — remove some uploaded images');return ok}
 /* fill in fields added after a piece was saved */
 const PDEF={type:'',gender:'',colour:'',sizeLabel:'',sizes:'',height:'',width:'',gemCount:'',gemWt:'',gemShape:'',bis:false,huid:'',returnDays:'',exchange:false,buyback:false,custom:false,mto:''};
-DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
-DB.rates.states=Object.assign({on:false,def:'',adj:{}},DB.rates.states||{});
-DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});
+function normalizeDB(){DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
+  DB.rates.states=Object.assign({on:false,def:'',adj:{}},DB.rates.states||{});
+  DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});['orders','customers','enquiries','appointments','media'].forEach(k=>{if(!Array.isArray(DB[k]))DB[k]=[]})}
+normalizeDB();
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
 try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
 const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[],state:''};
@@ -2218,7 +2232,7 @@ function openAuth(){const b=$('#auBox'),u=S.user;
 <form id="auForm" novalidate><div class="fg2"><div class="f full"><label for="auN">Full name</label><input id="auN" autocomplete="name" data-autofocus></div><div class="f"><label for="auE">Email</label><input id="auE" type="email" autocomplete="email"></div><div class="f"><label for="auP">Phone</label><input id="auP" type="tel" autocomplete="tel"></div></div><button class="btn solid" type="submit">Continue${arrow}</button></form>`;
     $('#auForm',b).addEventListener('submit',e=>{e.preventDefault();const n=$('#auN'),m=$('#auE'),ph=$('#auP');let ok=true;
       [[n,n.value.trim().length>1,'Please enter your name.'],[m,validEmail(m.value),'Please enter a valid email.']].forEach(([i,t,msg])=>{fieldErr(i,t?'':msg);if(!t&&ok){i.focus();ok=false}});if(!ok)return;
-      let c=DB.customers.find(x=>x.email.toLowerCase()===m.value.trim().toLowerCase());if(!c){c={id:uid('u'),name:n.value.trim(),email:m.value.trim(),phone:ph.value.trim(),city:'',joined:today()};DB.customers.push(c)}else{c.name=n.value.trim();if(ph.value.trim())c.phone=ph.value.trim()}
+      let c=DB.customers.find(x=>x.email.toLowerCase()===m.value.trim().toLowerCase());if(!c){c={id:custId(m.value),name:n.value.trim(),email:m.value.trim(),phone:ph.value.trim(),city:'',joined:today()};DB.customers.push(c)}else{c.name=n.value.trim();if(ph.value.trim())c.phone=ph.value.trim()}
       saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};save();closeOv($('#mAuth'));toast('Welcome, '+c.name.split(' ')[0]);if(cur==='account')renderAccount()})}
   openOv($('#mAuth'))}
 
@@ -2710,12 +2724,15 @@ function renderCheckout(){const L=bagLines(),box=$('#coBody');
 <h2>Payment</h2><div class="form"><div class="pay" role="radiogroup" aria-label="Payment method">${PAYS.map((x,i)=>`<label class="${x.dis?'dis':''}"><input type="radio" name="pay" value="${x.id}" ${i===0?'checked':''} ${x.dis?'disabled':''}><span><b>${x.t}</b><small>${x.d}</small></span></label>`).join('')}</div></div>
 <p class="fnote" style="margin:18px 0">Prototype — no payment is taken and nothing leaves this browser. Placing an order creates it in Admin › Orders.</p><button class="btn solid" type="submit" style="min-width:260px;justify-content:space-between">Place order${arrow}</button></form><aside class="sum" id="coSum">${sumHtml()}</aside></div>`;
   $('#coGift').addEventListener('change',e=>{$('#coGiftW').hidden=!e.target.checked;if(e.target.checked)$('#coGiftM').focus()});
-  $('#coForm').addEventListener('submit',e=>{e.preventDefault();const g=id=>$('#'+id);let ok=true;
+  $('#coForm').addEventListener('submit',async e=>{e.preventDefault();const g=id=>$('#'+id);let ok=true;
     [[g('coE'),validEmail(g('coE').value),'Please enter a valid email.'],[g('coP'),g('coP').value.replace(/\D/g,'').length>=7,'Please enter a phone number.'],[g('coN'),g('coN').value.trim().length>1,'Please enter the recipient’s name.'],[g('coA'),g('coA').value.trim().length>4,'Please enter the address.'],[g('coC'),g('coC').value.trim().length>1,'Please enter the city.'],[g('coS'),g('coS').value.trim().length>1,'Please enter the state.'],[g('coZ'),/^\d{6}$/.test(g('coZ').value)&&!DB.delivery.blocked.includes(g('coZ').value[0]),'Please enter a valid 6-digit PIN code.']].forEach(([i,c,m])=>{fieldErr(i,c?'':m);if(!c&&ok){i.focus();ok=false}});if(!ok)return;
     const t=bagTotals(),LL=bagLines();let c=S.user&&DB.customers.find(x=>x.id===S.user.id)||DB.customers.find(x=>x.email.toLowerCase()===g('coE').value.trim().toLowerCase());
-    if(!c){c={id:uid('u'),name:g('coN').value.trim(),email:g('coE').value.trim(),phone:g('coP').value.trim(),city:g('coC').value.trim(),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||g('coP').value.trim();c.city=c.city||g('coC').value.trim()}
+    if(!c){c={id:custId(g('coE').value),name:g('coN').value.trim(),email:g('coE').value.trim(),phone:g('coP').value.trim(),city:g('coC').value.trim(),joined:today()};DB.customers.push(c)}else{c.phone=c.phone||g('coP').value.trim();c.city=c.city||g('coC').value.trim()}
     const pay=PAYS.find(x=>x.id===($('input[name=pay]:checked')||{}).value)||PAYS[0];
     const o={id:uid('o'),no:'TF-'+(++DB.seq),date:today(),cid:c.id,priceState:stateNow()||(statesOn()?'India':''),items:LL.map(({r,p})=>Object.assign({pid:p.id,q:r.q,price:priceOf(p)},r.sz?{sz:r.sz}:{})),status:'pending',pay:pay.t,ship:{name:g('coN').value.trim(),addr:g('coA').value.trim(),city:g('coC').value.trim(),state:g('coS').value.trim(),pin:g('coZ').value,phone:g('coP').value.trim(),email:g('coE').value.trim()},offer:t.offer.ok?S.offer.toUpperCase():'',sub:t.sub,disc:t.disc,gst:0,total:t.total,gift:g('coGift').checked?{msg:g('coGiftM').value.trim().slice(0,240)}:null};
+    if(REM.on){const sb=$('#coForm button[type=submit]');sb.disabled=true;sb.setAttribute('aria-busy','true');
+      try{const r=await API('order',{method:'POST',body:JSON.stringify({order:o,customer:c})});o.no=r.no;DB.seq=Math.max(DB.seq,+String(r.no).replace(/\D/g,'')||0)}
+      catch(err){sb.disabled=false;sb.removeAttribute('aria-busy');toast(err.message||'Could not place the order — please try again');if(err.status===409)remoteBoot(true);return}}
     DB.orders.unshift(o);LL.forEach(({r,p})=>{p.stock=Math.max(0,p.stock-r.q)});saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};S.bag=[];S.offer='';save();counts(true);location.hash='#order-'+o.no});
   const sum=$('#coSum');$('#coS').addEventListener('change',()=>{const m=matchState($('#coS').value);if(!m)return;$('#coS').value=m;if(statesOn()&&setShopState(m,true)){sum.innerHTML=sumHtml();toast('Prices updated for '+m)}});sum.addEventListener('click',e=>{if(e.target.closest('#coCpnB')){S.offer=$('#coCpn').value.trim();save();sum.innerHTML=sumHtml();const t=bagTotals(),n=$('#coCpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}initSlots(sum)}});
   sum.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='coCpn'){e.preventDefault();$('#coCpnB').click()}});prep(box)}
@@ -3195,7 +3212,7 @@ views.enquiries={t:'Enquiries & visits',tabs:[['enq','Enquiries'],['appts','Appo
 /* media */
 const mediaUse=id=>JSON.stringify(DB).split('media:'+id).length-1;
 views.media={t:'Media',act:()=>'<button class="btn solid sb" type="button" data-mup>Upload images</button>',draw(p){
-  p.innerHTML=`<input type="file" accept="image/*" multiple hidden id="mFile"><p class="muted" style="margin:0 0 18px;max-width:620px">Uploaded images are resized to 1200&nbsp;px and kept in this browser. Choose them from “Library” in any image field.</p>${DB.media.length?`<div class="media-g">${DB.media.map(m=>`<figure>${phHtml({src:m.src,fx:50,fy:50,z:1,alt:m.name},'')}<button class="x" type="button" data-mdel="${m.id}" aria-label="Delete ${esc(m.name)}">×</button><figcaption>${esc(m.name)} · used ${mediaUse(m.id)}×</figcaption></figure>`).join('')}</div>`:'<p class="muted">No uploads yet.</p>'}<h2 class="a-h" style="margin-top:36px">Concept imagery</h2><p class="muted" style="margin:0 0 14px;max-width:620px">${esc(DB.site.imageNote)} These six images are linked from the concept site and cannot be deleted.</p><div class="media-g">${PRESETS.map(m=>`<figure>${phHtml({src:m.src,fx:50,fy:50,z:1,alt:m.alt},'')}<figcaption>${esc(m.alt)}</figcaption></figure>`).join('')}</div>`;initSlots(p);
+  p.innerHTML=`<input type="file" accept="image/*" multiple hidden id="mFile"><p class="muted" style="margin:0 0 18px;max-width:620px">Uploaded images are resized to 1200&nbsp;px and ${REM.on?'saved to the shop’s database (keep the library to about 20 images)':'kept in this browser'}. Choose them from “Library” in any image field.</p>${DB.media.length?`<div class="media-g">${DB.media.map(m=>`<figure>${phHtml({src:m.src,fx:50,fy:50,z:1,alt:m.name},'')}<button class="x" type="button" data-mdel="${m.id}" aria-label="Delete ${esc(m.name)}">×</button><figcaption>${esc(m.name)} · used ${mediaUse(m.id)}×</figcaption></figure>`).join('')}</div>`:'<p class="muted">No uploads yet.</p>'}<h2 class="a-h" style="margin-top:36px">Concept imagery</h2><p class="muted" style="margin:0 0 14px;max-width:620px">${esc(DB.site.imageNote)} These six images are linked from the concept site and cannot be deleted.</p><div class="media-g">${PRESETS.map(m=>`<figure>${phHtml({src:m.src,fx:50,fy:50,z:1,alt:m.alt},'')}<figcaption>${esc(m.alt)}</figcaption></figure>`).join('')}</div>`;initSlots(p);
   const f=$('#mFile');f.onchange=()=>{[...f.files].forEach(file=>readImage(file,(src,name)=>{if(addMedia(src,name)){toast('Image uploaded');views.media.draw($('#aPane'))}}));f.value=''}},
   ev(e){const x=e.target.closest('[data-mdel]');if(x){const m=DB.media.find(y=>y.id===x.dataset.mdel),n=mediaUse(m.id);confirmBox('Delete “'+m.name+'”?',n?`It is used ${n} time${n>1?'s':''}; those image slots will show “No image yet”.`:'It is not used anywhere.','Delete',()=>{DB.media=DB.media.filter(y=>y.id!==m.id);after('Image deleted');views.media.draw($('#aPane'))},true)}}};
 
@@ -3222,7 +3239,7 @@ views.settings={t:'Settings',tabs:[['site','Site details'],['delivery','Delivery
 function buildAdminNav(){aNav.innerHTML=AN.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,l])=>`<button type="button" data-v="${k}" title="${esc(l)}" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true">${AIC[k]}</svg><span class="a-lbl">${esc(l)}</span></button>`).join('')).join('')}
 function drawView(){const V=views[aView],tab=V.tabs?(AT[aView]&&V.tabs.some(t=>t[0]===AT[aView])?AT[aView]:V.tabs[0][0]):null;AT[aView]=tab;crudRedraw=()=>V.draw($('#aPane'),tab);
   aBody.innerHTML=(V.tabs?tabsHtml(V.tabs,tab):'')+'<div id="aPane"></div>';$('#aPane').className='';V.draw($('#aPane'),tab);initSlots(aBody);aBody.classList.remove('is-in');void aBody.offsetWidth;aBody.classList.add('is-in')}
-function setView(v){if(!views[v])v='overview';aView=v;$$('button',aNav).forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+function setView(v){if(!views[v])v='overview';aView=v;if(REM.on&&!REM.admin){loginView();return}$$('button',aNav).forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
   aTitle.textContent=views[v].t;aTopAct.innerHTML=views[v].act?views[v].act():'';
   try{history.replaceState(null,'','#admin?v='+v);curKey='adminv='+v}catch(e){}
   drawView();scrollTo(0,0);document.title=views[v].t+' · Admin — Triyaksh'}
@@ -3342,6 +3359,87 @@ const PVS={
     try{renderOrder(o.no);html=`<div class="phead" style="padding-bottom:36px"><div class="wrap">${h.innerHTML}</div></div><div class="wrap">${b.innerHTML}</div>`}finally{h.innerHTML=ph;b.innerHTML=pb;document.title=t}
     return {html,note:'The customer’s order page. It updates when you change the status.',link:'#order-'+o.no}}
 };
+
+/* ================= database sync =================
+   When the site runs on Vercel with the database set up (Upstash Redis + ADMIN_PASSWORD),
+   the catalogue and settings load from /api/db for every visitor, the admin signs in with
+   a password and every admin change is saved to the database, and orders, sign-ups,
+   enquiries and appointments from shoppers reach the admin. Without the database (or when
+   opened as a file) the site keeps working from this browser's storage, as before. */
+const PRIV=['orders','customers','enquiries','appointments'],RKINDS=[...PRIV,'media'];
+const SEED_IDS=['u1','u2','u3','u4','o1001','o1002','o1003','o1004','e1','e2','a1'];
+const REM={on:false,admin:false,ready:false,ver:0,snap:null,t:0,busy:false,again:false,state:'',
+  token:(()=>{try{return sessionStorage.getItem('tfadm')||''}catch(e){return ''}})()};
+function API(path,o={}){const h={'content-type':'application/json'};if(REM.token)h.authorization='Bearer '+REM.token;
+  return fetch('/api/'+path,Object.assign({cache:'no-store'},o,{headers:h})).then(async r=>{let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){const er=new Error((j&&j.error)||('Server error '+r.status));er.status=r.status;throw er}return j})}
+/* the same email gives the same customer id on any device */
+function custId(email){let a=0x811c9dc5,b=5381;const s=String(email||'').trim().toLowerCase();for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)+c)>>>0}return 'u_'+a.toString(36)+b.toString(36)}
+/* send record changes in batches that stay under the database's ~1 MB request limit */
+async function sendOps(ops){let batch=[],size=0;const go=async()=>{if(batch.length)await API('records',{method:'POST',body:JSON.stringify({ops:batch})});batch=[];size=0};
+  for(const o of ops){const n=JSON.stringify(o).length;if(batch.length&&(size+n>700000||batch.length>=150))await go();batch.push(o);size+=n}await go()}
+function catOf(d){const o={};for(const k in d)if(!RKINDS.includes(k)&&k!=='seq'&&k[0]!=='_')o[k]=d[k];return o}
+function snapOf(d){const s={cat:JSON.stringify(catOf(d)),k:{}};RKINDS.forEach(k=>{s.k[k]={};(d[k]||[]).forEach(x=>{if(x&&x.id)s.k[k][x.id]=JSON.stringify(x)})});return s}
+function applyCat(cat){Object.keys(cat).forEach(k=>{if(k!=='v'&&!RKINDS.includes(k))DB[k]=cat[k]});DB.v=4;normalizeDB()}
+const byNewest=(a,b)=>String(b.date||b.joined||'').localeCompare(String(a.date||a.joined||''))||String(b.no||'').localeCompare(String(a.no||''),undefined,{numeric:true});
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function rerender(){if(typeof cur==='undefined')return;if(cur==='admin'){if(typeof drawView==='function'&&REM.admin)setView(aView)}else{curKey='';route();counts&&counts()}}
+
+/* ---------- start-up: load the published shop ---------- */
+async function remoteBoot(force){if(location.protocol==='file:'&&!window.TF_API_TEST)return;let j;
+  try{j=await Promise.race([API('db'),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),6000))])}catch(e){REM.ready=true;return}
+  REM.ready=true;if(!j||!j.configured){REM.on=false;modeBadge();return}
+  const first=!REM.on;REM.on=true;
+  if(!REM.admin){/* shoppers keep only what they created in this browser */PRIV.forEach(k=>DB[k]=(DB[k]||[]).filter(x=>!SEED_IDS.includes(x.id)))}
+  if(j.cat){const changed=force||j.ver!==DB._ver;applyCat(j.cat);DB.media=j.media||[];DB._ver=REM.ver=j.ver;saveLocal();
+    S.bag=S.bag.filter(x=>DB.products.some(p=>p.id===x.id));save();if(changed&&!REM.admin)rerender()}
+  if(!REM.admin)REM.snap=snapOf(DB);
+  if(first&&REM.token)await adminLoad().catch(()=>{dropToken()});
+  modeBadge();if(typeof cur!=='undefined'&&cur==='admin'&&!REM.admin)loginView()}
+
+/* ---------- admin sign-in ---------- */
+function dropToken(){REM.token='';REM.admin=false;try{sessionStorage.removeItem('tfadm')}catch(e){}}
+async function adminLoad(){const j=await API('admin');REM.admin=true;
+  if(!j.cat){await publishAll();return}
+  applyCat(j.cat);RKINDS.forEach(k=>DB[k]=(j[k]||[]).slice().sort(byNewest));DB.seq=Math.max(+j.seq||0,DB.seq||0);DB._ver=REM.ver=j.ver;saveLocal();REM.snap=snapOf(DB)}
+/* first sign-in on an empty database: publish this browser's shop (sample orders and customers left out) */
+async function publishAll(){PRIV.forEach(k=>DB[k]=(DB[k]||[]).filter(x=>!SEED_IDS.includes(x.id)));
+  const r=await API('db',{method:'PUT',body:JSON.stringify({cat:catOf(DB)})});DB._ver=REM.ver=r.ver;
+  const ops=[];RKINDS.forEach(k=>(DB[k]||[]).forEach(x=>x&&x.id&&ops.push({kind:k,op:'put',id:x.id,item:x})));
+  await sendOps(ops);
+  saveLocal();REM.snap=snapOf(DB);toast('Your shop is now published to the database')}
+function loginView(){const b=$('#aBody');if(!b)return;aTitle.textContent='Admin sign-in';aTopAct.innerHTML='';document.title='Sign in · Admin — Triyaksh';
+  b.innerHTML=`<form class="adm-login" id="alForm" novalidate><p class="label">Admin</p><h2 class="d3">Sign in to manage the shop</h2><p class="muted">Changes you make here are saved to the shop’s database and shown to every visitor.</p>
+<div class="f"><label for="alPw">Admin password</label><input type="password" id="alPw" autocomplete="current-password" required></div><p class="err" id="alErr" role="alert" aria-live="assertive"></p>
+<button class="btn solid" type="submit" id="alGo">Sign in${arrow}</button><p class="fnote">The password is set in Vercel › Settings › Environment Variables (ADMIN_PASSWORD).</p></form>`;
+  const pw=$('#alPw');setTimeout(()=>pw.focus(),50);
+  $('#alForm').onsubmit=async e=>{e.preventDefault();const er=$('#alErr'),go=$('#alGo');er.textContent='';if(!pw.value){er.textContent='Enter the admin password.';pw.focus();return}
+    go.disabled=true;go.setAttribute('aria-busy','true');
+    try{const r=await API('login',{method:'POST',body:JSON.stringify({password:pw.value})});REM.token=r.token;try{sessionStorage.setItem('tfadm',r.token)}catch(x){}
+      await adminLoad();modeBadge();toast('Signed in');setView(aView==='login'?'overview':aView)}
+    catch(x){go.disabled=false;go.removeAttribute('aria-busy');er.textContent=x.message||'Could not sign in';pw.select()}}}
+function adminSignOut(){dropToken();REM.snap=snapOf(DB);PRIV.forEach(k=>DB[k]=[]);saveLocal();modeBadge();toast('Signed out of admin');loginView()}
+
+/* ---------- saving: every saveDB() sends what changed ---------- */
+function remoteQueue(){if(!REM.on||!REM.snap)return false;clearTimeout(REM.t);REM.t=setTimeout(remoteFlush,450);modeBadge('saving');return true}
+async function remoteFlush(){if(REM.busy){REM.again=true;return}REM.busy=true;const now=snapOf(DB);
+  try{if(REM.admin&&now.cat!==REM.snap.cat){const r=await API('db',{method:'PUT',body:JSON.stringify({cat:JSON.parse(now.cat)})});DB._ver=REM.ver=r.ver;saveLocal()}
+    const ops=[];RKINDS.forEach(k=>{if(!REM.admin&&!['customers','enquiries','appointments'].includes(k))return;const a=REM.snap.k[k],b=now.k[k];
+      for(const id in b)if(a[id]!==b[id])ops.push({kind:k,op:'put',id,item:JSON.parse(b[id])});if(REM.admin)for(const id in a)if(!(id in b))ops.push({kind:k,op:'del',id})});
+    await sendOps(ops);
+    REM.snap=now;modeBadge('saved')}
+  catch(e){modeBadge('error',e.message);if(e.status===401&&REM.admin){dropToken();toast('Your admin session ended — sign in again. Unsaved changes are kept in this browser.');if(cur==='admin')loginView()}else toast('Not saved to the database: '+e.message)}
+  finally{REM.busy=false;if(REM.again){REM.again=false;remoteFlush()}}}
+function remoteRetry(){if(REM.on&&REM.snap)remoteFlush()}
+
+/* ---------- status line in the admin header ---------- */
+function modeBadge(st,msg){if(st)REM.state=st;const el=$('#aMode');if(!el)return;
+  if(!REM.on){el.innerHTML='Prototype · data is saved in this browser only';return}
+  const s=REM.state,txt=!REM.admin?'Database connected · sign in to edit':s==='saving'?'Saving to database…':s==='error'?'Not saved — <button type="button" class="ul" data-retry>Retry</button>':'Saved to database';
+  el.innerHTML=`<span class="dbst ${s==='error'?'bad':s==='saving'?'busy':'ok'}" role="status">${txt}</span>${REM.admin?' · <button type="button" class="ul" data-signout>Sign out</button>':''}`}
+document.addEventListener('click',e=>{if(e.target.closest('#aMode [data-retry]'))remoteRetry();else if(e.target.closest('#aMode [data-signout]'))adminSignOut()});
+addEventListener('beforeunload',e=>{if(REM.busy||REM.state==='saving'){e.preventDefault();e.returnValue=''}});
+setTimeout(()=>remoteBoot(),0);
 
 }
 </script>

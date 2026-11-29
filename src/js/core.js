@@ -220,7 +220,7 @@ function openAuth(){const b=$('#auBox'),u=S.user;
 <form id="auForm" novalidate><div class="fg2"><div class="f full"><label for="auN">Full name</label><input id="auN" autocomplete="name" data-autofocus></div><div class="f"><label for="auE">Email</label><input id="auE" type="email" autocomplete="email"></div><div class="f"><label for="auP">Phone</label><input id="auP" type="tel" autocomplete="tel"></div></div><button class="btn solid" type="submit">Continue${arrow}</button></form>`;
     $('#auForm',b).addEventListener('submit',e=>{e.preventDefault();const n=$('#auN'),m=$('#auE'),ph=$('#auP');let ok=true;
       [[n,n.value.trim().length>1,'Please enter your name.'],[m,validEmail(m.value),'Please enter a valid email.']].forEach(([i,t,msg])=>{fieldErr(i,t?'':msg);if(!t&&ok){i.focus();ok=false}});if(!ok)return;
-      let c=DB.customers.find(x=>x.email.toLowerCase()===m.value.trim().toLowerCase());if(!c){c={id:uid('u'),name:n.value.trim(),email:m.value.trim(),phone:ph.value.trim(),city:'',joined:today()};DB.customers.push(c)}else{c.name=n.value.trim();if(ph.value.trim())c.phone=ph.value.trim()}
+      let c=DB.customers.find(x=>x.email.toLowerCase()===m.value.trim().toLowerCase());if(!c){c={id:custId(m.value),name:n.value.trim(),email:m.value.trim(),phone:ph.value.trim(),city:'',joined:today()};DB.customers.push(c)}else{c.name=n.value.trim();if(ph.value.trim())c.phone=ph.value.trim()}
       saveDB();S.user={id:c.id,name:c.name,email:c.email,phone:c.phone};save();closeOv($('#mAuth'));toast('Welcome, '+c.name.split(' ')[0]);if(cur==='account')renderAccount()})}
   openOv($('#mAuth'))}
 

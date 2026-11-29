@@ -242,12 +242,13 @@ const KEY='tfdb4',SKEY='tfs3';
 let MEM=null;
 function loadDB(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===4)return j}catch(e){}return null}
 let DB=loadDB();if(!DB){DB=seedDB();seedOrders(DB)}
-function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast&&toast('Storage is full — remove some uploaded images');return false}}
+function saveDB(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){ok=false}if(typeof remoteQueue==='function'&&remoteQueue())return true;if(!ok)toast&&toast('Storage is full — remove some uploaded images');return ok}
 /* fill in fields added after a piece was saved */
 const PDEF={type:'',gender:'',colour:'',sizeLabel:'',sizes:'',height:'',width:'',gemCount:'',gemWt:'',gemShape:'',bis:false,huid:'',returnDays:'',exchange:false,buyback:false,custom:false,mto:''};
-DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
-DB.rates.states=Object.assign({on:false,def:'',adj:{}},DB.rates.states||{});
-DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});
+function normalizeDB(){DB.products.forEach(p=>{for(const k in PDEF)if(p[k]==null)p[k]=PDEF[k];if(p.diamond){p.diamond.count=p.diamond.count||'';p.diamond.shape=p.diamond.shape||'';p.diamond.setting=p.diamond.setting||''}});
+  DB.rates.states=Object.assign({on:false,def:'',adj:{}},DB.rates.states||{});
+  DB.rates.live=Object.assign({auto:false,gp:'',sp:'',last:'',spot:null},DB.rates.live||{});['orders','customers','enquiries','appointments','media'].forEach(k=>{if(!Array.isArray(DB[k]))DB[k]=[]})}
+normalizeDB();
 /* test hook: the e2e suite prices a few pieces through sessionStorage (no effect otherwise) */
 try{const t=JSON.parse(sessionStorage.getItem('tf-test-prices')||'null');if(t)DB.products.forEach(p=>{if(t[p.id]){p.por=false;p.fixed=t[p.id]}})}catch(e){}
 const S={bag:[],wish:[],user:null,offer:'',recent:[],cmp:[],state:''};

@@ -20,6 +20,37 @@ image slots.
 
 Open `#admin` (there is an "Open admin" link in the announcement bar) for the dashboard.
 
+## Database (Vercel + Upstash Redis)
+
+Without a database the site runs entirely in each visitor's browser. With one, the catalogue
+and settings are shared by every visitor, the admin signs in with a password and every admin
+change is saved, and orders, sign-ups, enquiries and appointments reach the admin.
+
+**Set it up once (about 5 minutes, free tier):**
+1. Vercel → your project → **Storage** → **Create Database** → **Upstash for Redis** (free) →
+   connect it to this project. Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+2. Vercel → project → **Settings → Environment Variables** → add `ADMIN_PASSWORD` (a long password).
+3. **Deployments → Redeploy.**
+4. Open `/admin`, sign in. The first sign-in publishes the shop from that browser to the
+   database (sample orders and customers are left out). From then on every save goes to the database.
+
+**How it works:** `api/` holds Vercel functions with no dependencies — `db` (public catalogue,
+admin save), `login` (password → 12-hour token; 10 wrong tries per 15 minutes per address),
+`admin` (everything, admin only), `records` (orders, customers, enquiries, appointments, media),
+`order` (shopper checkout: the server assigns the order number, checks pieces are live and in
+stock, and takes stock down). Shoppers can add enquiries and appointments and save their own
+customer details; they cannot read or delete anything else. The admin header shows
+"Saved to database", "Saving…" or "Not saved — Retry".
+
+**Limits:** prices on an order are calculated in the shopper's browser and checked only for
+availability (no payment is taken). Uploaded images are stored in the database as well; keep
+the media library to about 20 images (Upstash's free plan limits each request to about 1 MB),
+or move images to Vercel Blob for a large library. The project's Vercel **Root Directory** must
+be the repository root (not `dist`) for the `api/` functions to deploy.
+
+Tests: `tests/database.py` runs the real functions against `tests/dev_server.js`, a local
+stand-in for Vercel and the Upstash REST API.
+
 ## What is in it
 
 **Storefront**
@@ -144,7 +175,7 @@ scroll and keyboard focus. Images are replaced with local gradient fixtures duri
   (import duty and local premium), so set the premium % once against your bullion dealer or the IBJA rate.
   The optional daily update runs in the browser that has it switched on; for visitors to get it, the setting
   must be in the deployed data (or served from a backend).
-* **Admin has no login.** It is a prototype dashboard; add real authentication with a real backend.
+* **Admin login comes with the database.** Without the database set up there is no login. It is a prototype dashboard; add real authentication with a real backend.
 * **Reference, not copy.** A large Indian jewellery retailer's site was used only as a *functional and
   UX* reference for what a premium jewellery shop offers (navigation depth, filters, product-page
   content, store and appointment flows). No branding, logo, copy, imagery or page layout was taken;

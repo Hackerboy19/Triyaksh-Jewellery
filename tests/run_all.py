@@ -22,6 +22,8 @@ CHECKS = [
     ('previews.py', []),
     ('details_rates.py', []),
     ('state_prices.py', []),
+    ('admin_local.py', []),
+    ('database.py', []),
 ]
 bad = 0
 for script, args in CHECKS:

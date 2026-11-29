@@ -173,3 +173,16 @@
 .st-tbl td{vertical-align:middle}
 @media(max-width:560px){.stsel{display:flex;flex-wrap:wrap}.stsel select{flex:1}}
 .st-tbl{min-width:0!important}.st-tbl th:first-child{width:46%}.st-tbl input{max-width:120px}
+
+/* ---------- database: admin sign-in and save status ---------- */
+.adm-login{max-width:440px;margin:24px 0 48px;display:flex;flex-direction:column;gap:14px}
+.adm-login h2{margin:0}
+.adm-login .f{display:flex;flex-direction:column;gap:8px}
+.adm-login input{font:16px var(--sans);min-height:48px;padding:0 14px;border:1px solid var(--char);background:var(--ivory)}
+.adm-login .err{color:#9B2C2C;min-height:1.2em;margin:0;font-size:14px}
+.adm-login .btn{align-self:flex-start}
+.dbst{display:inline-flex;align-items:center;gap:7px}
+.dbst::before{content:"";width:7px;height:7px;border-radius:50%;background:#3F8F5A}
+.dbst.busy::before{background:var(--champ)}
+.dbst.bad{color:#9B2C2C}.dbst.bad::before{background:#9B2C2C}
+#aMode .ul{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;letter-spacing:inherit;text-transform:inherit;padding:2px 0}

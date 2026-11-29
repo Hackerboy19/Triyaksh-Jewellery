@@ -1,0 +1,51 @@
+/* Local stand-in for Vercel + Upstash, for the end-to-end checks.
+   node dev_server.js <port> [db|nodb]
+   - serves dist/index.html at /
+   - runs the real functions in ../api for /api/<name>, as Vercel would
+   - in "db" mode, answers the Upstash Redis REST protocol in memory at /__redis
+     (ADMIN_PASSWORD is "test-pass"); POST /__reset empties it */
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..'), PORT = +process.argv[2] || 8765, MODE = process.argv[3] || 'db';
+if (MODE === 'db') { process.env.KV_REST_API_URL = `http://127.0.0.1:${PORT}/__redis`; process.env.KV_REST_API_TOKEN = 'local-token'; process.env.ADMIN_PASSWORD = 'test-pass' }
+let store = new Map();
+function cmd(c) {
+  const [op, ...a] = c.map(String), O = op.toUpperCase();
+  const h = k => { if (!store.has(k)) store.set(k, new Map()); return store.get(k) };
+  switch (O) {
+    case 'GET': return store.has(a[0]) ? store.get(a[0]) : null;
+    case 'SET': if (a.includes('NX') && store.has(a[0])) return null; store.set(a[0], a[1]); return 'OK';
+    case 'INCR': { const v = (+store.get(a[0]) || 0) + 1; store.set(a[0], String(v)); return v }
+    case 'DEL': return store.delete(a[0]) ? 1 : 0;
+    case 'EXPIRE': return 1;
+    case 'HGET': return store.has(a[0]) && store.get(a[0]).has(a[1]) ? store.get(a[0]).get(a[1]) : null;
+    case 'HSET': h(a[0]).set(a[1], a[2]); return 1;
+    case 'HSETNX': if (h(a[0]).has(a[1])) return 0; h(a[0]).set(a[1], a[2]); return 1;
+    case 'HDEL': return store.has(a[0]) && store.get(a[0]).delete(a[1]) ? 1 : 0;
+    case 'HLEN': return store.has(a[0]) ? store.get(a[0]).size : 0;
+    case 'HGETALL': { const m = store.get(a[0]); return m ? [...m].flat() : [] }
+    default: throw new Error('ERR unknown command ' + op);
+  }
+}
+const readBody = req => new Promise(r => { const ch = []; req.on('data', c => ch.push(c)); req.on('end', () => r(Buffer.concat(ch).toString('utf8'))) });
+http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://x');
+  try {
+    if (u.pathname.startsWith('/__redis')) {
+      if (req.headers.authorization !== 'Bearer local-token') { res.statusCode = 401; return res.end('{"error":"Unauthorized"}') }
+      const b = JSON.parse(await readBody(req) || 'null'); res.setHeader('content-type', 'application/json');
+      if (u.pathname.endsWith('/pipeline')) return res.end(JSON.stringify(b.map(c => { try { return { result: cmd(c) } } catch (e) { return { error: e.message } } })));
+      try { return res.end(JSON.stringify({ result: cmd(b) })) } catch (e) { return res.end(JSON.stringify({ error: e.message })) }
+    }
+    if (u.pathname === '/__reset') { store = new Map(); return res.end('ok') }
+    if (u.pathname === '/__dump') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(Object.fromEntries([...store].map(([k, v]) => [k, v instanceof Map ? Object.fromEntries(v) : v])))) }
+    const m = u.pathname.match(/^\/api\/([a-z]+)$/);
+    if (m) {
+      const f = path.join(ROOT, 'api', m[1] + '.js'); if (!fs.existsSync(f)) { res.statusCode = 404; return res.end('{"error":"Not found"}') }
+      const raw = await readBody(req); req.body = raw ? (() => { try { return JSON.parse(raw) } catch (e) { return raw } })() : undefined;
+      req.query = Object.fromEntries(u.searchParams); delete require.cache[require.resolve(f)];
+      return await require(f)(req, res);
+    }
+    if (u.pathname === '/' || u.pathname === '/index.html') { res.setHeader('content-type', 'text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(ROOT, 'dist', 'index.html'))) }
+    res.statusCode = 404; res.end('Not found');
+  } catch (e) { console.error(e); res.statusCode = 500; res.end(JSON.stringify({ error: e.message })) }
+}).listen(PORT, '127.0.0.1', () => console.log(`dev server ${MODE} on ${PORT}`));
