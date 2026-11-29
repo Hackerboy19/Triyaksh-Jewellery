@@ -6,8 +6,12 @@
      (ADMIN_PASSWORD is "test-pass"); POST /__reset empties it */
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), PORT = +process.argv[2] || 8765, MODE = process.argv[3] || 'db';
-if (MODE === 'db') { process.env.KV_REST_API_URL = `http://127.0.0.1:${PORT}/__redis`; process.env.KV_REST_API_TOKEN = 'local-token'; process.env.ADMIN_PASSWORD = 'test-pass' }
-let store = new Map();
+if (MODE === 'db' || MODE === 'full') { process.env.KV_REST_API_URL = `http://127.0.0.1:${PORT}/__redis`; process.env.KV_REST_API_TOKEN = 'local-token'; process.env.ADMIN_PASSWORD = 'test-pass' }
+/* "full" also switches on the optional integrations, answered by local stand-ins below */
+if (MODE === 'full') Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'demo', CLOUDINARY_API_KEY: 'k', CLOUDINARY_API_SECRET: 's', CLOUDINARY_API_BASE: `http://127.0.0.1:${PORT}/__cloudinary`,
+  RESEND_API_KEY: 're_test', NOTIFY_FROM: 'shop@example.com', RESEND_API_BASE: `http://127.0.0.1:${PORT}/__resend` });
+let store = new Map(), emails = [], imgs = new Map();
+const list = k => { if (!store.has(k)) store.set(k, []); return store.get(k) };
 function cmd(c) {
   const [op, ...a] = c.map(String), O = op.toUpperCase();
   const h = k => { if (!store.has(k)) store.set(k, new Map()); return store.get(k) };
@@ -24,6 +28,9 @@ function cmd(c) {
     case 'HLEN': return store.has(a[0]) ? store.get(a[0]).size : 0;
     case 'HGETALL': { const m = store.get(a[0]); return m ? [...m].flat() : [] }
     case 'HINCRBY': { const m = h(a[0]); const v = (+m.get(a[1]) || 0) + (+a[2]); m.set(a[1], String(v)); return v }
+    case 'LPUSH': { const l = list(a[0]); l.unshift(...a.slice(1).reverse()); return l.length }
+    case 'LTRIM': { const l = list(a[0]), st = +a[1], en = +a[2]; store.set(a[0], l.slice(st, en < 0 ? l.length + en + 1 : en + 1)); return 'OK' }
+    case 'LRANGE': { const l = store.get(a[0]) || [], st = +a[1], en = +a[2]; return l.slice(st, en < 0 ? l.length + en + 1 : en + 1) }
     case 'EVAL': {
       // only the catalogue compare-and-set script from api/_lib.js is supported
       if (!a[0].includes("cur ~= ARGV[2]")) throw new Error('ERR script not supported by the local stand-in');
@@ -45,7 +52,14 @@ http.createServer(async (req, res) => {
       if (u.pathname.endsWith('/pipeline')) return res.end(JSON.stringify(b.map(c => { try { return { result: cmd(c) } } catch (e) { return { error: e.message } } })));
       try { return res.end(JSON.stringify({ result: cmd(b) })) } catch (e) { return res.end(JSON.stringify({ error: e.message })) }
     }
-    if (u.pathname === '/__reset') { store = new Map(); return res.end('ok') }
+    if (u.pathname === '/__reset') { store = new Map(); emails = []; imgs = new Map(); return res.end('ok') }
+    if (u.pathname.startsWith('/__cloudinary/')) { const raw = await readBody(req), f = new URLSearchParams(raw); res.setHeader('content-type', 'application/json');
+      if (!f.get('signature') || f.get('api_key') !== 'k') { res.statusCode = 401; return res.end('{"error":{"message":"Invalid signature"}}') }
+      const id = (f.get('folder') ? f.get('folder') + '/' : '') + (f.get('public_id') || 'img' + imgs.size), b64 = String(f.get('file') || '').split(',')[1] || ''; imgs.set(id, Buffer.from(b64, 'base64'));
+      return res.end(JSON.stringify({ public_id: id, secure_url: `http://127.0.0.1:${PORT}/__img/${id}`, bytes: imgs.get(id).length, width: 1200, height: 900, format: 'jpg' })) }
+    if (u.pathname.startsWith('/__img/')) { const b = imgs.get(u.pathname.slice(7)); if (!b) { res.statusCode = 404; return res.end() } res.setHeader('content-type', 'image/jpeg'); return res.end(b) }
+    if (u.pathname.startsWith('/__resend')) { emails.push(JSON.parse(await readBody(req) || '{}')); res.setHeader('content-type', 'application/json'); return res.end('{"id":"em_1"}') }
+    if (u.pathname === '/__emails') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(emails)) }
     if (u.pathname === '/__dump') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify(Object.fromEntries([...store].map(([k, v]) => [k, v instanceof Map ? Object.fromEntries(v) : v])))) }
     const m = u.pathname.match(/^\/api\/([a-z]+)$/);
     if (m) {

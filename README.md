@@ -34,26 +34,45 @@ change is saved, and orders, sign-ups, enquiries and appointments reach the admi
 4. Open `/admin`, sign in. The first sign-in publishes the shop from that browser to the
    database (sample orders and customers are left out). From then on every save goes to the database.
 
-**How it works:** `api/` holds Vercel functions with no dependencies — `db` (public catalogue,
-admin save), `login` (password → 12-hour token; 10 wrong tries per 15 minutes per address),
-`admin` (everything, admin only), `records` (orders, customers, enquiries, appointments, media),
-`order` (shopper checkout: the server assigns the order number, checks pieces are live and
-priced, and takes stock down exactly). Stock and sales are counters kept apart from the
-catalogue (`tf:stock`, `tf:sales`): orders change them with an exact decrement that is undone if
-a piece would go below zero, catalogue saves never touch them, and the admin sends a stock number
-only when it was changed. Catalogue saves carry the version they started from; if another admin
-window saved first, the two are merged (sections, and pieces one by one) and the admin is told. Shoppers can add enquiries and appointments and save their own
-customer details; they cannot read or delete anything else. The admin header shows
-"Saved to database", "Saving…" or "Not saved — Retry".
+**Optional integrations** (add the variables in Vercel, then redeploy):
 
-**Limits:** prices on an order are calculated in the shopper's browser and checked only for
-availability (no payment is taken). Uploaded images are stored in the database as well; keep
-the media library to about 20 images (Upstash's free plan limits each request to about 1 MB),
-or move images to Vercel Blob for a large library. The project's Vercel **Root Directory** must
-be the repository root (not `dist`) for the `api/` functions to deploy.
+| Feature | Variables | Without them |
+|---|---|---|
+| Owner sign-in | `ADMIN_PASSWORD` | the admin shows a setup screen (demo mode is an explicit choice) |
+| Cloud image storage (Cloudinary) | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | images are kept in the database (keep the library small) |
+| Email alerts (Resend) — new orders, enquiries, low stock, test email | `RESEND_API_KEY`, `NOTIFY_FROM` (a sender on a domain verified in Resend) | no emails; the admin says so |
+| Online card / netbanking payments (Razorpay) | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` + a payment step (not built) | checkout offers boutique, bank transfer / UPI and (if switched on) cash on delivery |
 
-Tests: `tests/database.py` runs the real functions against `tests/dev_server.js`, a local
-stand-in for Vercel and the Upstash REST API.
+**How it works:** `api/` holds Vercel functions with no dependencies (8 functions, under the Hobby limit of 12):
+
+* `db` — public catalogue (cost prices removed) and the admin's save. Each changed section needs the
+  matching permission, the catalogue is validated (`validateCat`: SKUs, weights, discounts, sale dates,
+  verified prices, SEO lengths, coupons, GSTIN) and saves are version-checked with a merge.
+* `login` — owner (`ADMIN_PASSWORD`) or a manager / staff account (scrypt-hashed passwords in `tf:users`);
+  12-hour signed token carrying the role; 10 wrong tries per 15 minutes per address. Disabling or
+  removing an account ends its tokens at once.
+* `admin` — everything the signed-in role may see. `records` — record changes and stock counts (each stock
+  change is stored as a movement with its reason in `tf:moves`). `orders` — the order lifecycle:
+  confirm, status, cancel (stock back) / re-open (stock off), payment, refund, shipping, GST invoice
+  number (`TFI/2026-27/0001`, per financial year). `order` — shopper checkout: **the server works out every
+  price, the coupon (dates, minimum, cap, usage limit) and shipping again** and refuses the order if the
+  shopper saw different numbers, then takes stock down exactly. `manage` — accounts, activity log
+  (`tf:audit`, last 2,000), stock movements, integration status, test email. `upload` — Cloudinary signed upload.
+* `api/_shared.js` holds the business rules — prices (metal × rate, making with category defaults, diamonds
+  from the rate table, promotions, sale prices, GST, state rates), coupons, shipping, totals, GST split,
+  invoice numbers, amount in words, the order lifecycle and validation. The **same file** is bundled into
+  the page, so the browser and the server always agree.
+* Roles: **owner** — everything; **manager** — pieces, pricing, content, orders, customers, enquiries, stock,
+  media and the activity log (not business settings or accounts); **staff** — orders, customers, enquiries,
+  stock and media.
+* Estimated vs verified prices: a price worked out from today's rates is labelled **Estimated price** in
+  the shop, bag, checkout, order page and invoice; a **verified retail quotation** (a fixed price the
+  boutique checked, with the date) is labelled **Verified retail price** and does not move with the rate.
+  Orders with estimated prices are flagged in the admin until they are confirmed.
+
+Tests: `tests/database.py` and `tests/business.py` run the real functions against
+`tests/dev_server.js`, a local stand-in for Vercel, the Upstash REST API, Cloudinary and Resend;
+`tests/shared_unit.js` checks the shared business rules.
 
 ## What is in it
 
@@ -164,22 +183,24 @@ scroll and keyboard focus. Images are replaced with local gradient fixtures duri
 * **Gold rates are indicative** only — set real ones in Admin › Pricing.
 * **Placeholders to replace.** Boutique hours, delivery rules, shipping, returns and care copy, and the
   sample customers and orders in the admin, are editable there and clearly marked as such.
-* **Browser-only data.** Everything lives in `localStorage`: nothing syncs between devices or visitors,
-  clearing site data resets it, and there is **no payment, no real order handling and no email**.
-  Going live needs a backend (products, orders, auth) and a payment gateway.
+* **The database is the business record.** On the website the admin works only with the database
+  (a setup screen appears until it is connected). Opened as a file, or in explicit demo mode, data stays in
+  that browser only. **No payment is taken online** until a payment gateway (Razorpay) is connected.
 * **Images are hotlinked** from Triyaksh's Shopify store (`cdn.shopify.com` and `triyakshjewelry.com/cdn`;
   the `SRC` map in `src/js/data.js`). If a photo is replaced or removed there, it disappears here too — for
   launch, upload the photos in Admin › Media or host them with the site. Alt text was written from what
   each photograph shows.
 * **SEO is limited by hash routing.** Pages live at `#product-…`, so search engines see one document; the per-piece tags and JSON-LD help link previews and tools that run scripts, not full crawling. Real indexing needs server-side or path-based routes.
-* **The packing slip is not a tax invoice.** It lists items and, for non-gift orders, amounts, and says so; GST invoicing needs a proper billing system.
+* **Tax invoices** are printed from the order (GSTIN, HSN 7113, CGST + SGST inside the shop's state, IGST
+  outside, amount in words). Check the format with your accountant before relying on it; e-invoicing (IRN)
+  is not connected.
 * **Live gold and silver rates.** Admin › Pricing fetches international spot prices for gold, silver and
   platinum (gold-api.com, converted with open.er-api.com; xaus.com as a fallback) and fills 24K, 22K (91.6%),
   18K (75%), 14K (58.5%), silver 925 and platinum (95%). Indian market rates sit above international spot
   (import duty and local premium), so set the premium % once against your bullion dealer or the IBJA rate.
   The optional daily update runs in the browser that has it switched on; for visitors to get it, the setting
   must be in the deployed data (or served from a backend).
-* **Admin login comes with the database.** Without the database set up there is no login. It is a prototype dashboard; add real authentication with a real backend.
+* **Admin login comes with the database.** Owner, manager and staff accounts with roles; the owner's password is `ADMIN_PASSWORD`. There is no password-reset email or two-factor sign-in.
 * **Reference, not copy.** A large Indian jewellery retailer's site was used only as a *functional and
   UX* reference for what a premium jewellery shop offers (navigation depth, filters, product-page
   content, store and appointment flows). No branding, logo, copy, imagery or page layout was taken;

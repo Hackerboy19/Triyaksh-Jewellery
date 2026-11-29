@@ -186,3 +186,13 @@
 .dbst.busy::before{background:var(--champ)}
 .dbst.bad{color:#9B2C2C}.dbst.bad::before{background:#9B2C2C}
 #aMode .ul{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;letter-spacing:inherit;text-transform:inherit;padding:2px 0}
+/* ---- business upgrade: price kinds, setup, invoices, labels (same palette and type) ---- */
+.pkind{font-size:13px;margin:8px 0 0;line-height:1.45;color:var(--mute)}
+.pkind.ok{color:var(--ok,#2f6b46)}.pkind.ok::before{content:'✓ '}
+.pkind.est::before{content:'≈ '}
+.note-est{font-size:13px;line-height:1.5;padding:10px 14px;border:1px solid var(--line);background:rgba(232,226,216,.45)}
+.setup-l{margin:18px 0 0;padding-left:20px;line-height:1.7;font-size:14px}.setup-l li{margin-bottom:6px}
+.slip.inv table td small{color:#555}.slip .sl-sum{margin-top:14px;font-size:12px;line-height:1.6}.slip .sl-sum p{margin:2px 0}
+.slip.lbl{display:flex;justify-content:flex-start}.lb-i{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px dashed #999;padding:10px 14px;font:11px/1.3 var(--sans);text-align:center;max-width:62mm}
+.lb-i svg{max-width:100%;height:auto;margin:4px 0}
+#aMode .dbst+*{white-space:nowrap}

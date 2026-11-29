@@ -101,9 +101,10 @@ async def main():
         # ---- admin: charts, slip, csv ----
         await pg.evaluate("location.hash='#admin?v=overview'"); await pg.wait_for_timeout(3000)
         check('three chart cards', await pg.evaluate("document.querySelectorAll('.a-charts .a-card').length") == 3)
-        check('eight weekly columns', await pg.evaluate("document.querySelectorAll('.wk .c').length") == 8)
+        ncol = await pg.evaluate("document.querySelectorAll('.wk .c').length")
+        check('weekly columns for the last 30 days', ncol == 5, ncol)
         check('status rows', await pg.evaluate("document.querySelectorAll('.a-card:nth-child(2) .ahb .ar').length") >= 5)
-        check('weekly data table for screen readers', await pg.evaluate("document.querySelectorAll('.a-card .sr tbody tr').length") == 8)
+        check('data table for screen readers', await pg.evaluate("document.querySelectorAll('.a-card .sr tbody tr').length") == ncol)
         tot = await pg.evaluate("[...document.querySelectorAll('.wk .c')].reduce((a,c)=>a+(c.title.match(/from (\\d+) order/)||[0,0])[1]*1,0)")
         check('weekly order counts add up to the 5 orders', tot == 5, tot)
         await pg.screenshot(path=D + 'enh_admin_over.png')

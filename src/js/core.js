@@ -162,7 +162,7 @@ function renderFoot(){const f=$('#drFoot'),t=bagTotals();
   if(dTab==='wish'){f.innerHTML=`<a href="#shop" class="btn" style="width:100%">Continue exploring${arrow}</a>`;return}
   if(!S.bag.length){f.innerHTML='';return}
   f.innerHTML=`<div class="cpn"><label class="sr" for="cpnIn">Offer code</label><input id="cpnIn" placeholder="Offer code" value="${esc(S.offer||'')}" autocomplete="off"><button type="button" id="cpnBtn">Apply</button></div><p class="cpn-n" id="cpnN" aria-live="polite"></p>
-<div class="dr-sum"><div><span>Subtotal (incl. GST)</span><span>${inr(t.sub)}</span></div>${t.disc?`<div><span>Offer ${esc(S.offer.toUpperCase())}</span><span>−${inr(t.disc)}</span></div>`:''}<div class="t"><span>Total</span><span>${inr(t.total)}</span></div></div>
+<div class="dr-sum"><div><span>Subtotal (incl. GST)</span><span>${inr(t.sub)}</span></div>${t.disc?`<div><span>Offer ${esc(S.offer.toUpperCase())}</span><span>−${inr(t.disc)}</span></div>`:''}${t.ship?`<div><span>Shipping</span><span>${inr(t.ship)}</span></div>`:''}<div class="t"><span>Total</span><span>${inr(t.total)}</span></div></div>${t.est?'<p class="pkind est">Includes estimated prices — confirmed by the boutique before you pay.</p>':''}
 ${t.por?`<p class="fnote">${t.por} piece${t.por>1?'s are':' is'} price-on-request and not included in the total.</p>`:''}
 <a href="#checkout" class="btn solid" style="width:100%">Checkout${arrow}</a>`;
   const n=$('#cpnN');if(S.offer){const o=offerAmt(S.offer,t.sub+t.disc);n.className='cpn-n '+(o.ok?'ok':'no');n.textContent=o.ok?o.o.label:(o.min?`Valid on orders above ${inr(o.min)}.`:'This code is not valid.')}}

@@ -9,6 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # (script, args) – args pick desktop/mobile where a script supports both
 CHECKS = [
+    ('shared_unit.js', []),
     ('smoke_home.py', ['desk']), ('smoke_home.py', ['mob']),
     ('pages_sweep.py', []),
     ('storefront_flows.py', []),
@@ -24,12 +25,14 @@ CHECKS = [
     ('state_prices.py', []),
     ('admin_local.py', []),
     ('database.py', []),
+    ('business.py', []),
+    ('business_local.py', []),
 ]
 bad = 0
 for script, args in CHECKS:
     label = ' '.join([script] + args)
     try:
-        r = subprocess.run([sys.executable, str(HERE / script)] + args, capture_output=True, text=True, timeout=420, cwd=HERE)
+        r = subprocess.run(([ 'node'] if script.endswith('.js') else [sys.executable]) + [str(HERE / script)] + args, capture_output=True, text=True, timeout=420, cwd=HERE)
         out = r.stdout + r.stderr
         errs = re.findall(r'ERRS\s*(\[.*?\])', out)
         failed = r.returncode != 0 or 'Traceback' in out or any(e.strip() != '[]' for e in errs)

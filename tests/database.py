@@ -177,7 +177,9 @@ async def main():
             await b4.close()
 
             # ---- two shoppers race for the last piece
-            body = json.dumps({'order': {'id': 'oRACE1', 'items': [{'pid': 'golden-pebble-pendant', 'q': 1, 'price': 1}], 'ship': {'name': 'A'}}, 'customer': {'id': 'u_race0001', 'name': 'A', 'email': 'a@example.com'}})
+            # the server prices orders itself, so send the real price (the one the first order was charged)
+            px = next(i['price'] for o in hlist(dump(), 'orders') for i in o['items'] if i['pid'] == 'golden-pebble-pendant')
+            body = json.dumps({'order': {'id': 'oRACE1', 'items': [{'pid': 'golden-pebble-pendant', 'q': 1, 'price': px}], 'ship': {'name': 'A'}, 'total': px}, 'customer': {'id': 'u_race0001', 'name': 'A', 'email': 'a@example.com'}})
             body2 = body.replace('oRACE1', 'oRACE2').replace('u_race0001', 'u_race0002').replace('a@example.com', 'b@example.com')
             r = await pg.evaluate("async ([b1,b2])=>{const go=b=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body:b}).then(async r=>[r.status,(await r.json()).error||'ok']);return Promise.all([go(b1),go(b2)])}", [body, body2])
             codes = sorted(x[0] for x in r)
@@ -201,7 +203,11 @@ async def main():
         async with async_playwright() as p:
             b, ctx, pg, errs = await new(p, 'desk')
             await pg.goto(f'http://127.0.0.1:{PORT + 1}/#admin'); await pg.wait_for_timeout(3500)
-            check('without a database the admin opens directly', await pg.locator('#alForm').count() == 0 and 'this browser only' in await pg.inner_text('#aMode'))
+            check('without a database the admin shows the setup screen, not local data', await pg.locator('#setup').count() == 1 and await pg.locator('#alForm').count() == 0 and await pg.locator('.kpis').count() == 0)
+            await pg.click('#suDemo'); await pg.wait_for_timeout(600)
+            check('demo mode is an explicit choice and says data stays in this browser', await pg.locator('.kpis').count() == 1 and 'this browser only' in await pg.inner_text('#aMode'))
+            await pg.reload(); await pg.wait_for_timeout(3000)
+            check('demo choice lasts for the session', await pg.locator('.kpis').count() == 1)
             check('nodb ERRS none', errs == [], errs)
             await b.close()
     finally:

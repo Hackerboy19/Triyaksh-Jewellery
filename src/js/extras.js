@@ -79,10 +79,10 @@ const META_DEF=$('meta[name=description]').content;
 function seo(p){
   const d=$('meta[name=description]'),ot=$('meta[property="og:title"]'),od=$('meta[property="og:description"]');let ld=$('#ldjson');
   if(!p){d.content=META_DEF;ot.content='Triyaksh Fine Jewellery';od.content=META_DEF;if(ld)ld.remove();return}
-  const c=calc(p),desc=String(p.desc||p.sub||p.name).replace(/\s+/g,' ').slice(0,300);
-  d.content=desc;ot.content=p.name+' — Triyaksh Fine Jewellery';od.content=desc;
+  const c=calc(p),desc=String(p.seoDesc||p.desc||p.sub||p.name).replace(/\s+/g,' ').slice(0,300),title=p.seoTitle||p.name;
+  d.content=desc;ot.content=title+' — Triyaksh Fine Jewellery';od.content=desc;if(p.seoTitle)setTimeout(()=>{if(curP===p)document.title=p.seoTitle+' — Triyaksh Fine Jewellery'},0);
   const imgs=(p.imgs||[]).map(i=>rsrc(i.src)).filter(s=>/^https?:/.test(s));
-  const j={'@context':'https://schema.org','@type':'Product',name:p.name,description:desc,sku:p.sku,category:catName(p.cat),brand:{'@type':'Brand',name:DB.site.name},image:imgs.length?imgs:undefined,
+  const j={'@context':'https://schema.org','@type':'Product',name:p.name,description:desc,sku:p.sku,gtin:/^\d{8,14}$/.test(p.barcode||'')?p.barcode:undefined,category:catName(p.cat),brand:{'@type':'Brand',name:DB.site.name},image:imgs.length?imgs:undefined,
     offers:(c&&!p.sample)?{'@type':'Offer',priceCurrency:'INR',price:Math.round(c.total),availability:'https://schema.org/'+(p.stock>0?'InStock':'OutOfStock'),itemCondition:'https://schema.org/NewCondition'}:undefined};
   if(!ld){ld=document.createElement('script');ld.type='application/ld+json';ld.id='ldjson';document.head.append(ld)}
   ld.textContent=JSON.stringify(j).replace(/</g,'\\u003c')}
@@ -103,11 +103,11 @@ async function fetchSpot(){const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r
     return {gold:+x.xau.price,silver:x.silver_usd_oz>0?x.silver_usd_oz*inr/OZ_G:0,plat:0,usdInr:inr,usdOz:+x.spot_usd_oz,at:x.price_as_of||x.updated_at||new Date().toISOString(),src:'xaus.com'}}}
 /* per-gram shop rates from spot and the two premiums */
 function ratesFromSpot(sp,gp,spp){const g=sp.gold*(1+(+gp||0)/100),s=sp.silver*(1+(+spp||0)/100),pl=sp.plat*(1+(+spp||0)/100),r=Math.round;
-  const o={'24K':r(g),'22K':r(g*0.916),'18K':r(g*0.75),'14K':r(g*0.585)};if(s>0)o['925']=r(s*0.925);if(pl>0)o.Platinum=r(pl*0.95);return o}
+  const o={};['24K','22K','18K','14K'].forEach(k=>o[k]=r(g*PUR_FR[k]));if(s>0)o['925']=r(s*0.925);if(pl>0)o.Platinum=r(pl*0.95);return o}
 function spotLine(sp){if(!sp)return 'No live rates fetched yet.';const t=new Date(sp.at);
   return `International spot ${isNaN(t)?'':'at '+t.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}: gold ${inr(sp.gold)}/g (US$${Math.round(sp.usdOz).toLocaleString('en-IN')}/oz)${sp.silver?' · silver '+inr(sp.silver)+'/g':''}${sp.plat?' · platinum '+inr(sp.plat)+'/g':''} · US$1 = ₹${(+sp.usdInr).toFixed(2)}. Source: ${sp.src}.`}
 /* once a day, when switched on in Admin › Pricing */
 async function autoRates(){const L=DB.rates.live;if(!L||!L.auto||L.gp===''||L.gp==null||L.last===today())return;
-  try{const sp=await fetchSpot();Object.assign(DB.rates,ratesFromSpot(sp,L.gp,L.sp),{updated:dfmt(today())});L.last=today();L.spot=sp;saveDB();
+  try{const sp=await fetchSpot();if(REM.on&&!REM.admin)return;/* shoppers use the rates the admin published, so the server prices orders the same */Object.assign(DB.rates,ratesFromSpot(sp,L.gp,L.sp),{updated:dfmt(today())});L.last=today();L.spot=sp;saveDB();
     if(typeof cur!=='undefined'&&cur!=='admin'&&DB.products.some(p=>!p.por&&p.metal&&p.status==='live')){curKey='';route()}}catch(e){console.warn('Live rates unavailable:',e.message)}}
 setTimeout(autoRates,1500);
