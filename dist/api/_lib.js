@@ -8,7 +8,18 @@ const TOK = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_RES
 const configured = () => !!(URL_() && TOK() && process.env.ADMIN_PASSWORD);
 const KINDS = ['orders', 'customers', 'enquiries', 'appointments', 'media'];
 const PUBLIC_READ = ['media'];
-const K = { cat: 'tf:cat', ver: 'tf:ver', seq: 'tf:seq', kind: k => 'tf:k:' + k, fail: ip => 'tf:fail:' + ip };
+const K = { cat: 'tf:cat', ver: 'tf:ver', seq: 'tf:seq', stock: 'tf:stock', sales: 'tf:sales', kind: k => 'tf:k:' + k, fail: ip => 'tf:fail:' + ip };
+/* Stock and sales are counters, kept apart from the catalogue so that saving the catalogue can
+   never overwrite them and every order changes them exactly (HINCRBY). */
+const flatToMap = flat => { const m = {}; for (let i = 0; flat && i < flat.length; i += 2) m[flat[i]] = +flat[i + 1] || 0; return m };
+const stripCounts = cat => Object.assign({}, cat, { products: (cat.products || []).map(p => { const q = Object.assign({}, p); delete q.stock; delete q.sales; return q }) });
+const mergeCounts = (cat, stock, sales) => { (cat.products || []).forEach(p => { p.stock = p.id in stock ? stock[p.id] : (+p.stock || 0); p.sales = p.id in sales ? sales[p.id] : (+p.sales || 0) }); return cat };
+/* first use: copy counts still held in an older catalogue into the counter hashes (never overwrites) */
+const seedCounts = (cat, stock, sales) => { const cmds = []; (cat.products || []).forEach(p => {
+  if (!(p.id in stock)) { cmds.push(['HSETNX', K.stock, p.id, String(Math.max(0, Math.round(+p.stock || 0)))]); stock[p.id] = Math.max(0, Math.round(+p.stock || 0)) }
+  if (!(p.id in sales)) { cmds.push(['HSETNX', K.sales, p.id, String(Math.max(0, Math.round(+p.sales || 0)))]); sales[p.id] = Math.max(0, Math.round(+p.sales || 0)) } }); return cmds };
+/* save the catalogue only if nobody saved since the version the admin started from */
+const CAS = "local cur = redis.call('GET', KEYS[2]) or '0' if ARGV[2] ~= '' and cur ~= ARGV[2] then return {0, cur} end redis.call('SET', KEYS[1], ARGV[1]) local v = redis.call('INCR', KEYS[2]) return {1, v}";
 const MAX_CAT = 900 * 1024, MAX_REC = 700 * 1024;
 
 async function redis(cmd) {
@@ -50,4 +61,4 @@ function guard(res) { if (!configured()) { send(res, 503, { configured: false, e
 async function wrap(res, fn) { try { await fn() } catch (e) { console.error(e); send(res, 500, { error: 'Database error: ' + e.message }) } }
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
 
-module.exports = { redis, pipeline, hashToList, makeToken, isAdmin, samePassword, send, body, ip, guard, wrap, configured, KINDS, PUBLIC_READ, K, MAX_CAT, MAX_REC, str };
+module.exports = { flatToMap, stripCounts, mergeCounts, seedCounts, CAS, redis, pipeline, hashToList, makeToken, isAdmin, samePassword, send, body, ip, guard, wrap, configured, KINDS, PUBLIC_READ, K, MAX_CAT, MAX_REC, str };

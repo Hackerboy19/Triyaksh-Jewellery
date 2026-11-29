@@ -37,8 +37,12 @@ change is saved, and orders, sign-ups, enquiries and appointments reach the admi
 **How it works:** `api/` holds Vercel functions with no dependencies — `db` (public catalogue,
 admin save), `login` (password → 12-hour token; 10 wrong tries per 15 minutes per address),
 `admin` (everything, admin only), `records` (orders, customers, enquiries, appointments, media),
-`order` (shopper checkout: the server assigns the order number, checks pieces are live and in
-stock, and takes stock down). Shoppers can add enquiries and appointments and save their own
+`order` (shopper checkout: the server assigns the order number, checks pieces are live and
+priced, and takes stock down exactly). Stock and sales are counters kept apart from the
+catalogue (`tf:stock`, `tf:sales`): orders change them with an exact decrement that is undone if
+a piece would go below zero, catalogue saves never touch them, and the admin sends a stock number
+only when it was changed. Catalogue saves carry the version they started from; if another admin
+window saved first, the two are merged (sections, and pieces one by one) and the admin is told. Shoppers can add enquiries and appointments and save their own
 customer details; they cannot read or delete anything else. The admin header shows
 "Saved to database", "Saving…" or "Not saved — Retry".
 

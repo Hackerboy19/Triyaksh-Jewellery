@@ -11,6 +11,7 @@ def check(label, ok, extra=''):
     if not ok: raise SystemExit(label)
 def dump(): return json.loads(urllib.request.urlopen(BASE + '__dump').read())
 def hlist(d, k): return [json.loads(v) for v in (d.get('tf:k:' + k) or {}).values()]
+def stock(d, pid): return int((d.get('tf:stock') or {}).get(pid, -99))
 
 async def saved(pg):
     await pg.wait_for_timeout(600)
@@ -108,7 +109,8 @@ async def main():
             check('order stored', len(o) == 1 and o[0]['no'] == 'TF-1005' and o[0]['offer'] == 'DBTEN', [x.get('no') for x in o])
             check('customer stored once', len(cu) == 1 and cu[0]['email'] == 'riya@example.com', [x.get('email') for x in cu])
             check('enquiry and appointment stored', len(en) == 1 and 'resize' in en[0]['msg'] and len(ap) == 1 and ap[0]['name'] == 'Riya Visitor')
-            check('stock went down in the database', next(x for x in json.loads(d['tf:cat'])['products'] if x['id'] == 'golden-pebble-pendant')['stock'] == 1)
+            check('stock went down in the database', stock(d, 'golden-pebble-pendant') == 1, stock(d, 'golden-pebble-pendant'))
+            check('catalogue no longer holds stock (counters are separate)', all('stock' not in x for x in json.loads(d['tf:cat'])['products']))
             await v.reload(); await v.wait_for_timeout(3500)
             check('visitor can reopen their order page', 'TF-1005' in await v.inner_text('#okHead'))
             check('visitor ERRS none', errs2 == [], errs2)
@@ -117,6 +119,12 @@ async def main():
             check('shoppers cannot read admin data, change the shop or delete records', r[0] == 401 and r[1] == 401 and r[2]['refused'] == ['x'], r)
             check('visitor sees no sample orders', await v.evaluate("JSON.parse(localStorage.getItem('tfdb4')).orders.every(o=>!o.sample)"))
 
+            # ================= the original bug: an admin page opened before the order saves something =================
+            check('admin page still shows the old stock (loaded before the order)', await pg.evaluate("JSON.parse(localStorage.getItem('tfdb4')).products.find(p=>p.id==='golden-pebble-pendant').stock") == 2)
+            await crud_edit(pg, 'content', 'faqs', 1, {'q': 'Saved from a stale admin page'})
+            d = dump()
+            check('stale admin save keeps the sold stock (was reverting to 2)', stock(d, 'golden-pebble-pendant') == 1, stock(d, 'golden-pebble-pendant'))
+            check('and the FAQ edit was saved', json.loads(d['tf:cat'])['faqs'][1]['q'] == 'Saved from a stale admin page')
             # ================= admin sees the shopper's records =================
             await pg.evaluate("location.hash='#admin?v=orders'"); await pg.reload(); await pg.wait_for_timeout(4000)
             check('admin stays signed in after reload', await pg.locator('#alForm').count() == 0)
@@ -143,6 +151,40 @@ async def main():
             check('deleted FAQ is gone for visitors', 'Is this FAQ from the database?' not in await w.evaluate("document.getElementById('helpBody').textContent"))
             check('visitor 2 ERRS none', errs3 == [], errs3)
             await b3.close(); await b2.close()
+
+            # ---- admin sets stock: only that number is sent
+            await pg.evaluate("location.hash='#admin?v=products'"); await pg.wait_for_timeout(1200)
+            await pg.click('[data-edit="emerald-cascade-pendant-necklace"] >> nth=0'); await pg.wait_for_timeout(600)
+            await pg.fill('[data-p=stock]', '7'); await pg.click('#edSave'); await saved(pg)
+            check('admin stock edit saved to the counter', stock(dump(), 'emerald-cascade-pendant-necklace') == 7)
+
+            # ---- two admin windows saving at the same time: both changes kept
+            b4, ctx4, a2, errs4 = await new(p, 'desk')
+            await a2.goto(BASE + '#admin'); await a2.wait_for_timeout(3500)
+            await a2.fill('#alPw', 'test-pass'); await a2.click('#alGo'); await a2.wait_for_timeout(2000)
+            await a2.evaluate("location.hash='#admin?v=content'"); await a2.wait_for_timeout(1000)
+            await a2.click('.tabs2 [data-tab=announce]'); await a2.wait_for_timeout(600)
+            await a2.fill('[data-p=text]', 'Announcement from the second admin window'); await a2.click('[data-save]'); await saved(a2)
+            await pg.evaluate("location.hash='#admin?v=settings'"); await pg.wait_for_timeout(1000)
+            await pg.click('.tabs2 [data-tab=site]'); await pg.wait_for_timeout(600)
+            await pg.fill('[data-p=phone]', '+91 90000 22222'); await pg.click('[data-save]'); await pg.wait_for_timeout(2500)
+            await pg.wait_for_function("document.querySelector('#aMode .dbst.ok')", timeout=8000)
+            cat = json.loads(dump()['tf:cat'])
+            check('first window was told about the other save', 'both sets of changes were kept' in await pg.inner_text('#toasts'))
+            check('both admins\' changes are in the database', cat['announce']['text'] == 'Announcement from the second admin window' and cat['site']['phone'] == '+91 90000 22222', (cat['announce']['text'], cat['site']['phone']))
+            check('stock untouched by the merge', stock(dump(), 'emerald-cascade-pendant-necklace') == 7 and stock(dump(), 'golden-pebble-pendant') == 1)
+            check('second admin ERRS none', errs4 == [], errs4)
+            await b4.close()
+
+            # ---- two shoppers race for the last piece
+            body = json.dumps({'order': {'id': 'oRACE1', 'items': [{'pid': 'golden-pebble-pendant', 'q': 1, 'price': 1}], 'ship': {'name': 'A'}}, 'customer': {'id': 'u_race0001', 'name': 'A', 'email': 'a@example.com'}})
+            body2 = body.replace('oRACE1', 'oRACE2').replace('u_race0001', 'u_race0002').replace('a@example.com', 'b@example.com')
+            r = await pg.evaluate("async ([b1,b2])=>{const go=b=>fetch('/api/order',{method:'POST',headers:{'content-type':'application/json'},body:b}).then(async r=>[r.status,(await r.json()).error||'ok']);return Promise.all([go(b1),go(b2)])}", [body, body2])
+            codes = sorted(x[0] for x in r)
+            check('exactly one of two shoppers gets the last piece', codes == [200, 409], r)
+            check('the other is told it has just sold out', any('sold out' in x[1] for x in r if x[0] == 409), r)
+            check('stock ends at 0, never below', stock(dump(), 'golden-pebble-pendant') == 0)
+            errs.clear()  # the refused order logs a 409 on purpose
 
             # ---- sign out
             await pg.click('#aMode [data-signout]'); await pg.wait_for_timeout(800)

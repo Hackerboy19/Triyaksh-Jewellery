@@ -23,6 +23,15 @@ function cmd(c) {
     case 'HDEL': return store.has(a[0]) && store.get(a[0]).delete(a[1]) ? 1 : 0;
     case 'HLEN': return store.has(a[0]) ? store.get(a[0]).size : 0;
     case 'HGETALL': { const m = store.get(a[0]); return m ? [...m].flat() : [] }
+    case 'HINCRBY': { const m = h(a[0]); const v = (+m.get(a[1]) || 0) + (+a[2]); m.set(a[1], String(v)); return v }
+    case 'EVAL': {
+      // only the catalogue compare-and-set script from api/_lib.js is supported
+      if (!a[0].includes("cur ~= ARGV[2]")) throw new Error('ERR script not supported by the local stand-in');
+      const [cat, ver] = [a[2], a[3]], [json, base] = [a[4], a[5]];
+      const cur = store.has(ver) ? store.get(ver) : '0';
+      if (base !== '' && cur !== base) return [0, cur];
+      store.set(cat, json); const v = (+cur || 0) + 1; store.set(ver, String(v)); return [1, v];
+    }
     default: throw new Error('ERR unknown command ' + op);
   }
 }

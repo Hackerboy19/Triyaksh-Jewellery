@@ -19,6 +19,12 @@ module.exports = async (req, res) => {
   return L.wrap(res, async () => {
     const cmds = [], refused = [];
     for (const o of ops) {
+      if (o && o.kind === 'stock' && admin && o.id && String(o.id).length <= 120) {
+        // admin sets a piece's stock: only sent when the admin changed that number
+        if (o.op === 'del') cmds.push(['HDEL', L.K.stock, String(o.id)], ['HDEL', L.K.sales, String(o.id)]);
+        else cmds.push(['HSET', L.K.stock, String(o.id), String(Math.max(0, Math.round(+(o.item && o.item.qty) || 0)))]);
+        continue;
+      }
       if (!o || !L.KINDS.includes(o.kind) || !o.id || String(o.id).length > 60) { refused.push(o && o.id); continue }
       const key = L.K.kind(o.kind), id = String(o.id);
       if (admin) {
